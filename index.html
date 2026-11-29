@@ -171,7 +171,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-29 13:40 · 배당 대신 내재확률로 비교</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-29 14:15 · 내재확률 비교 · 3경기 100%는 참고 표시만</div>
     배트맨 공식 데이터를 받아와 시트 방식으로 자동 분석해요. 직전 회차까지의 일반+핸디 과거 경기에서 조건이 같은 경기를 찾고, 30경기 미만이면 <b>적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -499,27 +499,21 @@ const SGLN=g=>MKIND(g)==='normal'?'일반 단독':MKN(isOU(g))+' '+LNS(g)+' 단�
 function mVerdict0(g,sources){const c=[];let pend=false,mt=0;
   for(const q of sources){if(!q.A){pend=true;continue}for(const x of q.A.sum){if(x.m!==q.m||!x.tot)continue;mt++;if(x.wres<=0||x.pos/x.tot<0.7)continue;c.push({x,sc:x.wres*x.med/(x.med+30),name:q.name})}}
   c.sort((a,b)=>b.sc-a.sc);let best=c[0];
-  if(!best){ // 4경기 이상 남는 조합이 없으면: 1~3경기 조합에서 100%로 같은 쪽이고 3경기짜리가 있으면 '보통', 아니면 '약함'
-    const d=[];for(const q of sources){if(!q.A||!q.A.sum1)continue;for(const x of q.A.sum1){if(x.m!==q.m||!x.tot||x.wres<=0||x.pos/x.tot<0.7)continue;d.push({x,sc:x.wres*x.max,name:q.name})}}
-    d.sort((a,b)=>b.sc-a.sc);best=d[0];if(!best)return {g,none:true,pend};
-    const full=best.x.wact>=99.5&&best.x.max>=3;return {g,best,other:d.find(q=>q.x.j!==best.x.j),sc:0,small:1,pend,grade:full?['보통','var(--amber)']:['약함','var(--mute)']}}
+  if(!best)return {g,none:true,pend}; // 4경기 이상 남는 조합이 없으면 판정 없음 (가장 좁힌 3경기 100%는 참고로만 표시)
   const other=c.find(q=>q.x.j!==best.x.j);return {g,best,other,sc:best.sc,pend,grade:GRADE(best.x)}}
-// 가장 좁힌 조건(조건이 제일 많이 걸린 조합) 중 3경기 이상에서 한쪽이 100%면 최소 '보통'으로 올림 (시트에서 끝까지 좁혀 보는 방식)
+// 가장 좁힌 조건(조건이 제일 많이 걸린 조합) 중 3경기 이상에서 한쪽이 100%면 참고로 표시 (판정은 바꾸지 않음)
 function narrowPick(g,sources){let b=null;
   for(const q of sources){if(!q.A)continue;const labOf=q.m==='N'?(q.A.single?null:NLAB(q.A.n3)):HLAB(q.A.h3,q.A.isO);
     for(const x of q.A.list){if(x.n<3)continue;const arr=q.m==='N'?x.N:x.H,k=x.lab.split(' · ').length;
       for(const sd of arr){if(sd.act<99.5||sd.res<=0)continue;if(!b||k>b.k||(k===b.k&&x.n>b.n))b={k,n:x.n,sd,clab:x.lab,name:q.name,lab:(q.A.sum.find(z=>z.m===q.m&&z.j===sd.j)||q.A.sum1.find(z=>z.m===q.m&&z.j===sd.j)||{lab:''}).lab}}}}
   return b}
 function mVerdict(g,sources){const v=mVerdict0(g,sources);if(v.pend)return v;const nb=narrowPick(g,sources);
-  if(!nb||(!v.none&&v.grade[0]!=='약함'&&v.best.x.j===nb.sd.j))return v;
-  if(!v.none&&v.grade[0]!=='약함'&&v.best.x.j!==nb.sd.j)return Object.assign(v,{narrowOther:nb});
-  const x={lab:nb.lab,j:nb.sd.j,wact:100,wexp:nb.sd.exp,wres:100-nb.sd.exp,med:nb.n,max:nb.n,tot:1,pos:1,big:{n:nb.n,s:nb.sd}};
-  return {g,best:{x,name:nb.name},narrow:nb,other:v.none?null:{x:v.best.x,name:v.best.name},sc:0,pend:false,grade:['보통','var(--amber)']}}
+  return nb?Object.assign(v,{narrowNote:nb}):v}
 // 메인 근거 + 보조 근거를 같이 반영: 보조는 한 단계 낮게 쳐서 비교 (메인이 기준, 보조도 무시하지 않음)
 const GR=[['약함','var(--mute)'],['보통','var(--amber)'],['강함','var(--felt)']],RK=v=>v.none?-1:GRANK(v.grade);
 function combineV(g,prim,rest){const m=mVerdict(g,prim),b=mVerdict(g,rest);if(m.pend||b.pend)return Object.assign(m,{pend:true});
   const rm=RK(m),rb=RK(b)-1;
-  if(m.none&&b.none)return m;
+  if(m.none&&b.none)return Object.assign(m,{narrowNote:m.narrowNote||b.narrowNote});
   if(!m.none&&!b.none&&m.best.x.j===b.best.x.j){const r=Math.max(rm,rb);return Object.assign(m,{grade:GR[r],sub:b,subAgree:1})}
   if(b.none||rm>=rb)return Object.assign(m,{sub:b.none?null:b,subAgree:0});
   if(rb<0)return m.none?m:Object.assign(m,{sub:b});
@@ -536,7 +530,7 @@ function matchVerdicts(N,Hs){const ps=Hs.map(H=>({H,key:N.s+':'+H.s}));
     else out.push(mVerdict(p.H,[srcS,srcP]))}
   // 약함인데 배당보다 3%p도 차이 안 나면 '뚜렷한 쪽 없음'으로
   // 강함은 가장 넓은 조건 표본이 8경기 이상일 때만, 8경기 미만이면 보통으로
-  return out.map(v=>!v.none&&!v.pend&&v.grade[0]==='약함'&&v.best.x.wres<3?{g:v.g,none:true,pend:false}:v)
+  return out.map(v=>!v.none&&!v.pend&&v.grade[0]==='약함'&&v.best.x.wres<3?{g:v.g,none:true,pend:false,narrowNote:v.narrowNote}:v)
     .map(v=>!v.none&&!v.pend&&v.grade[0]==='강함'&&v.best.x.max<8?Object.assign(v,{grade:GR[1],cut8:1}):v)
     // 고배당(3.0 이상): 강함은 표본 20경기 이상, 보통은 8경기 이상일 때만 (작은 표본에서 우연히 튄 무·역배를 거름)
     .map(v=>{if(v.none||v.pend||v.g.o[v.best.x.j]<3)return v;const mx=v.best.x.max,r=GRANK(v.grade),cap=mx>=20?2:mx>=8?1:0;return r>cap?Object.assign(v,{grade:GR[cap],hiCut:GR[r][0]}):v})}
@@ -550,9 +544,11 @@ function vHist(v){if(v.pend)return '';const k=v.g.s+'',cur=v.none?'없음':v.bes
   if(!old||old.c!==cur){const d=new Date();VH[k]={c:cur,o:od,vt,t:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,p:old&&old.c!==cur?{c:old.c,t:old.t}:old&&old.p||null};clearTimeout(VHT);VHT=setTimeout(()=>{const ks=Object.keys(VH);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(q=>delete VH[q]);store.set('lens.vh',VH)},500)}
   else if(old.p&&!note){note=`<small class="vchg">전에는 ${old.p.c} (${old.p.t})였어요</small>`}
   return note}
-function vLine(v){if(v.none)return `<div class="vrow"><span class="vm">${VMK(v.g)}</span><span class="vb"><b style="color:var(--mute)">${v.pend?'분석 중…':'뚜렷한 쪽 없음'}</b>${v.pend?'':'<small>비슷한 과거 경기 결과가 배당 확률과 3%p도 차이 안 나거나, 4경기 이상 남는 조건이 없어요</small>'}${vHist(v)}</span></div>`;
+const NNOTE=(v,same)=>{const nb=v.narrowNote;if(!nb)return '';const sm=same===undefined?null:same;
+  return `<small class="${sm===false?'vwarn':'vsub'}">참고 · 가장 좁힌 조건(${nb.clab})에서 ${nb.n}경기 전부 ${nb.lab}${sm===true?' (같은 쪽)':sm===false?' (판정과 반대쪽)':''} · 표본 <span class="few">적음</span></small>`};
+function vLine(v){if(v.none)return `<div class="vrow"><span class="vm">${VMK(v.g)}</span><span class="vb"><b style="color:var(--mute)">${v.pend?'분석 중…':'뚜렷한 쪽 없음'}</b>${v.pend?'':'<small>비슷한 과거 경기 결과가 배당 확률과 3%p도 차이 안 나거나, 4경기 이상 남는 조건이 없어요</small>'+NNOTE(v)}${vHist(v)}</span></div>`;
   const x=v.best.x,rr=['0','1','2'].includes(String(v.g.res))?+v.g.res:-1,done=rr>=0,hit=rr===x.j;
-  return `<div class="vrow"><span class="vm">${VMK(v.g)}</span><span class="vb"><b style="color:${v.grade[1]}">${x.lab} ${v.g.o[x.j].toFixed(2)} · ${v.grade[0]}${v.grade[0]==='약함'?' (살짝 이쪽)':''}</b>${done?`<span class="vres ${hit?'ok':'no'}">${hit?'맞음':'틀림'}</span>`:''}<small>비슷한 과거 경기에서 ${x.wact.toFixed(0)}% 나옴 (배당상 ${x.wexp.toFixed(0)}%) · 표본 ${x.med}~${x.max}경기${x.max<30?' <span class="few">적음</span>':''}</small>${x.big?`<small>가장 넓게 보면 ${x.big.n}경기 중 ${x.big.s.k}번 (${x.big.s.act.toFixed(0)}%, 배당상 ${x.big.s.exp.toFixed(0)}%)${x.med<10?` · 조건을 좁힌 조합은 대부분 ${x.med}경기 안팎이라 덜 믿어요`:''}</small>`:''}${v.cut8?'<small class="vsub">표본이 8경기 미만이라 강함 → 보통</small>':''}${v.hiCut?`<small class="vsub">고배당(3.0 이상)은 강함 20경기·보통 8경기 이상 필요 · 표본 ${v.best.x.max}경기라 ${v.hiCut} → ${v.grade[0]}</small>`:''}<small>근거: ${v.narrow?`${v.best.name} 가장 좁힌 조건(${v.narrow.clab})에서 ${v.narrow.n}경기 전부`:`${v.best.name}, ${AGREE(x)}`}</small>${v.narrowOther?`<small class="vwarn">가장 좁힌 조건(${v.narrowOther.clab})에서는 ${v.narrowOther.n}경기 전부 ${v.narrowOther.lab}였어요</small>`:''}${vHist(v)}${v.sub?`<small class="vsub">보조 근거 ${v.sub.best.name}: ${v.sub.best.x.lab} ${v.sub.grade[0]} (${v.sub.best.x.wact.toFixed(0)}%, 배당상 ${v.sub.best.x.wexp.toFixed(0)}%, 표본 ${v.sub.best.x.med}~${v.sub.best.x.max}경기)${v.subAgree?' → 같은 쪽이라 반영':' → 반대쪽이라 메인 유지'}</small>`:''}${v.fromSub?`<small class="vsub">메인 근거${v.main?` ${v.main.best.name}은 ${v.main.best.x.lab} ${v.main.grade[0]}`:'에서 뚜렷한 쪽이 없고'}, 보조 근거가 더 강해서 한 단계 낮춰 반영</small>`:''}${v.other?`<small class="vwarn">${v.other.name}은 ${v.other.x.lab} 쪽이었지만 표본 ${v.other.x.med}~${v.other.x.max}경기로 근거가 더 약해요</small>`:''}</span></div>`}
+  return `<div class="vrow"><span class="vm">${VMK(v.g)}</span><span class="vb"><b style="color:${v.grade[1]}">${x.lab} ${v.g.o[x.j].toFixed(2)} · ${v.grade[0]}${v.grade[0]==='약함'?' (살짝 이쪽)':''}</b>${done?`<span class="vres ${hit?'ok':'no'}">${hit?'맞음':'틀림'}</span>`:''}<small>비슷한 과거 경기에서 ${x.wact.toFixed(0)}% 나옴 (배당상 ${x.wexp.toFixed(0)}%) · 표본 ${x.med}~${x.max}경기${x.max<30?' <span class="few">적음</span>':''}</small>${x.big?`<small>가장 넓게 보면 ${x.big.n}경기 중 ${x.big.s.k}번 (${x.big.s.act.toFixed(0)}%, 배당상 ${x.big.s.exp.toFixed(0)}%)${x.med<10?` · 조건을 좁힌 조합은 대부분 ${x.med}경기 안팎이라 덜 믿어요`:''}</small>`:''}${v.cut8?'<small class="vsub">표본이 8경기 미만이라 강함 → 보통</small>':''}${v.hiCut?`<small class="vsub">고배당(3.0 이상)은 강함 20경기·보통 8경기 이상 필요 · 표본 ${v.best.x.max}경기라 ${v.hiCut} → ${v.grade[0]}</small>`:''}<small>근거: ${v.narrow?`${v.best.name} 가장 좁힌 조건(${v.narrow.clab})에서 ${v.narrow.n}경기 전부`:`${v.best.name}, ${AGREE(x)}`}</small>${NNOTE(v,v.narrowNote?v.narrowNote.sd.j===x.j:undefined)}${vHist(v)}${v.sub?`<small class="vsub">보조 근거 ${v.sub.best.name}: ${v.sub.best.x.lab} ${v.sub.grade[0]} (${v.sub.best.x.wact.toFixed(0)}%, 배당상 ${v.sub.best.x.wexp.toFixed(0)}%, 표본 ${v.sub.best.x.med}~${v.sub.best.x.max}경기)${v.subAgree?' → 같은 쪽이라 반영':' → 반대쪽이라 메인 유지'}</small>`:''}${v.fromSub?`<small class="vsub">메인 근거${v.main?` ${v.main.best.name}은 ${v.main.best.x.lab} ${v.main.grade[0]}`:'에서 뚜렷한 쪽이 없고'}, 보조 근거가 더 강해서 한 단계 낮춰 반영</small>`:''}${v.other?`<small class="vwarn">${v.other.name}은 ${v.other.x.lab} 쪽이었지만 표본 ${v.other.x.med}~${v.other.x.max}경기로 근거가 더 약해요</small>`:''}</span></div>`}
 const SDET=new Set();
 function sheetBox(m){const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)));if(!nrow)return '';
   const Hs=m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(x=>x.g),dk=String(nrow.g.s),dop=SDET.has(dk);
