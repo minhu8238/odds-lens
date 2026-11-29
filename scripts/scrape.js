@@ -115,8 +115,16 @@ async function post(p, body) {
       }
     }
   };
+  // 배당 변경 과정 저장 (추가 요청 없음: 이미 받은 회차 데이터의 변경 기록을 버리지 않고 남김) → data/paths/<회차>.json
+  const pathDir = path.join(dataDir, 'paths'); fs.mkdirSync(pathDir, { recursive: true });
+  const savePaths = r => {
+    const games = r.games.map(g => ({ s: g.s, t: g.t, sp: g.sp, lg: g.lg, h: g.h, a: g.a, ty: g.ty, bn: g.bn, ln: g.ln, il: g.il, o: g.o, i: g.i, c: g.c, ch: g.ch, lh: g.lh, v: g.v, res: g.res, sc: g.sc }));
+    const f = path.join(pathDir, `${r.gmTs}.json`), txt = JSON.stringify({ gmTs: r.gmTs, saved: snap.updated, games });
+    let old = ''; try { old = fs.readFileSync(f, 'utf8') } catch (e) { }
+    if (old.replace(/"saved":\d+,/, '') !== txt.replace(/"saved":\d+,/, '')) fs.writeFileSync(f, txt);
+  };
   const { roundOU } = require('./build_oupair');
-  for (const r of snap.rounds) { addRound(r); addPairs(r); roundOU(path.join(newDir, String(r.gmTs))) }
+  for (const r of snap.rounds) { addRound(r); addPairs(r); roundOU(path.join(newDir, String(r.gmTs))); savePaths(r) }
   // 빠진 회차 메우기: 기존 데이터 마지막 회차(135)부터 현재 회차 직전까지, 결과가 다 나온 회차는 완료 표시
   const bfF = path.join(newDir, 'backfill.txt');
   let done = fs.existsSync(bfF) ? +fs.readFileSync(bfF, 'utf8').trim() : 260134;
@@ -126,7 +134,7 @@ async function post(p, body) {
     const raw = await post('/buyPsblGame/gameInfoInq.do', { gmId: 'G101', gmTs: String(ts), gameYear: String(2000 + yy), _sbmInfo: { debugMode: 'false' } });
     if (!raw || !raw.compSchedules) { if (ts % 10000 > 0) done = ts; continue }
     const r = shape(raw, ts, raw.currentLottery && raw.currentLottery.saleStatus);
-    addRound(r); addPairs(r); roundOU(path.join(newDir, String(ts)));
+    addRound(r); addPairs(r); roundOU(path.join(newDir, String(ts))); savePaths(r);
     const pending = r.games.filter(g => !(g.res in RES) && g.t > snap.updated - 3 * 86400e3).length;
     console.log(`메우기 ${ts}: 경기 ${r.games.length}, 결과 대기 ${pending}`);
     if (pending === 0 && done === ts - 1) done = ts;
