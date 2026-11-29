@@ -171,7 +171,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-29 11:30 · 결론에 오즈 모델 한 줄 추가</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-29 12:10 · 오즈 모델 2판 (과정 단서 추가)</div>
     배트맨 공식 데이터를 받아와 시트 방식으로 자동 분석해요. 직전 회차까지의 일반+핸디 과거 경기에서 조건이 같은 경기를 찾고, 30경기 미만이면 <b>적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -550,13 +550,13 @@ function vLine(v){if(v.none)return `<div class="vrow"><span class="vm">${VMK(v.g
 // ── 오즈 모델: 최종 배당 확률에서 출발해 절삭 흔적(절삭량·배당대·돈 위치·핸디 방향·변경 횟수)으로 보정 (서버가 하루 한 번 학습 → data/odz.json)
 var ODZM=null;fetchText('data/odz.json?'+Math.floor(Date.now()/36e5)).then(t=>{ODZM=JSON.parse(t);if(typeof draw==='function')draw()}).catch(()=>{});
 function odzLine(N,Hs){const M=ODZM&&window.ODZ&&ODZM.sports[SPE[N.sp]];if(!M)return '';
-  const H=Hs.find(h=>!isOU(h)),g=ODZ.prep(N.o,N.i,N.v,H?H.o:null,H?H.i:null,H?H.ln:0,H?(H.il!=null?H.il:H.ln):0,N.c);
+  const H=Hs.find(h=>!isOU(h)),g=ODZ.prep(N.o,N.i,N.v,H?H.o:null,H?H.i:null,H?H.ln:0,H?(H.il!=null?H.il:H.ln):0,N.c,H?H.c:0,H?H.v:null);
   if(!g)return `<div class="vrow"><span class="vm">오즈 모델</span><span class="vb"><b style="color:var(--mute)">구매율이 아직 없어요</b></span></div>`;
-  const P=ODZ.predict(M.w,g),js=g.n3?[0,1,2]:[0,2],L=js.map(j=>({j,lift:P[j]*100-g.pf[j]})).sort((a,b)=>b.lift-a.lift),t=L[0],lab=NLAB(g.n3);
+  const P=ODZ.predict(M.w,g,M.ver),js=g.n3?[0,1,2]:[0,2],L=js.map(j=>({j,lift:P[j]*100-g.pf[j]})).sort((a,b)=>b.lift-a.lift),t=L[0],lab=NLAB(g.n3);
   const col=t.lift>=4?'var(--felt)':t.lift>=2?'var(--amber)':'var(--mute)',word=t.lift>=4?'이쪽이 배당보다 더 나와요':t.lift>=2?'살짝 이쪽':'배당과 비슷해요';
   const rr=['0','1','2'].includes(String(N.res))?+N.res:-1,badge=rr>=0&&t.lift>=2?`<span class="vres ${rr===t.j?'ok':'no'}">${rr===t.j?'맞음':'틀림'}</span>`:'';
   const rest=L.slice(1).map(x=>`${lab[x.j]} ${x.lift>=0?'+':''}${x.lift.toFixed(1)}%p`).join(' · ');
-  return `<div class="vrow"><span class="vm">오즈 모델</span><span class="vb"><b style="color:${col}">${t.lift>=2?`${lab[t.j]} ${N.o[t.j].toFixed(2)} · +${t.lift.toFixed(1)}%p`:word}</b>${badge}<small>${t.lift>=2?word+' · ':''}배당상 ${g.pf[t.j].toFixed(0)}% → 모델 ${(P[t.j]*100).toFixed(0)}% · 나머지 ${rest}</small><small>절삭량·배당대·돈 위치·핸디 방향·변경 횟수로 최종 배당을 보정 · ${M.check}</small></span></div>`}
+  return `<div class="vrow"><span class="vm">오즈 모델</span><span class="vb"><b style="color:${col}">${t.lift>=2?`${lab[t.j]} ${N.o[t.j].toFixed(2)} · +${t.lift.toFixed(1)}%p`:word}</b>${badge}<small>${t.lift>=2?word+' · ':''}배당상 ${g.pf[t.j].toFixed(0)}% → 모델 ${(P[t.j]*100).toFixed(0)}% · 나머지 ${rest}</small><small>절삭량·배당대·돈 위치·핸디 흐름·변경 방식으로 최종 배당을 보정 · ${M.check}</small></span></div>`}
 const SDET=new Set();
 function sheetBox(m){const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)));if(!nrow)return '';
   const Hs=m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(x=>x.g),dk=String(nrow.g.s),dop=SDET.has(dk);
