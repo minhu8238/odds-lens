@@ -171,7 +171,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-29 12:20 · 엑셀(시트) 분석 방식만 사용</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-29 13:40 · 배당 대신 내재확률로 비교</div>
     배트맨 공식 데이터를 받아와 시트 방식으로 자동 분석해요. 직전 회차까지의 일반+핸디 과거 경기에서 조건이 같은 경기를 찾고, 30경기 미만이면 <b>적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -297,26 +297,26 @@ async function computeRecs(R){
 }
 
 // ── 시트 방식 자동 분석: 배당 시트에서 직접 두드리던 필터를 그대로 자동으로
-// 기본 순서 = 최종 배당(일반·핸디 승·패 ±0.06, 핸디 기준점 같음) → 변경 유무 → 표본 30경기 이상이면 변경 횟수까지 (구매율은 켜서 비교)
-const SDEF={tol:0.06,ni:[0,0,0],nf:[1,0,1],hi:[0,0,0],hf:[1,0,1],hli:0,hlf:1,nmv:1,hmv:1,nv:0,hv:0,nch:0,hch:0,auto:1};
+// 기본 순서 = 최종 내재확률(일반·핸디 승·패 ±2%p, 핸디 기준점 같음) → 변경 유무 → 표본 30경기 이상이면 변경 횟수까지 (구매율은 켜서 비교)
+const SDEF={tol:2,ni:[0,0,0],nf:[1,0,1],hi:[0,0,0],hf:[1,0,1],hli:0,hlf:1,nmv:1,hmv:1,nv:0,hv:0,nch:0,hch:0,auto:1};
 const SAUTO=30;
-let SCOND=Object.assign({},SDEF,store.get('lens.scond3',{}));['ni','nf','hi','hf'].forEach(k=>{if(!Array.isArray(SCOND[k]))SCOND[k]=SDEF[k].slice()});
+let SCOND=Object.assign({},SDEF,store.get('lens.scond3',{}));if(!(SCOND.tol>=1))SCOND.tol=SCOND.tol>=0.1?3:SCOND.tol<=0.03?1:2;['ni','nf','hi','hf'].forEach(k=>{if(!Array.isArray(SCOND[k]))SCOND[k]=SDEF[k].slice()});
 const SRES={},SOPEN=new Set();
 function sheetFind(rows,N,H,c,round){
   const n3=N.o[1]>0,h3=H.o[1]>0,tol=c.tol+1e-9;
   const Ni=N.i&&N.i[0]>1?N.i:N.o,Hi=H.i&&H.i[0]>1?H.i:H.o;
   const vs=v=>{if(!v)return null;const s=v.reduce((a,b)=>a+b,0);return s>50?v.map(x=>x/s*100):null},NV=vs(N.v),HV=vs(H.v);
-  const hil=H.il!=null?H.il:H.ln;const out=[];
+  const hil=H.il!=null?H.il:H.ln;const out=[];const gNf=pctN(N.o,n3),gNi=pctN(Ni,n3),gHf=pctN(H.o,h3),gHi=pctN(Hi,h3);
   for(const x of rows){
     if(x.rd&&x.rd>=round)continue;
     if((x.nf[1]>1)!==n3||(x.hf[1]>1)!==h3)continue;
-    let ok=true;
+    let ok=true;if(!x._p)x._p=[pctN(x.nf,n3),pctN(x.ni,n3),pctN(x.hf,h3),pctN(x.hi,h3)];const [xNf,xNi,xHf,xHi]=x._p;
     for(let j=0;j<3&&ok;j++){if(!n3&&j===1)continue;
-      if(c.ni[j]&&!(Math.abs(x.ni[j]-Ni[j])<=tol))ok=false;
-      if(c.nf[j]&&!(Math.abs(x.nf[j]-N.o[j])<=tol))ok=false;}
+      if(c.ni[j]&&!(Math.abs(xNi[j]-gNi[j])<=tol))ok=false;
+      if(c.nf[j]&&!(Math.abs(xNf[j]-gNf[j])<=tol))ok=false;}
     for(let j=0;j<3&&ok;j++){if(!h3&&j===1)continue;
-      if(c.hi[j]&&!(Math.abs(x.hi[j]-Hi[j])<=tol))ok=false;
-      if(c.hf[j]&&!(Math.abs(x.hf[j]-H.o[j])<=tol))ok=false;}
+      if(c.hi[j]&&!(Math.abs(xHi[j]-gHi[j])<=tol))ok=false;
+      if(c.hf[j]&&!(Math.abs(xHf[j]-gHf[j])<=tol))ok=false;}
     if(!ok)continue;
     if(c.nmv&&(x.nch>0)!==((N.c||0)>0))continue;
     if(c.hmv&&(x.hch>0)!==((H.c||0)>0))continue;
@@ -349,11 +349,11 @@ async function computeSheet(R){computeAll(R);const key=R.gmTs+':'+DATA.updated+'
 // ── 모든 조합 자동 비교: 시트 조건 조합 216개를 전부 돌려서 결과 방향이 얼마나 일관된지 셈
 const SALL={};let SAKEY='';
 function sheetCombos(n3,h3,hasV,forceL,moved){const out=[];
-  for(const tol of [0.03,0.06,0.1])for(const fin of (n3||h3)?['wl','all']:['wl'])for(const ini of moved?((n3||h3)?['wl','all']:['wl']):((n3||h3)?['none','wl','all']:['none','wl']))for(const chg of ['none','mv','cnt'])for(const vote of hasV?['none','n','nh']:['none'])for(const hli of forceL?[1]:[0,1]){
+  for(const tol of [1,2,3])for(const fin of (n3||h3)?['wl','all']:['wl'])for(const ini of moved?((n3||h3)?['wl','all']:['wl']):((n3||h3)?['none','wl','all']:['none','wl']))for(const chg of ['none','mv','cnt'])for(const vote of hasV?['none','n','nh']:['none'])for(const hli of forceL?[1]:[0,1]){
     if(fin==='none'&&ini==='none')continue;
     const sl=k=>k==='all'?[1,1,1]:k==='wl'?[1,0,1]:[0,0,0],wl=sl(fin),iw=sl(ini);
     out.push({c:{tol,nf:wl,hf:wl,ni:iw,hi:iw,hli,hlf:1,nmv:chg==='mv'?1:0,hmv:chg==='mv'?1:0,nch:chg==='cnt'?1:0,hch:chg==='cnt'?1:0,nv:vote!=='none'?1:0,hv:vote==='nh'?1:0,auto:0},
-      lab:[`±${tol.toFixed(2)}`,fin==='all'?'최종 전부':fin==='wl'?'최종 승패':'',ini==='all'?'초기 전부':ini==='wl'?'초기 승패':'',chg==='mv'?'변경 유무':chg==='cnt'?'변경 횟수':'',vote==='n'?'구매율 일반':vote==='nh'?'구매율 일반+핸디':'',hli?'핸디 초기선':''].filter(Boolean).join(' · ')})}
+      lab:[`확률 ±${tol}%p`,fin==='all'?'최종 전부':fin==='wl'?'최종 승패':'',ini==='all'?'초기 전부':ini==='wl'?'초기 승패':'',chg==='mv'?'변경 유무':chg==='cnt'?'변경 횟수':'',vote==='n'?'구매율 일반':vote==='nh'?'구매율 일반+핸디':'',hli?'핸디 초기선':''].filter(Boolean).join(' · ')})}
   return out}
 // 조합 구성: 최종·초기 배당을 '승패 / 전부 / 승만 / 패만 / 무만'(칸별)으로 맞추고, 배당이 움직인 경기는 '절삭 모양'(내재확률 무브) 조합도
 const SLOT=(k,three)=>k==='all'?(three?[0,1,2]:[0,2]):k==='wl'?[0,2]:k==='w'?[0]:k==='l'?[2]:k==='d'?(three?[1]:[]):[];
@@ -361,7 +361,7 @@ const SLAB={wl:'승패',all:'전부',w:'승만',l:'패만',d:'무만'};
 function finIniPairs(three,moved,old){const P=[['wl','wl']];if(three)P.push(['wl','all'],['all','wl'],['all','all']);
   if(!moved){P.push(['wl','none']);if(three)P.push(['all','none'])}
   if(!old)for(const k of three?['w','l','d']:['w','l']){P.push([k,k]);if(!moved)P.push([k,'none'])}return P}
-const pctN=(o,three)=>{const js=three?[0,1,2]:[0,2],sm=js.reduce((a,j)=>a+1/o[j],0);return [0,1,2].map(j=>js.includes(j)?1/o[j]/sm*100:0)};
+function pctN(o,three){const js=three?[0,1,2]:[0,2],sm=js.reduce((a,j)=>a+1/o[j],0);return [0,1,2].map(j=>js.includes(j)?1/o[j]/sm*100:0)}
 function sheetAll(rows,N,H,round){const e=0.1+1e-9,n3=N.o[1]>0,h3=H.o[1]>0,isO=isOU(H),three=n3||h3;
   const Ni=N.i&&N.i[0]>1?N.i:N.o,Hi=H.i&&H.i[0]>1?H.i:H.o,hil=H.il!=null?H.il:H.ln,moved=(N.c||0)>0||(H.c||0)>0;
   const any=(a,b,t)=>[0,1,2].some(q=>(t||q!==1)&&Math.abs(a[q]-b[q])<=e);
@@ -370,12 +370,13 @@ function sheetAll(rows,N,H,round){const e=0.1+1e-9,n3=N.o[1]>0,h3=H.o[1]>0,isO=i
   const F=[];
   // 기준점별 묶음을 한 번만 만들어 둠
   if(!rows._byLn){rows._byLn=new Map();for(const x of rows){const k=x.ln;if(!rows._byLn.has(k))rows._byLn.set(k,[]);rows._byLn.get(k).push(x)}}
-  const slotNear=x=>[0,1,2].some(q=>{const okN=(q===1&&!n3)?false:Math.abs(x.nf[q]-N.o[q])<=e,okH=(q===1&&!h3)?true:Math.abs(x.hf[q]-H.o[q])<=e;return okN&&okH})||(!n3&&false);
+  // 후보: 일반·핸디 최종 내재확률이 어느 한 칸이라도 ±3%p 안 (모든 조합의 가장 넓은 폭)
+  const slotNear=(xNf,xHf)=>[0,1,2].some(q=>{const okN=(q===1&&!n3)?false:Math.abs(xNf[q]-gNf[q])<=3+1e-9,okH=(q===1&&!h3)?true:Math.abs(xHf[q]-gHf[q])<=3+1e-9;return okN&&okH});
   for(const x of (rows._byLn.get(H.ln||0)||[])){if(x.rd&&x.rd>=round)continue;if((x.nf[1]>1)!==n3||(x.hf[1]>1)!==h3)continue;
     if(!x._p){x._p=[pctN(x.nf,n3),pctN(x.ni,n3),pctN(x.hf,h3),pctN(x.hi,h3)]}const [xNf,xNi,xHf,xHi]=x._p;
-    const near=slotNear(x)||(moved&&Math.abs(xNf[0]-gNf[0])<=4&&Math.abs(xHf[0]-gHf[0])<=4);
+    const near=slotNear(xNf,xHf)||(moved&&Math.abs(xNf[0]-gNf[0])<=4&&Math.abs(xHf[0]-gHf[0])<=4);
     if(!near)continue;const d=(a,b)=>[0,1,2].map(q=>Math.abs(a[q]-b[q]));
-    F.push({x,nf:d(x.nf,N.o),ni:d(x.ni,Ni),hf:d(x.hf,H.o),hi:d(x.hi,Hi),qn:d(xNf,gNf),qh:d(xHf,gHf),
+    F.push({x,nf:d(xNf,gNf),ni:d(xNi,gNi),hf:d(xHf,gHf),hi:d(xHi,gHi),qn:d(xNf,gNf),qh:d(xHf,gHf),
       mn:[0,1,2].map(q=>Math.abs((xNf[q]-xNi[q])-(gNf[q]-gNi[q]))),mh:[0,1,2].map(q=>Math.abs((xHf[q]-xHi[q])-(gHf[q]-gHi[q]))),
       mv:(x.nch>0)===((N.c||0)>0)&&(x.hch>0)===((H.c||0)>0),cnt:x.nch===(N.c||0)&&x.hch===(H.c||0),
       vn:!!NV&&[0,1,2].every(q=>(!n3&&q===1)||Math.abs(x.nv[q]-NV[q])<=(n3?10:7)),vh:!!HV&&[0,1,2].every(q=>(!h3&&q===1)||Math.abs(x.hv[q]-HV[q])<=(h3?10:7)),hl:x.ihc===hil})}
@@ -391,12 +392,12 @@ function sheetAll(rows,N,H,round){const e=0.1+1e-9,n3=N.o[1]>0,h3=H.o[1]>0,isO=i
   const CH=['none','mv','cnt'],VO=hasV?['none','n','nh']:['none'],HL=forceL?[1]:[0,1];
   const tails=(base,head)=>{for(const chg of CH){const b1=chg==='none'?base:base.filter(f=>chg==='mv'?f.mv:f.cnt);for(const vote of VO){const b2=vote==='none'?b1:b1.filter(f=>f.vn&&(vote==='n'||f.vh));for(const hli of HL){const b3=hli?b2.filter(f=>f.hl):b2;
     push([...head,...tlab(chg,vote,hli)].filter(Boolean).join(' · '),b3.map(f=>f.x))}}}};
-  // 배당 조건으로 먼저 거르고(36번), 그 안에서 변경·구매율·기준점 조건을 나눔
+  // 내재확률 조건(±3→2→1%p)으로 먼저 거르고, 그 안에서 변경·구매율·기준점 조건을 나눔
   // 야구는 과거 검증에서 기존 조합이 더 나아서 칸별·절삭 모양 조합을 쓰지 않음
   const old=N.sp==='야구';
   for(const [fin,ini] of finIniPairs(three,moved,old)){const fN=SLOT(fin,n3),fH=SLOT(fin,h3),iN=SLOT(ini,n3),iH=SLOT(ini,h3);let base=F;
-    for(const tol of [0.1,0.06,0.03]){const T=tol+1e-9;base=base.filter(f=>fN.every(q=>f.nf[q]<=T)&&fH.every(q=>f.hf[q]<=T)&&iN.every(q=>f.ni[q]<=T)&&iH.every(q=>f.hi[q]<=T));
-      tails(base,[`±${tol.toFixed(2)}`,'최종 '+SLAB[fin],ini!=='none'?'초기 '+SLAB[ini]:''])}}
+    for(const tol of [3,2,1]){const T=tol+1e-9;base=base.filter(f=>fN.every(q=>f.nf[q]<=T)&&fH.every(q=>f.hf[q]<=T)&&iN.every(q=>f.ni[q]<=T)&&iH.every(q=>f.hi[q]<=T));
+      tails(base,[`확률 ±${tol}%p`,'최종 '+SLAB[fin],ini!=='none'?'초기 '+SLAB[ini]:''])}}
   // 절삭 모양: 최종 내재확률 ±4%p 안에서, 초기→최종 무브(확률 변화)가 비슷한 경기
   if(moved&&!old)for(const mt of [1.5,3])for(const k of three?['wl','all']:['wl']){const sN=SLOT(k,n3),sH=SLOT(k,h3);
     tails(F.filter(f=>sN.every(q=>f.qn[q]<=4&&f.mn[q]<=mt)&&sH.every(q=>f.qh[q]<=4&&f.mh[q]<=mt)),[`절삭 모양 ±${mt}%p`,SLAB[k]])}
@@ -425,10 +426,12 @@ function loadSingle(key){if(AH[key])return AH[key];AH[key]=(async()=>{const rows
   return rows})();AH[key].catch(()=>{delete AH[key]});return AH[key]}
 function singleAll(rows,G,round){const t3=G.o[1]>0,hasL=MKIND(G)!=='normal',lineOnly=hasL&&G.sp==='농구',e=0.1+1e-9,Gi=G.i&&G.i[0]>1?G.i:G.o,gil=G.il!=null?G.il:G.ln,mv=(G.c||0)>0;
   const V=G.v&&G.v.reduce((a,b)=>a+b,0)>50?G.v.map(x=>x/G.v.reduce((a,b)=>a+b,0)*100):null;
-  const gF=pctN(G.o,t3),gI=pctN(Gi,t3),anyS=(p,q)=>[0,1,2].some(k=>(t3||k!==1)&&Math.abs(p[k]-q[k])<=e);
-  const pre=rows.filter(x=>(!x.rd||x.rd<round)&&((x.f[1]>1)===t3)&&(!hasL||x.ln===G.ln)&&(lineOnly&&x.il===gil||anyS(x.f,G.o)||anyS(x.i,Gi)||(mv&&Math.abs(pctN(x.f,t3)[0]-gF[0])<=4)));
+  const gF=pctN(G.o,t3),gI=pctN(Gi,t3),anyS=(p,q)=>[0,1,2].some(k=>(t3||k!==1)&&Math.abs(p[k]-q[k])<=3+1e-9);
+  const QP=x=>x._q||(x._q=[pctN(x.f,t3),pctN(x.i[0]>1?x.i:x.f,t3)]);
+  const pre=rows.filter(x=>(!x.rd||x.rd<round)&&((x.f[1]>1)===t3)&&(!hasL||x.ln===G.ln)&&(lineOnly&&x.il===gil||anyS(QP(x)[0],gF)||anyS(QP(x)[1],gI)||(mv&&Math.abs(QP(x)[0][0]-gF[0])<=4)));
+  pre.forEach(QP);
   const js=t3?[0,1,2]:[0,2],vt=t3?10:7,list=[];
-  const side=out=>{const n=out.length;return js.map(j=>{let k=0,ex=0,ret=0;for(const x of out){const sm=js.reduce((a,q)=>a+1/x.f[q],0);ex+=1/x.f[j]/sm;if(x.r===j){k++;ret+=x.f[j]}}return {j,k,act:n?k/n*100:0,exp:n?ex/n*100:0,res:n?(k-ex)/n*100:0,roi:n?(ret/n-1)*100:0}})};
+  const side=out=>{const n=out.length,K=[0,0,0],E=[0,0,0],RT=[0,0,0];for(const x of out){const q=x._q[0];for(const j of js)E[j]+=q[j];if(x.r>=0){K[x.r]++;RT[x.r]+=x.f[x.r]}}return js.map(j=>{const k=K[j],ex=E[j]/100;return {j,k,act:n?k/n*100:0,exp:n?ex/n*100:0,res:n?(k-ex)/n*100:0,roi:n?(RT[j]/n-1)*100:0}})};
   // 농구 핸디·언오: 배당 숫자 없이 '처음 기준점 → 최종 기준점'만 맞추는 조합도 (시트에서 기준점만 거는 방식)
   if(lineOnly)for(const chg of ['none','mv','cnt'])for(const vote of V?[0,1]:[0]){
     const out=pre.filter(x=>x.il===gil&&(chg!=='mv'||(x.ch>0)===mv)&&(chg!=='cnt'||x.ch===(G.c||0))&&(!vote||js.every(j=>Math.abs(x.v[j]-V[j])<=vt)));
@@ -436,12 +439,16 @@ function singleAll(rows,G,round){const t3=G.o[1]>0,hasL=MKIND(G)!=='normal',line
   const tl=(chg,vote,li)=>[chg==='mv'?'변경 유무':chg==='cnt'?'변경 횟수':'',vote?'구매율':'',li?'초기 기준점':''];
   const tail=(x,chg,vote,li)=>(chg!=='mv'||(x.ch>0)===mv)&&(chg!=='cnt'||x.ch===(G.c||0))&&(!vote||js.every(j=>Math.abs(x.v[j]-V[j])<=vt))&&(!li||x.il===gil);
   const LI=hasL?(G.sp==='농구'?[1]:[0,1]):[0];
-  for(const tol of [0.03,0.06,0.1])for(const [fin,ini] of finIniPairs(t3,mv,G.sp==='야구'))for(const chg of ['none','mv','cnt'])for(const vote of V?[0,1]:[0])for(const li of LI){
-    const T=tol+1e-9,fj=SLOT(fin,t3),ij=SLOT(ini,t3);
-    const out=pre.filter(x=>fj.every(j=>Math.abs(x.f[j]-G.o[j])<=T)&&ij.every(j=>Math.abs(x.i[j]-Gi[j])<=T)&&tail(x,chg,vote,li));
-    list.push({lab:[`±${tol.toFixed(2)}`,'최종 '+SLAB[fin],ini!=='none'?'초기 '+SLAB[ini]:'',...tl(chg,vote,li)].filter(Boolean).join(' · '),n:out.length,N:side(out),H:[]})}
+  // 빠르게: 경기마다 차이·조건을 한 번만 계산 → 폭 ±3에서 거른 것을 ±2, ±1로 이어서 좁힘
+  const D=pre.map(x=>{const [qf,qi]=QP(x);return {x,f:[0,1,2].map(j=>Math.abs(qf[j]-gF[j])),i:[0,1,2].map(j=>Math.abs(qi[j]-gI[j])),mv:(x.ch>0)===mv,cnt:x.ch===(G.c||0),vo:!!V&&js.every(j=>Math.abs(x.v[j]-V[j])<=vt),li:x.il===gil}});
+  const res=[];
+  for(const [fin,ini] of finIniPairs(t3,mv,G.sp==='야구')){const fj=SLOT(fin,t3),ij=SLOT(ini,t3);let base=D;
+    for(const tol of [3,2,1]){const T=tol+1e-9;base=base.filter(d=>fj.every(j=>d.f[j]<=T)&&ij.every(j=>d.i[j]<=T));
+      for(const chg of ['none','mv','cnt']){const b1=chg==='none'?base:base.filter(d=>chg==='mv'?d.mv:d.cnt);for(const vote of V?[0,1]:[0]){const b2=vote?b1.filter(d=>d.vo):b1;for(const li of LI){const out=(li?b2.filter(d=>d.li):b2).map(d=>d.x);
+        res.push({tol,lab:[`확률 ±${tol}%p`,'최종 '+SLAB[fin],ini!=='none'?'초기 '+SLAB[ini]:'',...tl(chg,vote,li)].filter(Boolean).join(' · '),n:out.length,N:side(out),H:[]})}}}}}
+  res.sort((a,b)=>a.tol-b.tol);for(const r of res){delete r.tol;list.push(r)}
   if(mv&&G.sp!=='야구')for(const mt of [1.5,3])for(const k of t3?['wl','all']:['wl'])for(const chg of ['none','mv','cnt'])for(const vote of V?[0,1]:[0])for(const li of LI){const sj=SLOT(k,t3);
-    const out=pre.filter(x=>{const pf=pctN(x.f,t3),pi=pctN(x.i[0]>1?x.i:x.f,t3);return sj.every(j=>Math.abs(pf[j]-gF[j])<=4&&Math.abs((pf[j]-pi[j])-(gF[j]-gI[j]))<=mt)&&tail(x,chg,vote,li)});
+    const out=pre.filter(x=>{const [pf,pi]=QP(x);return sj.every(j=>Math.abs(pf[j]-gF[j])<=4&&Math.abs((pf[j]-pi[j])-(gF[j]-gI[j]))<=mt)&&tail(x,chg,vote,li)});
     list.push({lab:[`절삭 모양 ±${mt}%p`,SLAB[k],...tl(chg,vote,li)].filter(Boolean).join(' · '),n:out.length,N:side(out),H:[]})}
   const lab=MKIND(G)==='normal'?NLAB(t3):HLAB(t3,isOU(G));const {sum,best}=sumOf(list,()=>lab);
   const sum1=sumOf(list,()=>lab,1).sum;
@@ -471,12 +478,12 @@ function sheetCards(r){const card=(s,lab,fo)=>`<div class="pc ${s.res>0?'c':s.re
 function condChips(N,H){const o=isOU(H),c=SCOND,n3=N.o[1]>0,h3=H.o[1]>0,Ni=N.i&&N.i[0]>1?N.i:N.o,Hi=H.i&&H.i[0]>1?H.i:H.o;
   const b=(k,j,label)=>{const on=j==null?!!c[k]:!!c[k][j];return `<button data-sc="${k}" ${j!=null?`data-j="${j}"`:''} aria-pressed="${on}">${label}</button>`};
   const sl=(t)=>t?[0,1,2]:[0,2];
-  return `<div class="cflt"><span>폭</span>${[0.03,0.06,0.1].map(v=>`<button data-tol="${v}" aria-pressed="${c.tol===v}">±${v.toFixed(2)}</button>`).join('')}</div>
-  <div class="cflt"><span>일반 초기</span>${sl(n3).map(j=>b('ni',j,`${NLAB(n3)[j]} ${Ni[j].toFixed(2)}`)).join('')}</div>
-  <div class="cflt"><span>일반 최종</span>${sl(n3).map(j=>b('nf',j,`${NLAB(n3)[j]} ${N.o[j].toFixed(2)}`)).join('')}${b('nmv',null,(N.c||0)>0?'변경 있음':'변경 없음')}${b('nv',null,'구매율')}${b('nch',null,`변경 ${N.c||0}회`)}</div>
+  return `<div class="cflt"><span>확률 폭</span>${[1,2,3].map(v=>`<button data-tol="${v}" aria-pressed="${c.tol===v}">±${v}%p</button>`).join('')}</div>
+  <div class="cflt"><span>일반 초기</span>${sl(n3).map(j=>b('ni',j,`${NLAB(n3)[j]} ${Ni[j].toFixed(2)} (${pctN(Ni,n3)[j].toFixed(0)}%)`)).join('')}</div>
+  <div class="cflt"><span>일반 최종</span>${sl(n3).map(j=>b('nf',j,`${NLAB(n3)[j]} ${N.o[j].toFixed(2)} (${pctN(N.o,n3)[j].toFixed(0)}%)`)).join('')}${b('nmv',null,(N.c||0)>0?'변경 있음':'변경 없음')}${b('nv',null,'구매율')}${b('nch',null,`변경 ${N.c||0}회`)}</div>
   <div class="cflt"><span>${MKN(o)}</span>${b('hli',null,`초기 ${H.il!=null?H.il:H.ln}`)}${b('hlf',null,`최종 ${H.ln}`)}${b('hmv',null,(H.c||0)>0?'변경 있음':'변경 없음')}${b('hv',null,'구매율')}${b('hch',null,`변경 ${H.c||0}회`)}</div>
-  <div class="cflt"><span>${MKN(o)} 초기</span>${sl(h3).map(j=>b('hi',j,`${HLAB(h3,o)[j]} ${Hi[j].toFixed(2)}`)).join('')}</div>
-  <div class="cflt"><span>${MKN(o)} 최종</span>${sl(h3).map(j=>b('hf',j,`${HLAB(h3,o)[j]} ${H.o[j].toFixed(2)}`)).join('')}</div>
+  <div class="cflt"><span>${MKN(o)} 초기</span>${sl(h3).map(j=>b('hi',j,`${HLAB(h3,o)[j]} ${Hi[j].toFixed(2)} (${pctN(Hi,h3)[j].toFixed(0)}%)`)).join('')}</div>
+  <div class="cflt"><span>${MKN(o)} 최종</span>${sl(h3).map(j=>b('hf',j,`${HLAB(h3,o)[j]} ${H.o[j].toFixed(2)} (${pctN(H.o,h3)[j].toFixed(0)}%)`)).join('')}</div>
   <div class="cflt"><span>자동</span>${b('auto',null,`${SAUTO}경기 이상이면 변경 횟수까지`)}<button data-scr="1">기본 조건으로</button></div>`}
 function sheetSteps(r){const c=SCOND,f=r.fun||[],a=[`최종 배당 ${f[0]??'-'}`];if(c.nmv||c.hmv)a.push(`변경 유무 ${f[1]??'-'}`);
   if(c.nv||c.hv)a.push(r.nvUsed||r.hvUsed?`구매율 ${r.base??r.n}`:'구매율(아직 없음, 건너뜀)');
