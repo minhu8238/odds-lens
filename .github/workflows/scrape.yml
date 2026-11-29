@@ -21,6 +21,8 @@ jobs:
         run: node scripts/scrape.js
       - name: 자동 분석
         run: node scripts/analyze.js
+      - name: 오즈 모델 학습 (하루 한 번)
+        run: node scripts/odzbuild.js
       - name: 저장
         run: |
           git config user.name "odds-lens-bot"
