@@ -5,7 +5,7 @@ const fs = require('fs'), zlib = require('zlib'), T = require('./tracesdef');
 const SPLIT = process.env.SPLIT || '20260101', SHR = +process.env.SHR || 300, SUB = process.env.SUB !== '0', K = +process.env.K || 300; // 효과를 표본 크기만큼만 믿기: n/(n+SHR)
 const G = [], seen = new Set(), LINES = zlib.gunzipSync(fs.readFileSync('data/history/pair_soccer.csv.gz')).toString().split('\n');
 if (process.env.OUT) { let idx = {}; try { idx = JSON.parse(fs.readFileSync('data/history_new/index.json', 'utf8')) } catch (e) { }
-  for (const rd of idx.soccer || []) { const f = `data/history_new/${rd}/pair_soccer.csv`; if (fs.existsSync(f)) LINES.push(...fs.readFileSync(f, 'utf8').split('\n')) } }
+  for (const rd of (idx.soccer || []).filter(r => !process.env.MAXRD || r < +process.env.MAXRD)) { const f = `data/history_new/${rd}/pair_soccer.csv`; if (fs.existsSync(f)) LINES.push(...fs.readFileSync(f, 'utf8').split('\n')) } }
 for (const l of LINES) {
   const a = l.split(','); if (a.length < 28) continue; const mk = a[0] + '|' + a[2] + '|' + a[3]; if (seen.has(mk)) continue; const n = i => a[i] === '' ? NaN : +a[i]; // 경기당 한 줄 (첫 핸디 기준점) const n = i => a[i] === '' ? NaN : +a[i];
   const ln = n(15), il = a.length >= 29 && a[28] !== '' ? n(28) : ln, r = n(26);
@@ -22,9 +22,9 @@ const NM = { A_heavy: '돈 몰린 쪽 절삭 + 핸디 반대', A_mid: '돈 보�
 for (const k of Object.keys(eff).filter(k => !k.includes('|')).sort()) { const e = eff[k]; console.log(`  ${(NM[k] || k).padEnd(30)} ${String(e.n).padStart(6)}경기  ${e.res >= 0 ? '+' : ''}${e.res.toFixed(1)}%p   [2013~19 ${e.per[0]} (${e.pn[0]}) · 2020~24 ${e.per[1]} (${e.pn[1]}) · 2025 ${e.per[2]} (${e.pn[2]})]`) }
 if (process.env.OUT) {
   for (const k in eff) { const e = eff[k]; e.res = +e.res.toFixed(2) }
-  let old = null; try { old = JSON.parse(fs.readFileSync('data/traces.json', 'utf8')) } catch (e) { }
+  const OUTF = process.env.OUTF || 'data/traces.json'; let old = null; try { old = JSON.parse(fs.readFileSync(OUTF, 'utf8')) } catch (e) { }
   if (old && JSON.stringify(old.eff) === JSON.stringify(eff)) { console.log('흔적 효과표: 바뀐 것 없음'); process.exit(0) }
-  fs.writeFileSync('data/traces.json', JSON.stringify({ built: new Date().toISOString(), games: train.length, shr: SHR, k: K, names: NM, eff }));
+  fs.writeFileSync(OUTF, JSON.stringify({ built: new Date().toISOString(), games: train.length, shr: SHR, k: K, names: NM, eff }));
   console.log('→ data/traces.json 저장'); process.exit(0)
 }
 // 검증: 경기마다 칸별로 흔적 효과를 (표본만큼 줄여서) 합산
