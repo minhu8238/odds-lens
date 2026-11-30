@@ -2,9 +2,9 @@
 // 고른 쪽 = 비슷한 경기에서 배당 확률보다 가장 많이 더 나온 칸. 적중률 − 이 경기 배당 확률로 평가 (수익 제외)
 const fs = require('fs'), zlib = require('zlib');
 const pct = (o, t) => { const js = t ? [0, 1, 2] : [0, 2], s = js.reduce((a, j) => a + 1 / o[j], 0); return [0, 1, 2].map(j => js.includes(j) ? 1 / o[j] / s * 100 : 0) };
-const PT = +process.env.PT || 2, VT = +process.env.VT || 7, EVAL = process.env.EVAL || '20200101';
+const FREEZE = process.env.FREEZE || '99999999', PT = +process.env.PT || 2, VT = +process.env.VT || 7, EVAL = process.env.EVAL || '20200101';
 const SETS = [['최종'], ['최종', '배변'], ['최종', '구매율'], ['최종', '방향'], ['최종', '방향', '구매율'], ['최종', '배변', '구매율'], ['최종', '배변', '구매율', '방향']];
-const MINS = [100], RESS = [3, 6];
+const MINS = (process.env.MINS || '100').split(',').map(Number), RESS = [3, 6];
 for (const sp of (process.env.SP || 'soccer,basketball,baseball,volleyball').split(',')) {
   const G = [];
   for (const l of zlib.gunzipSync(fs.readFileSync('data/history/pair_' + sp + '.csv.gz')).toString().split('\n')) {
@@ -31,7 +31,7 @@ for (const sp of (process.env.SP || 'soccer,basketball,baseball,volleyball').spl
         for (const MN of MINS) for (const RS of RESS) if (m.length >= MN && br >= RS) { const k = `표본 ${MN}+ · 차이 ${RS}%p+`; rec('전체|' + nm + '|' + k, g, best); rec(per + '|' + nm + '|' + k, g, best) }
       }
     }
-    for (let t = i; t < e; t++) { const k = key(...kk(G[t])); (IDX.get(k) || IDX.set(k, []).get(k)).push(G[t]) }
+    if (d < FREEZE) for (let t = i; t < e; t++) { const k = key(...kk(G[t])); (IDX.get(k) || IDX.set(k, []).get(k)).push(G[t]) }
     i = e
   }
   console.log(`\n[${sp}] ${EVAL.slice(0, 4)}~ 날짜순 · 최종 내재확률 ±${PT}%p · 구매율 ±${VT}%p · 적중률 − 이 경기 배당 확률`);
