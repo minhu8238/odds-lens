@@ -192,8 +192,8 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 19:55 · 경기 카드 접기</div>
-    배트맨 공식 데이터를 받아와 보여줘요. 경기마다 일반+핸디+언오버가 엮인 과거 경기에서 이 경기 배당으로 조건을 채워 순서대로 좁혀 봐요(자동 엑셀). 30경기 미만이면 <b>표본 적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 20:05 · 자동 엑셀 제거</div>
+    배트맨 공식 데이터를 받아와 보여줘요. 경기를 누르면 시장별 배당이 펼쳐지고, 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
 <script>
@@ -245,114 +245,23 @@ function draw(){
 }
 const NLAB=t=>t?['승','무','패']:['승','','패'],HLAB=(t,o)=>o?['언더','','오버']:t?['핸승','핸무','핸패']:['핸승','','핸패'];
 const isOU=g=>/언더오버/.test(g.ty),MKN=o=>o?'언오':'핸디',LNS=(g)=>isOU(g)?`${g.ln}`:`${g.ln>0?'+':''}${g.ln}`;
-// ── 자동 엑셀: 일반+핸디+언오버가 다 엮인 경기에서, 이 경기 배당으로 조건 칩을 채워 순서대로 좁혀 보기 (엑셀 화면과 같은 카드)
-const AXD={},AXS={},AXJS={};
-const axIP=o=>{const js=o[1]>1?[0,1,2]:[0,2],sm=js.reduce((a,q)=>a+1/o[q],0);return [0,1,2].map(j=>o[j]>1?1/o[j]/sm*100:0)};
-function axData(sp){if(AXD[sp])return AXD[sp];AXD[sp]='loading';
-  Promise.all([loadPairs(sp),loadPairs('ou_'+sp)]).then(([P,O])=>{const ou=new Map();for(const o of O){const k=o.dt+'|'+o.h+'|'+o.a;if(!ou.has(k))ou.set(k,o)}
-    const J=[];for(const x of P){const o=ou.get(x.dt+'|'+x.h+'|'+x.a);if(!o)continue;if(!(x.nf[0]>1&&x.nf[2]>1&&x.hf[0]>1&&x.hf[2]>1&&o.hf[0]>1&&o.hf[2]>1))continue;
-      const vs=x.nv.reduce((a,b)=>a+(b||0),0);J.push({x,o,dt:x.dt,mk:x.dt+'|'+x.h+'|'+x.a,nvp:vs>0?x.nv.map(v=>(v||0)/vs*100):null,hvp:(()=>{const t=x.hv.reduce((a,b)=>a+(b||0),0);return t>0?x.hv.map(v=>(v||0)/t*100):null})(),n3:x.nf[1]>1,h3:x.hf[1]>1,pn:axIP(x.nf),ph:axIP(x.hf)})}
-    AXD[sp]=J;try{draw()}catch(e){}}).catch(e=>{console.error('axData',e);AXD[sp]=null});return 'loading'}
-function axMaxJ(v,js){const vs=(v||[]).reduce((a,b)=>a+(+b||0),0);let m=js[0];if(vs>0)for(const j of js)if(v[j]>v[m])m=j;return m}
-function axDefault(N,H){const vj=axMaxJ(N.v,N.o[1]>1?[0,1,2]:[0,2]),hvj=axMaxJ(H.v,H.o[1]>1?[0,1,2]:[0,2]);
-  return {before:Date.now()>=N.t,steps:[{id:'nf',on:1},{id:'nmv',on:1},{id:'nv',on:1,j:vj},{id:'hf1',on:1,j:0},{id:'hf2',on:1},{id:'hmv',on:1},{id:'hv',on:1,j:hvj}]}}
-const AXP=2;// 내재확률 ±2%p
-function axTest(st,N,H,r){const x=r.x,js=N.o[1]>1?[0,1,2]:[0,2],hj=H.o[1]>1?[0,1,2]:[0,2],PN=N._p||(N._p=axIP(N.o)),PH=H._p||(H._p=axIP(H.o));
-  switch(st.id){
-    case 'nf':return r.n3===(N.o[1]>1)&&js.every(j=>Math.abs(r.pn[j]-PN[j])<=AXP+1e-9);
-    case 'nmv':return (x.nch>0)===((N.c||0)>0);
-    case 'nv':{const vs=(N.v||[]).reduce((a,b)=>a+(+b||0),0);if(!(vs>0)||!r.nvp)return false;return Math.abs(r.nvp[st.j]-N.v[st.j]/vs*100)<=10}
-    case 'hf1':return x.ln===H.ln&&r.h3===(H.o[1]>1)&&Math.abs(r.ph[st.j]-PH[st.j])<=AXP+1e-9;
-    case 'hf2':return x.ln===H.ln&&hj.every(j=>Math.abs(r.ph[j]-PH[j])<=AXP+1e-9);
-    case 'hmv':return (x.hch>0||x.ihc!==x.ln)===(((H.c||0)>0)||(H.il!=null&&H.il!==H.ln));
-    case 'hv':{const vs=(H.v||[]).reduce((a,b)=>a+(+b||0),0);if(!(vs>0)||!r.hvp||x.ln!==H.ln)return false;return Math.abs(r.hvp[st.j]-H.v[st.j]/vs*100)<=10}}return true}
-function axLabel(st,N,H){const L=NLAB(N.o[1]>1),HL=HLAB(H.o[1]>1);
-  switch(st.id){case 'nf':{const p=axIP(N.o);return `일반 최종 ${(N.o[1]>1?[0,1,2]:[0,2]).map(j=>L[j]+' '+N.o[j].toFixed(2)+' ('+p[j].toFixed(0)+'%)').join(' · ')} ±${AXP}%p`}
-    case 'nmv':return `일반 배변 ${(N.c||0)>0?'O':'X'}`;
-    case 'nv':{const vs=(N.v||[]).reduce((a,b)=>a+(+b||0),0);return `일반 ${L[st.j]} 구매율 ${vs>0?(N.v[st.j]/vs*100).toFixed(0):'-'}% ±10`}
-    case 'hf1':return `핸디 ${LNS(H)} ${HL[st.j]} ${H.o[st.j].toFixed(2)} (${axIP(H.o)[st.j].toFixed(0)}%) ±${AXP}%p`;
-    case 'hf2':{const p=axIP(H.o);return `핸디 나머지 칸 ${(H.o[1]>1?[0,1,2]:[0,2]).filter(j=>!st._j||j!==st._j).map(j=>HL[j]+' '+H.o[j].toFixed(2)+' ('+p[j].toFixed(0)+'%)').join(' · ')} ±${AXP}%p`}
-    case 'hmv':return `핸디 배변 ${((H.c||0)>0)||(H.il!=null&&H.il!==H.ln)?'O':'X'}`;
-    case 'hv':{const vs=(H.v||[]).reduce((a,b)=>a+(+b||0),0);return `핸디 ${HL[st.j]} 구매율 ${vs>0?(H.v[st.j]/vs*100).toFixed(0):'-'}% ±10`}}}
-function axCards(M,N,H,U){if(!M.length)return '';const seen=new Set(),M1=M.filter(r=>!seen.has(r.mk)&&seen.add(r.mk));
-  const card=(lab,list,get,odds,res,js)=>{const n=list.length;return `<div class="axm"><div class="axh">${lab}</div><div class="axg">${js.map(j=>{let k=0,ex=0,ret=0;for(const r of list){const o=get(r),t=o[1]>1,sm=(t?[0,1,2]:[0,2]).reduce((a,q)=>a+1/o[q],0);ex+=1/o[j]/sm;if(res(r)===j){k++;ret+=o[j]}}
-    const act=k/n*100,e=ex/n*100,d=act-e,roi=(ret/n-1)*100;return `<div class="axc"><div class="axl">${odds[j]}<span>${k}</span></div><b>${act.toFixed(1)}<small>%</small></b><div class="axbar"><i style="width:${Math.min(100,act)}%;background:${d>=0?'var(--felt)':'var(--brick)'}"></i><u style="left:${Math.min(100,e)}%"></u></div><small>기대 ${e.toFixed(1)} <em style="color:${d>=0?'var(--felt)':'var(--brick)'}">${d>=0?'+':''}${d.toFixed(1)}</em></small><small>수익 <em style="color:${roi>=0?'var(--felt)':'var(--brick)'}">${roi>=0?'+':''}${roi.toFixed(1)}%</em></small></div>`}).join('')}</div></div>`};
-  const L=NLAB(N.o[1]>1),HL=HLAB(H.o[1]>1);
-  return card('일반',M1,r=>r.x.nf,L,r=>r.x.r1,N.o[1]>1?[0,1,2]:[0,2])+card(`핸디 ${LNS(H)}`,M.filter(r=>r.x.ln===H.ln&&r.h3===(H.o[1]>1)),r=>r.x.hf,HL,r=>r.x.r2,H.o[1]>1?[0,1,2]:[0,2])+(U?card(`언오버 ${U.ln}`,M1.filter(r=>r.o.ln===U.ln),r=>r.o.hf,['언더','','오버'],r=>r.o.r2,[0,2]):'')}
-// ── 결론: 기본 사다리(경기 전 데이터만)를 돌려 일반·핸디 칸마다 단계별 '실제 − 배당 기대'를 보고 등급
-// 10경기 이상 남은 단계가 2개 이상이고 그 단계가 전부 + → 평균 +8%p 이상 강함, +4%p 이상 보통, 그 밖 약함. 언오버는 검증에서 효과가 없어 등급 없음.
-const AXG_N=10,AXGC={};
-function axCut(t){const kd=new Date(t+9*3600e3);return kd.getUTCFullYear()+String(kd.getUTCMonth()+1).padStart(2,'0')+String(kd.getUTCDate()).padStart(2,'0')+String(kd.getUTCHours()).padStart(2,'0')+String(kd.getUTCMinutes()).padStart(2,'0')}
-function axStat(list,get,res,j){let k=0,ex=0;for(const r of list){const o=get(r),sm=(o[1]>1?[0,1,2]:[0,2]).reduce((a,q)=>a+1/o[q],0);ex+=1/o[j]/sm;if(res(r)===j)k++}return {n:list.length,d:list.length?(k-ex)/list.length*100:0}}
-function axGrade(N,H,D){const ck=N.s+':'+H.s+':'+N.o+':'+H.o+':'+(N.v||'')+':'+(H.v||'')+':'+D.length;if(AXGC[ck])return AXGC[ck];
-  const st=axDefault(N,H),cut=axCut(N.t),n3=N.o[1]>1,h3=H.o[1]>1,cand=[];
-  for(const j of (n3?[0,1,2]:[0,2]))cand.push({mk:'N',j,seq:[]});for(const j of (h3?[0,1,2]:[0,2]))cand.push({mk:'H',j,seq:[]});
-  let M=D.filter(r=>r.dt<cut);
-  for(const S of st.steps){M=M.filter(r=>axTest(S,N,H,r));const u=new Set(),M1=M.filter(r=>!u.has(r.mk)&&u.add(r.mk));if(!M1.length)break;const MH=M.filter(r=>r.x.ln===H.ln&&r.h3===h3);
-    for(const c of cand)c.seq.push(c.mk==='N'?axStat(M1,r=>r.x.nf,r=>r.x.r1,c.j):axStat(MH,r=>r.x.hf,r=>r.x.r2,c.j))}
-  const L=NLAB(n3),HL=HLAB(h3),out=[];
-  for(const c of cand){const q=c.seq.filter(x=>x.n>=AXG_N);if(q.length<2||!q.every(x=>x.d>0))continue;const m=q.reduce((a,x)=>a+x.d,0)/q.length;
-    out.push({mk:c.mk,j:c.j,lab:c.mk==='N'?L[c.j]:HL[c.j],o:(c.mk==='N'?N:H).o[c.j],m,k:q.length,last:q[q.length-1].n,g:m>=8?'강함':m>=4?'보통':'약함'})}
-  out.sort((a,b)=>b.m-a.m);return AXGC[ck]=out}
-const AXGCOL={강함:'var(--felt)',보통:'var(--amber)',약함:'var(--mute)'};
-const AXVAL='검증(축구 2025~2026, 경기마다 그 전 데이터만): 강함 +3.9%p · 보통 +2.0%p · 약함 +0.6%p (적중률 − 배당상 확률)';
-function axConcl(N,H,D){if(N.sp!=='축구')return `<div class="axcon"><div class="axh">결론</div><div class="none" style="font-size:12px">${N.sp}는 검증에서 등급대로 맞지 않아서 결론을 붙이지 않아요. 아래 단계별 결과만 참고하세요.</div></div>`;const G=axGrade(N,H,D);
-  return `<div class="axcon"><div class="axh">결론 <small>기본 조건 기준</small></div>${G.length?G.map(x=>`<div class="axcr"><b style="color:${AXGCOL[x.g]}">${x.g}</b><span>${x.mk==='N'?'일반':'핸디 '+LNS(H)} ${x.lab} ${x.o.toFixed(2)}</span><small>${x.k}단계 모두 + · 평균 +${x.m.toFixed(1)}%p · 마지막 ${x.last}경기${x.last<30?' <span class="few">적음</span>':''}</small></div>`).join(''):'<div class="none" style="font-size:12px">모든 단계에서 배당보다 꾸준히 더 나온 칸이 없어요.</div>'}<div class="none" style="font-size:11px">${AXVAL}</div></div>`}
-function autoExcel(N,Hs){
-  const H=Hs.find(h=>!isOU(h)),U=Hs.find(h=>isOU(h)),sp=SPE[N.sp];
-  const shell=b=>`<div class="sbox axbox" data-axs="${N.s}"><div class="ph">자동 엑셀 <small>일반+핸디+언오버 엮인 경기 · 이 경기 배당으로 조건을 채워 순서대로 좁힘</small></div>${b}</div>`;
-  if(!H||!U)return shell('<div class="none" style="font-size:12px">이 경기는 핸디나 언오버 시장이 없어서 세 시장을 엮어 볼 수 없어요.</div>');
-  const D=axData(sp);if(D==='loading')return shell('<div class="none" style="font-size:12px">과거 경기를 불러오는 중이에요…</div>');if(!D)return shell('<div class="none" style="font-size:12px">과거 데이터를 불러오지 못했어요.</div>');
-  const key=String(N.s),st=AXS[key]||(AXS[key]=axDefault(N,H));AXJS[key]={n:N.o[1]>1?[0,1,2]:[0,2],h:H.o[1]>1?[0,1,2]:[0,2]};
-  const kd=new Date(N.t+9*3600e3),cut=kd.getUTCFullYear()+String(kd.getUTCMonth()+1).padStart(2,'0')+String(kd.getUTCDate()).padStart(2,'0')+String(kd.getUTCHours()).padStart(2,'0')+String(kd.getUTCMinutes()).padStart(2,'0');
-  let M=st.before?D.filter(r=>r.dt<cut):D;const tot=new Set(M.map(r=>r.mk)).size;
-  const L=NLAB(N.o[1]>1),HL=HLAB(H.o[1]>1);let h=`<div class="axtop"><button class="axchip" data-ax="before" aria-pressed="${st.before}">${st.before?'이 경기 전까지만 ✓':'전체 기간'}</button><span>비교 대상 ${tot.toLocaleString()}경기</span></div>`+axConcl(N,H,D);
-  let stepNo=0;
-  for(let i=0;i<st.steps.length;i++){const S=st.steps[i];
-    const cyc=S.id==='nv'?`<button class="axchip sm" data-ax="cyc" data-i="${i}">칸 바꾸기 (${L[S.j]})</button>`:(S.id==='hf1'||S.id==='hv')?`<button class="axchip sm" data-ax="cyc" data-i="${i}">칸 바꾸기 (${HL[S.j]})</button>`:'';
-    if(!S.on){h+=`<div class="axstep off"><button class="axchip" data-ax="tog" data-i="${i}" aria-pressed="false">${axLabel(S,N,H)}</button>${cyc}<small>꺼짐</small></div>`;continue}
-    M=M.filter(r=>axTest(S,N,H,r));stepNo++;const n=new Set(M.map(r=>r.mk)).size;
-    h+=`<div class="axstep"><div class="axsh"><span class="axno">${'①②③④⑤⑥⑦⑧'[stepNo-1]||stepNo}</span><button class="axchip" data-ax="tog" data-i="${i}" aria-pressed="true">${axLabel(S,N,H)}</button>${cyc}<b>${n}경기</b>${n&&n<30?`<span class="few">표본 적음 · 1경기 ${(100/n).toFixed(1)}%p</span>`:''}</div>${n?axCards(M,N,H,U):'<div class="none" style="font-size:12px">남는 경기가 없어요. 위 칩을 꺼서 조건을 풀어보세요.</div>'}</div>`;
-    if(!n)break}
-  return shell(h+`<button class="axchip sm" data-ax="reset" style="margin-top:6px">처음 조건으로</button>`)}
-function excelBox(m){const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)));if(!nrow)return '';
-  return autoExcel(nrow.g,m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(x=>x.g))}
 function drawBrief(rows,now){
   const moves=rows.filter(x=>x.g.t>now&&x.g.lc&&now-dtmMs(x.g.lc)<=90*60000).sort((p,q)=>dtmMs(q.g.lc)-dtmMs(p.g.lc)).slice(0,6);
-  const M=new Map();for(const x of rows){if(x.g.t<=now||/전반|후반/.test(x.g.bn||''))continue;const k=x.g.t+'|'+x.g.h+'|'+x.g.a;if(!M.has(k))M.set(k,[]);M.get(k).push(x.g)}
-  const G=[];let wait=0;for(const gs of M.values()){const N=gs.find(g=>/^(승무패|승패)$/.test(marketName(g))),H=gs.find(g=>marketName(g)==='핸디캡'),U=gs.find(g=>isOU(g));if(!N||!H||!U||N.sp!=='축구')continue;
-    const D=axData(SPE[N.sp]);if(!Array.isArray(D)){wait++;continue}for(const v of axGrade(N,H,D))if(v.g!=='약함')G.push({N,H,v})}
-  G.sort((a,b)=>b.v.m-a.v.m);
-  let h=`<h2>결론 모음</h2><div class="none" style="font-size:12px;padding:2px 0 6px;line-height:1.55"><b>축구만</b> 자동 엑셀 기본 조건으로 좁혀 가며, 10경기 이상 남은 단계에서 <b>모두</b> 배당보다 더 나온 칸만 골라요. 단계 평균 +8%p 이상 <b style="color:var(--felt)">강함</b>, +4%p 이상 <b style="color:var(--amber)">보통</b>. ${AXVAL}</div>`;
-  h+=G.length?G.slice(0,20).map(({N,H,v})=>`<button class="pick" data-s="${(v.mk==='N'?N:H).s}"><span class="t">${hhmm(N.t)}</span><span class="m">${esc(N.h)}<small>${esc(N.a)} 상대, ${esc(N.lg||'')} ${N.sp}</small></span><span class="s"><b style="color:${AXGCOL[v.g]}">${v.mk==='N'?'':'핸디 '+LNS(H)+' '}${v.lab} ${v.o.toFixed(2)} · ${v.g}</b><small>${v.k}단계 모두 + · 평균 +${v.m.toFixed(1)}%p · 마지막 ${v.last}경기${v.last<30?' <span class="few">적음</span>':''}</small></span></button>`).join(''):`<div class="none">${wait?'과거 경기를 불러오는 중이에요…':'지금은 강함·보통인 칸이 없어요.'}</div>`;
-  h+=`<h3 style="margin-top:22px">최근 90분 배당 변동</h3>`;
+  let h=`<h3>최근 90분 배당 변동</h3>`;
   h+=moves.length?moves.map(x=>{const last=x.g.ch.length>1?x.g.ch[x.g.ch.length-2]:null;const prev=last?(x.a.three?[last[1],last[2],last[3]]:[last[1],last[3]]):x.a.io;
     const mvs=x.a.fo.map((o,j)=>Math.abs(o-prev[j])>=.005?`${x.a.lab[j]} ${prev[j].toFixed(2)}→${o.toFixed(2)}`:'').filter(Boolean).join(', ');
     return `<button class="pick" data-s="${x.g.s}"><span class="t">${hhmm(dtmMs(x.g.lc))}</span><span class="m">${esc(x.g.h)}<small>${esc(x.g.a)} 상대, ${marketName(x.g)} ${mvs}</small></span><span class="s"><small>경기 ${hhmm(x.g.t)}</small></span></button>`}).join(''):'<div class="none">최근 90분 동안 바뀐 배당이 없어요.</div>';
   document.getElementById('brief').innerHTML=h;
 }
-const SPE={축구:'soccer',야구:'baseball',농구:'basketball',배구:'volleyball'};const PH={};
-async function fetchText(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);const b=new Uint8Array(await r.arrayBuffer());
-  if(b[0]===0x1f&&b[1]===0x8b){const s=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(s).text()}
-  return new TextDecoder().decode(b)}
-function parsePair(rd,l){const a=l.split(',');if(a.length!==28&&a.length!==29)return null;const n=i=>a[i]===''?NaN:+a[i];
-  return {rd,dt:a[0],lg:a[1],h:a[2],a:a[3],sc:a[4],ni:[n(5),n(6),n(7)],nf:[n(8),n(9),n(10)],nch:n(11),nv:[n(12),n(13),n(14)],ln:n(15),hi:[n(16),n(17),n(18)],hf:[n(19),n(20),n(21)],hch:n(22),hv:[n(23),n(24),n(25)],r1:n(26),r2:n(27),ihc:a.length===29&&a[28]!==''?n(28):n(15)}}
-function loadPairs(sp){if(PH[sp])return PH[sp];PH[sp]=(async()=>{const rows=[];
-  const fb=sp.startsWith('ou_')?'oupair_'+sp.slice(3):'pair_'+sp;const t=await fetchText(`data/history/${fb}.csv.gz`);for(const l of t.split('\n'))if(l){const x=parsePair(0,l);if(x)rows.push(x)}
-  let idx={};try{idx=JSON.parse(await fetchText('data/history_new/index.json?'+Date.now()))}catch(e){}
-  for(const rd of (idx[sp]||[])){try{const t2=await fetchText(`data/history_new/${rd}/${fb}.csv?`+Date.now());for(const l of t2.split('\n'))if(l){const x=parsePair(rd,l);if(x)rows.push(x)}}catch(e){}}
-  return rows})();PH[sp].catch(()=>{delete PH[sp]});return PH[sp]}
 const EXPM=new Set();
 function matchSum(m){const N=(m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)))||{}).g,H=(m.list.find(x=>marketName(x.g)==='핸디캡')||{}).g,U=(m.list.find(x=>isOU(x.g)&&!/전반|후반/.test(x.g.bn||''))||{}).g;
   let odds='';if(N){const L=NLAB(N.o[1]>0);odds=(N.o[1]>0?[0,1,2]:[0,2]).map(j=>`${L[j]} <b>${N.o[j].toFixed(2)}</b>`).join(' ')}
   const tags=[H?'핸디 '+LNS(H):'',U?'언오 '+U.ln:''].filter(Boolean).join(' · ');
-  let G=[];if(N&&H&&U&&N.sp==='축구'){const D=axData(SPE[N.sp]);if(Array.isArray(D))G=axGrade(N,H,D).filter(v=>v.g!=='약함')}
-  return {odds,tags,G,H,cls:G.some(v=>v.g==='강함')?'c':G.length?'w':''}}
+  return {odds,tags}}
 function matchHTML(m){const key=m.t+m.h,ex=EXPM.has(key),S=matchSum(m);
-  const chips=S.G.map(v=>`<span class="gchip" style="--gc:${AXGCOL[v.g]}">${v.g} ${v.mk==='N'?'':'핸디 '+LNS(S.H)+' '}${v.lab} ${v.o.toFixed(2)}</span>`).join('');
-  const head=`<div class="msum" data-mx="${esc(key)}" role="button" tabindex="0" aria-expanded="${ex}"><div class="mtop"><span class="lg">${esc(m.lg||'')} ${esc(m.sp)}</span><span class="score">${m.score?esc(m.score):''}<i class="caret">${ex?'접기':'펼치기'}</i></span></div><div class="teams1">${esc(m.h)} <span>vs</span> ${esc(m.a)}</div><div class="mline">${S.odds?`<span class="mo">${S.odds}</span>`:''}${S.tags?`<span class="mt">${S.tags}</span>`:''}</div>${chips?`<div class="gchips">${chips}</div>`:''}</div>`;
-  if(!ex)return `<article class="match compact v-${S.cls} ${m.past?'past':''}" data-m="${esc(key)}">${head}</article>`;
-  return `<article class="match v-${S.cls} ${m.past?'past':''} ${OPENM.has(key)?'showall':''}" data-m="${esc(key)}">${head}${excelBox(m)}
+  const head=`<div class="msum" data-mx="${esc(key)}" role="button" tabindex="0" aria-expanded="${ex}"><div class="mtop"><span class="lg">${esc(m.lg||'')} ${esc(m.sp)}</span><span class="score">${m.score?esc(m.score):''}<i class="caret">${ex?'접기':'펼치기'}</i></span></div><div class="teams1">${esc(m.h)} <span>vs</span> ${esc(m.a)}</div><div class="mline">${S.odds?`<span class="mo">${S.odds}</span>`:''}${S.tags?`<span class="mt">${S.tags}</span>`:''}</div></div>`;
+  if(!ex)return `<article class="match compact ${m.past?'past':''}" data-m="${esc(key)}">${head}</article>`;
+  return `<article class="match ${m.past?'past':''} ${OPENM.has(key)?'showall':''}" data-m="${esc(key)}">${head}
   ${m.list.filter(x=>!isExtra(x)).map(x=>rowHTML(x,m,'')).join('')}${(()=>{const exl=m.list.filter(isExtra);return exl.length?exl.map(x=>rowHTML(x,m,'extra')).join('')+`<button class="more" data-more>${OPENM.has(key)?'다른 시장 접기':'전반·홀짝 등 다른 시장 '+exl.length+'개'}</button>`:''})()}</article>`}
 const isExtra=x=>/홀짝/.test(x.g.ty)||/전반|후반/.test(x.g.bn||'')||/승N패|승\d패/.test(x.g.ty);
 function rowHTML(x,m,extra){
@@ -384,10 +293,6 @@ document.getElementById('filters').addEventListener('click',e=>{const b=e.target
 const toggle=el=>{if(!el)return;const s=+el.dataset.s;OPEN.has(s)?OPEN.delete(s):OPEN.add(s);el.classList.toggle('open');el.setAttribute('aria-expanded',el.classList.contains('open'))};
 document.getElementById('list').addEventListener('click',e=>{
   const mx=e.target.closest('[data-mx]');if(mx){const k=mx.dataset.mx;EXPM.has(k)?EXPM.delete(k):EXPM.add(k);draw();return}
-  const sb=e.target.closest('.axbox');
-  if(sb){const ax=e.target.closest('[data-ax]');if(ax){const sid=sb.dataset.axs;const st=AXS[sid];if(!st)return;const a=ax.dataset.ax,i=+ax.dataset.i;
-      if(a==='before')st.before=!st.before;else if(a==='tog')st.steps[i].on=st.steps[i].on?0:1;else if(a==='cyc'){const S=st.steps[i],js=S.id==='nv'?AXJS[sid].n:AXJS[sid].h;S.j=js[(js.indexOf(S.j)+1)%js.length]}else if(a==='reset')delete AXS[sid];draw()}
-    return}
   if(e.target.closest('.det'))return;const mb=e.target.closest('[data-more]');if(mb){const art=mb.closest('.match'),k=art.dataset.m;OPENM.has(k)?OPENM.delete(k):OPENM.add(k);art.classList.toggle('showall');mb.textContent=art.classList.contains('showall')?'다른 시장 접기':mb.textContent;if(!art.classList.contains('showall'))draw();return}toggle(e.target.closest('.mrow'))});
 document.getElementById('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.mx){e.preventDefault();const k=e.target.dataset.mx;EXPM.has(k)?EXPM.delete(k):EXPM.add(k);draw();return}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('mrow')){e.preventDefault();toggle(e.target)}});
 document.getElementById('brief').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const s=+b.dataset.s;const gg=DATA.rounds[RI].games.find(g=>g.s===s);if(gg)EXPM.add(gg.t+gg.h);F.sp='';F.moved=false;store.set('lens.f2',F);draw();const el=document.querySelector(`.mrow[data-s="${s}"]`);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
