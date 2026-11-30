@@ -211,7 +211,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-12-01 09:05 · 결과를 실제 칸 그대로 집계</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-12-01 09:10 · 정·역 표시 제거</div>
     배트맨 공식 데이터를 받아와 보여줘요. 경기를 누르면 시장별 배당이 펼쳐지고, 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -328,7 +328,7 @@ function fxRun(N,H,U){if(!N||!H||!(H.o[0]>1&&H.o[2]>1))return null;const noN=!(N
   const rec=[];const pct=(k,n)=>n?k/n*100:0;
   const ex={N:noN?null:[q.pn[0],q.three?q.pn[1]:null,q.pn[2]],H:[q.ph[0],q.h3?q.ph[1]:null,q.ph[2]],U:UQ?[UQ.pu,null,100-UQ.pu]:null};
   const add=(mk,labs,c,n,e,g)=>{if(n<FXMIN||!e)return;for(const k of [0,1,2]){if(e[k]==null)continue;const a=pct(c[k],n),d=a-e[k];if(d>=FXEDGE)rec.push({m:labs[k],g:d>=FXSTRONG?'🔥':'✅',p:a,e:e[k],d,k:c[k],n})}};
-  if(!noN){const NL=NLAB(q.three);add('N',[0,1,2].map(k=>NL[k]+(k===1?'':k===q.fj?'(정배)':'(역배)')),s2.c,s2.n,ex.N,'🔥')}{add('H',HLAB(q.h3),s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
+  if(!noN){const NL=NLAB(q.three);add('N',NL,s2.c,s2.n,ex.N,'🔥')}{add('H',HLAB(q.h3),s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
   rec.sort((x,y)=>(x.g==='🔥'?0:1)-(y.g==='🔥'?0:1)||y.d-x.d);
   const grade=rec.some(r=>r.g==='🔥')?'강함':rec.length?'추천':s2.n?'일반':'데이터없음';
   return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb,ex,noN}}
@@ -350,12 +350,12 @@ function fxBox(N,H,U){const R=fxRun(N,H,U);
   const row=(t,cells)=>`<div class="fxm"><div class="fxml">${t}</div><div class="fxmv">${cells}</div></div>`;
   let body=(R.noN?'<div class="fxn warn">일반 배당이 없는 경기라 핸디·언옵으로만 찾았어요 (2차는 핸디 구매율)</div>':'')+(R.fb?`<div class="fxn warn">언옵까지 맞는 경기가 없어 ${R.noN?'핸디만':'일반·핸디만'} 맞췄어요</div>`:'');
   if(!S.n)body+='<div class="fxn">비슷한 과거 경기가 없어요.</div>';
-  else{if(!R.noN)body+=row('일반',[0,1,2].map(k=>cell(NL[k]+tag(k,q.fj),nc[k],S.n,ne[k])).join(''));
-    body+=row(`핸디 ${LNS(H)}`,[0,1,2].map(k=>cell(HL[k]+tag(k,q.hj),hc[k],S.n,he[k])).join(''));
+  else{if(!R.noN)body+=row('일반',[0,1,2].map(k=>cell(NL[k],nc[k],S.n,ne[k])).join(''));
+    body+=row(`핸디 ${LNS(H)}`,[0,1,2].map(k=>cell(HL[k],hc[k],S.n,he[k])).join(''));
     if(U&&!R.fb&&ex.U)body+=row(`언옵 ${U.ln}`,[0,2].map(k=>cell(k?'오버':'언더',S.uc[k],S.un,ex.U[k])).join(''))}
-  const list=(L,n)=>`<div class="clist">${L.slice(0,n).map(r=>{const x=r.x,d=x.dt,res=['정배','무','역배'][r.res],hr=HLAB(r.h3)[x.r2]||'',uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
+  const list=(L,n)=>`<div class="clist">${L.slice(0,n).map(r=>{const x=r.x,d=x.dt,res=NLAB(r.three)[x.r1]||'',hr=HLAB(r.h3)[x.r2]||'',uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
     return `<div class="crow"><div class="c1"><span class="cd">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)}</span> ${esc(x.lg)} <b>${esc(x.h)}</b> ${esc(x.sc)} <b>${esc(x.a)}</b></div>
-    <div class="c2"><span class="mk">${r.fj===0?'홈정배':'원정정배'}</span><span class="ov">${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' / ')}<span class="vp"> 핸디 ${x.ln>0?'+':''}${x.ln} ${x.hf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join('/')}</span></span><span class="vp">${r.nv?r.nv.filter((v,k)=>k!==1||r.three).map(v=>Math.round(v)).join('/'):''}</span><span class="rs ${r.res===0?'r0':r.res===1?'r1':'r2'}">${res}</span></div>
+    <div class="c2"><span class="ov">${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' / ')}<span class="vp"> 핸디 ${x.ln>0?'+':''}${x.ln} ${x.hf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join('/')}</span></span><span class="vp">${r.nv?r.nv.filter((v,k)=>k!==1||r.three).map(v=>Math.round(v)).join('/'):''}</span><span class="rs ${x.r1===0?'r0':x.r1===1?'r1':'r2'}">${res}</span></div>
     <div class="fxsub">${hr}${uo?' · '+uo:''}${r.nmv?' · 일반 배변':''}${r.hmv?' · 핸디 배변':''}${r.umv?' · 언옵 배변':''}${r.o&&U?` · 언옵 ${r.o.hf[0].toFixed(2)}/${r.o.hf[2].toFixed(2)}`:''}</div></div>`}).join('')}</div>`;
   body+=`<div class="fxbtn"><button class="axchip" data-fxo="${key}" aria-pressed="${op}">2차 경기 ${s2.n}</button><button class="axchip" data-fxo="${key}:1" aria-pressed="${op1}">1차 경기 ${s1.n}</button></div>`;
   if(op)body+=list(L2,100);if(op1)body+=list(L1,60)+(L1.length>60?`<div class="fxn">최근 60경기만 보여요</div>`:'');
