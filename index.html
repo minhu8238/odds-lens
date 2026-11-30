@@ -181,7 +181,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 19:30 · 자동 엑셀 상자 추가</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 18:40 · 자동 엑셀 핸디 구매율 단계</div>
     배트맨 공식 데이터를 받아와 시트 방식으로 자동 분석해요. 직전 회차까지의 일반+핸디 과거 경기에서 조건이 같은 경기를 찾고, 30경기 미만이면 <b>적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -599,10 +599,11 @@ const AXD={},AXS={},AXJS={};
 function axData(sp){if(AXD[sp])return AXD[sp];AXD[sp]='loading';
   Promise.all([loadPairs(sp),loadPairs('ou_'+sp)]).then(([P,O])=>{const ou=new Map();for(const o of O){const k=o.dt+'|'+o.h+'|'+o.a;if(!ou.has(k))ou.set(k,o)}
     const J=[];for(const x of P){const o=ou.get(x.dt+'|'+x.h+'|'+x.a);if(!o)continue;if(!(x.nf[0]>1&&x.nf[2]>1&&x.hf[0]>1&&x.hf[2]>1&&o.hf[0]>1&&o.hf[2]>1))continue;
-      const vs=x.nv.reduce((a,b)=>a+(b||0),0);J.push({x,o,dt:x.dt,mk:x.dt+'|'+x.h+'|'+x.a,nvp:vs>0?x.nv.map(v=>(v||0)/vs*100):null,n3:x.nf[1]>1,h3:x.hf[1]>1})}
+      const vs=x.nv.reduce((a,b)=>a+(b||0),0);J.push({x,o,dt:x.dt,mk:x.dt+'|'+x.h+'|'+x.a,nvp:vs>0?x.nv.map(v=>(v||0)/vs*100):null,hvp:(()=>{const t=x.hv.reduce((a,b)=>a+(b||0),0);return t>0?x.hv.map(v=>(v||0)/t*100):null})(),n3:x.nf[1]>1,h3:x.hf[1]>1})}
     AXD[sp]=J;try{draw()}catch(e){}}).catch(e=>{console.error('axData',e);AXD[sp]=null});return 'loading'}
-function axDefault(N,H){const vs=(N.v||[]).reduce((a,b)=>a+(+b||0),0),js=N.o[1]>1?[0,1,2]:[0,2];let vj=js[0];if(vs>0)for(const j of js)if(N.v[j]>N.v[vj])vj=j;
-  return {before:Date.now()>=N.t,steps:[{id:'nf',on:1},{id:'nmv',on:1},{id:'nv',on:1,j:vj},{id:'hf1',on:1,j:0},{id:'hf2',on:1},{id:'hmv',on:1}]}}
+function axMaxJ(v,js){const vs=(v||[]).reduce((a,b)=>a+(+b||0),0);let m=js[0];if(vs>0)for(const j of js)if(v[j]>v[m])m=j;return m}
+function axDefault(N,H){const vj=axMaxJ(N.v,N.o[1]>1?[0,1,2]:[0,2]),hvj=axMaxJ(H.v,H.o[1]>1?[0,1,2]:[0,2]);
+  return {before:Date.now()>=N.t,steps:[{id:'nf',on:1},{id:'nmv',on:1},{id:'nv',on:1,j:vj},{id:'hf1',on:1,j:0},{id:'hf2',on:1},{id:'hmv',on:1},{id:'hv',on:1,j:hvj}]}}
 const AXT=0.06;
 function axTest(st,N,H,r){const x=r.x,js=N.o[1]>1?[0,1,2]:[0,2],hj=H.o[1]>1?[0,1,2]:[0,2];
   switch(st.id){
@@ -611,14 +612,16 @@ function axTest(st,N,H,r){const x=r.x,js=N.o[1]>1?[0,1,2]:[0,2],hj=H.o[1]>1?[0,1
     case 'nv':{const vs=(N.v||[]).reduce((a,b)=>a+(+b||0),0);if(!(vs>0)||!r.nvp)return false;return Math.abs(r.nvp[st.j]-N.v[st.j]/vs*100)<=10}
     case 'hf1':return x.ln===H.ln&&r.h3===(H.o[1]>1)&&Math.abs(x.hf[st.j]-H.o[st.j])<=AXT+1e-9;
     case 'hf2':return x.ln===H.ln&&hj.every(j=>Math.abs(x.hf[j]-H.o[j])<=AXT+1e-9);
-    case 'hmv':return (x.hch>0||x.ihc!==x.ln)===(((H.c||0)>0)||(H.il!=null&&H.il!==H.ln))}return true}
+    case 'hmv':return (x.hch>0||x.ihc!==x.ln)===(((H.c||0)>0)||(H.il!=null&&H.il!==H.ln));
+    case 'hv':{const vs=(H.v||[]).reduce((a,b)=>a+(+b||0),0);if(!(vs>0)||!r.hvp||x.ln!==H.ln)return false;return Math.abs(r.hvp[st.j]-H.v[st.j]/vs*100)<=10}}return true}
 function axLabel(st,N,H){const L=NLAB(N.o[1]>1),HL=HLAB(H.o[1]>1);
   switch(st.id){case 'nf':return `일반 최종 ${(N.o[1]>1?[0,1,2]:[0,2]).map(j=>L[j]+' '+N.o[j].toFixed(2)).join(' · ')} ±${AXT}`;
     case 'nmv':return `일반 배변 ${(N.c||0)>0?'O':'X'}`;
     case 'nv':{const vs=(N.v||[]).reduce((a,b)=>a+(+b||0),0);return `일반 ${L[st.j]} 구매율 ${vs>0?(N.v[st.j]/vs*100).toFixed(0):'-'}% ±10`}
     case 'hf1':return `핸디 ${LNS(H)} ${HL[st.j]} ${H.o[st.j].toFixed(2)} ±${AXT}`;
     case 'hf2':return `핸디 나머지 칸 ${(H.o[1]>1?[0,1,2]:[0,2]).map(j=>HL[j]+' '+H.o[j].toFixed(2)).join(' · ')}`;
-    case 'hmv':return `핸디 배변 ${((H.c||0)>0)||(H.il!=null&&H.il!==H.ln)?'O':'X'}`}}
+    case 'hmv':return `핸디 배변 ${((H.c||0)>0)||(H.il!=null&&H.il!==H.ln)?'O':'X'}`;
+    case 'hv':{const vs=(H.v||[]).reduce((a,b)=>a+(+b||0),0);return `핸디 ${HL[st.j]} 구매율 ${vs>0?(H.v[st.j]/vs*100).toFixed(0):'-'}% ±10`}}}
 function axCards(M,N,H,U){if(!M.length)return '';const seen=new Set(),M1=M.filter(r=>!seen.has(r.mk)&&seen.add(r.mk));
   const card=(lab,list,get,odds,res,js)=>{const n=list.length;return `<div class="axm"><div class="axh">${lab}</div><div class="axg">${js.map(j=>{let k=0,ex=0,ret=0;for(const r of list){const o=get(r),t=o[1]>1,sm=(t?[0,1,2]:[0,2]).reduce((a,q)=>a+1/o[q],0);ex+=1/o[j]/sm;if(res(r)===j){k++;ret+=o[j]}}
     const act=k/n*100,e=ex/n*100,d=act-e,roi=(ret/n-1)*100;return `<div class="axc"><div class="axl">${odds[j]}<span>${k}</span></div><b>${act.toFixed(1)}<small>%</small></b><div class="axbar"><i style="width:${Math.min(100,act)}%;background:${d>=0?'var(--felt)':'var(--brick)'}"></i><u style="left:${Math.min(100,e)}%"></u></div><small>기대 ${e.toFixed(1)} <em style="color:${d>=0?'var(--felt)':'var(--brick)'}">${d>=0?'+':''}${d.toFixed(1)}</em></small><small>수익 <em style="color:${roi>=0?'var(--felt)':'var(--brick)'}">${roi>=0?'+':''}${roi.toFixed(1)}%</em></small></div>`}).join('')}</div></div>`};
@@ -635,7 +638,7 @@ function autoExcel(N,Hs){
   const L=NLAB(N.o[1]>1),HL=HLAB(H.o[1]>1);let h=`<div class="axtop"><button class="axchip" data-ax="before" aria-pressed="${st.before}">${st.before?'이 경기 전까지만 ✓':'전체 기간'}</button><span>비교 대상 ${tot.toLocaleString()}경기</span></div>`;
   let stepNo=0;
   for(let i=0;i<st.steps.length;i++){const S=st.steps[i];
-    const cyc=S.id==='nv'?`<button class="axchip sm" data-ax="cyc" data-i="${i}">칸 바꾸기 (${L[S.j]})</button>`:S.id==='hf1'?`<button class="axchip sm" data-ax="cyc" data-i="${i}">칸 바꾸기 (${HL[S.j]})</button>`:'';
+    const cyc=S.id==='nv'?`<button class="axchip sm" data-ax="cyc" data-i="${i}">칸 바꾸기 (${L[S.j]})</button>`:(S.id==='hf1'||S.id==='hv')?`<button class="axchip sm" data-ax="cyc" data-i="${i}">칸 바꾸기 (${HL[S.j]})</button>`:'';
     if(!S.on){h+=`<div class="axstep off"><button class="axchip" data-ax="tog" data-i="${i}" aria-pressed="false">${axLabel(S,N,H)}</button>${cyc}<small>꺼짐</small></div>`;continue}
     M=M.filter(r=>axTest(S,N,H,r));stepNo++;const n=new Set(M.map(r=>r.mk)).size;
     h+=`<div class="axstep"><div class="axsh"><span class="axno">${'①②③④⑤⑥'[stepNo-1]||stepNo}</span><button class="axchip" data-ax="tog" data-i="${i}" aria-pressed="true">${axLabel(S,N,H)}</button>${cyc}<b>${n}경기</b>${n&&n<30?`<span class="few">표본 적음 · 1경기 ${(100/n).toFixed(1)}%p</span>`:''}</div>${n?axCards(M,N,H,U):'<div class="none" style="font-size:12px">남는 경기가 없어요. 위 칩을 꺼서 조건을 풀어보세요.</div>'}</div>`;
