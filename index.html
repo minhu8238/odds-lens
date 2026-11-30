@@ -74,6 +74,17 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
 .match::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:transparent}
 .match.v-c::before{background:var(--felt)}.match.v-w::before{background:var(--amber)}.match.v-x::before{background:var(--brick)}
 .match.past{opacity:.55}
+.match.compact{padding:10px 14px 10px 18px}
+.msum{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.msum:focus-visible{outline:2px solid var(--ink2);outline-offset:3px;border-radius:6px}
+.mtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mtop .lg{margin:0}.caret{font-style:normal;font-size:11.5px;color:var(--faint);margin-left:8px}
+.teams1{font-size:15.5px;font-weight:700;letter-spacing:-.01em;line-height:1.35;margin-top:1px}.teams1 span{font-weight:500;color:var(--faint);font-size:13px;margin:0 2px}
+.mline{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}.mline b{color:var(--ink);font-weight:600;margin-right:4px}
+.gchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.gchip{font-size:12px;font-weight:600;color:var(--gc);border:1px solid var(--gc);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.match:not(.compact) .msum{padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+
 .mhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .teams{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.3;min-width:0}
 .teams .vs{display:block;color:var(--ink2);font-weight:600}
@@ -181,7 +192,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 19:40 · 내재확률 ±2%p · 결론</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 19:55 · 경기 카드 접기</div>
     배트맨 공식 데이터를 받아와 보여줘요. 경기마다 일반+핸디+언오버가 엮인 과거 경기에서 이 경기 배당으로 조건을 채워 순서대로 좁혀 봐요(자동 엑셀). 30경기 미만이면 <b>표본 적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -331,9 +342,18 @@ function loadPairs(sp){if(PH[sp])return PH[sp];PH[sp]=(async()=>{const rows=[];
   let idx={};try{idx=JSON.parse(await fetchText('data/history_new/index.json?'+Date.now()))}catch(e){}
   for(const rd of (idx[sp]||[])){try{const t2=await fetchText(`data/history_new/${rd}/${fb}.csv?`+Date.now());for(const l of t2.split('\n'))if(l){const x=parsePair(rd,l);if(x)rows.push(x)}}catch(e){}}
   return rows})();PH[sp].catch(()=>{delete PH[sp]});return PH[sp]}
-function matchHTML(m){
-  return `<article class="match ${m.past?'past':''} ${OPENM.has(m.t+m.h)?'showall':''}" data-m="${esc(m.t+m.h)}"><div class="mhead"><div><div class="lg">${esc(m.lg||'')} ${esc(m.sp)}</div><div class="teams">${esc(m.h)}<span class="vs">${esc(m.a)}</span></div></div><div class="score">${m.score?esc(m.score):''}</div></div>${excelBox(m)}
-  ${m.list.filter(x=>!isExtra(x)).map(x=>rowHTML(x,m,'')).join('')}${(()=>{const ex=m.list.filter(isExtra);return ex.length?ex.map(x=>rowHTML(x,m,'extra')).join('')+`<button class="more" data-more>${OPENM.has(m.t+m.h)?'다른 시장 접기':'전반·홀짝 등 다른 시장 '+ex.length+'개'}</button>`:''})()}</article>`}
+const EXPM=new Set();
+function matchSum(m){const N=(m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)))||{}).g,H=(m.list.find(x=>marketName(x.g)==='핸디캡')||{}).g,U=(m.list.find(x=>isOU(x.g)&&!/전반|후반/.test(x.g.bn||''))||{}).g;
+  let odds='';if(N){const L=NLAB(N.o[1]>0);odds=(N.o[1]>0?[0,1,2]:[0,2]).map(j=>`${L[j]} <b>${N.o[j].toFixed(2)}</b>`).join(' ')}
+  const tags=[H?'핸디 '+LNS(H):'',U?'언오 '+U.ln:''].filter(Boolean).join(' · ');
+  let G=[];if(N&&H&&U&&N.sp==='축구'){const D=axData(SPE[N.sp]);if(Array.isArray(D))G=axGrade(N,H,D).filter(v=>v.g!=='약함')}
+  return {odds,tags,G,H,cls:G.some(v=>v.g==='강함')?'c':G.length?'w':''}}
+function matchHTML(m){const key=m.t+m.h,ex=EXPM.has(key),S=matchSum(m);
+  const chips=S.G.map(v=>`<span class="gchip" style="--gc:${AXGCOL[v.g]}">${v.g} ${v.mk==='N'?'':'핸디 '+LNS(S.H)+' '}${v.lab} ${v.o.toFixed(2)}</span>`).join('');
+  const head=`<div class="msum" data-mx="${esc(key)}" role="button" tabindex="0" aria-expanded="${ex}"><div class="mtop"><span class="lg">${esc(m.lg||'')} ${esc(m.sp)}</span><span class="score">${m.score?esc(m.score):''}<i class="caret">${ex?'접기':'펼치기'}</i></span></div><div class="teams1">${esc(m.h)} <span>vs</span> ${esc(m.a)}</div><div class="mline">${S.odds?`<span class="mo">${S.odds}</span>`:''}${S.tags?`<span class="mt">${S.tags}</span>`:''}</div>${chips?`<div class="gchips">${chips}</div>`:''}</div>`;
+  if(!ex)return `<article class="match compact v-${S.cls} ${m.past?'past':''}" data-m="${esc(key)}">${head}</article>`;
+  return `<article class="match v-${S.cls} ${m.past?'past':''} ${OPENM.has(key)?'showall':''}" data-m="${esc(key)}">${head}${excelBox(m)}
+  ${m.list.filter(x=>!isExtra(x)).map(x=>rowHTML(x,m,'')).join('')}${(()=>{const exl=m.list.filter(isExtra);return exl.length?exl.map(x=>rowHTML(x,m,'extra')).join('')+`<button class="more" data-more>${OPENM.has(key)?'다른 시장 접기':'전반·홀짝 등 다른 시장 '+exl.length+'개'}</button>`:''})()}</article>`}
 const isExtra=x=>/홀짝/.test(x.g.ty)||/전반|후반/.test(x.g.bn||'')||/승N패|승\d패/.test(x.g.ty);
 function rowHTML(x,m,extra){
   const {g,a}=x,k=a.fo.length;
@@ -363,13 +383,14 @@ document.getElementById('rswitch').addEventListener('click',e=>{const b=e.target
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.sp!==undefined)F.sp=b.dataset.sp;else F[b.dataset.t]=!F[b.dataset.t];store.set('lens.f2',F);draw()});
 const toggle=el=>{if(!el)return;const s=+el.dataset.s;OPEN.has(s)?OPEN.delete(s):OPEN.add(s);el.classList.toggle('open');el.setAttribute('aria-expanded',el.classList.contains('open'))};
 document.getElementById('list').addEventListener('click',e=>{
+  const mx=e.target.closest('[data-mx]');if(mx){const k=mx.dataset.mx;EXPM.has(k)?EXPM.delete(k):EXPM.add(k);draw();return}
   const sb=e.target.closest('.axbox');
   if(sb){const ax=e.target.closest('[data-ax]');if(ax){const sid=sb.dataset.axs;const st=AXS[sid];if(!st)return;const a=ax.dataset.ax,i=+ax.dataset.i;
       if(a==='before')st.before=!st.before;else if(a==='tog')st.steps[i].on=st.steps[i].on?0:1;else if(a==='cyc'){const S=st.steps[i],js=S.id==='nv'?AXJS[sid].n:AXJS[sid].h;S.j=js[(js.indexOf(S.j)+1)%js.length]}else if(a==='reset')delete AXS[sid];draw()}
     return}
   if(e.target.closest('.det'))return;const mb=e.target.closest('[data-more]');if(mb){const art=mb.closest('.match'),k=art.dataset.m;OPENM.has(k)?OPENM.delete(k):OPENM.add(k);art.classList.toggle('showall');mb.textContent=art.classList.contains('showall')?'다른 시장 접기':mb.textContent;if(!art.classList.contains('showall'))draw();return}toggle(e.target.closest('.mrow'))});
-document.getElementById('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('mrow')){e.preventDefault();toggle(e.target)}});
-document.getElementById('brief').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const s=+b.dataset.s;OPEN.add(s);F.sp='';F.moved=false;store.set('lens.f2',F);draw();const el=document.querySelector(`.mrow[data-s="${s}"]`);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
+document.getElementById('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.mx){e.preventDefault();const k=e.target.dataset.mx;EXPM.has(k)?EXPM.delete(k):EXPM.add(k);draw();return}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('mrow')){e.preventDefault();toggle(e.target)}});
+document.getElementById('brief').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const s=+b.dataset.s;const gg=DATA.rounds[RI].games.find(g=>g.s===s);if(gg)EXPM.add(gg.t+gg.h);F.sp='';F.moved=false;store.set('lens.f2',F);draw();const el=document.querySelector(`.mrow[data-s="${s}"]`);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
 const fl=document.getElementById('filters');new IntersectionObserver(([e])=>fl.classList.toggle('stuck',e.intersectionRatio<1),{threshold:[1],rootMargin:'-1px 0px 0px 0px'}).observe(fl);
 document.getElementById('btnReload').onclick=async e=>{const b=e.target;b.textContent='불러오는 중…';const before=DATA&&DATA.updated;await load();b.textContent='새로고침';
   document.getElementById('actnote').textContent=DATA&&DATA.updated!==before?'새 데이터를 불러왔어요.':`이미 최신이에요. 배트맨 수집 시각: ${DATA?ago(DATA.updated):'-'}`};
