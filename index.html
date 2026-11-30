@@ -200,7 +200,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 22:50 · 정배 필터 기대승률 ±3%p</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 23:00 · 추천 기준 기대승률 +15%p</div>
     배트맨 공식 데이터를 받아와 보여줘요. 경기를 누르면 시장별 배당이 펼쳐지고, 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -256,10 +256,10 @@ const isOU=g=>/언더오버/.test(g.ty),MKN=o=>o?'언오':'핸디',LNS=(g)=>isOU
 function drawBrief(rows,now){
   const moves=rows.filter(x=>x.g.t>now&&x.g.lc&&now-dtmMs(x.g.lc)<=90*60000).sort((p,q)=>dtmMs(q.g.lc)-dtmMs(p.g.lc)).slice(0,6);
   const M=new Map();for(const x of rows){if(x.g.t<=now||/전반|후반/.test(x.g.bn||''))continue;const k=x.g.t+'|'+x.g.h+'|'+x.g.a;if(!M.has(k))M.set(k,{list:[]});M.get(k).list.push(x)}
-  const picks=[];let wait=0,nrec=0;for(const m of M.values()){const FM=fxMatch(m);if(!FM.N||!FM.H)continue;const R=fxRun(FM.N,FM.H,FM.U);if(R==='loading'){wait++;continue}if(!R)continue;if(R.rec.length)nrec++;if(R.grade==='강력추천')picks.push({N:FM.N,R})}
-  picks.sort((a,b)=>(b.R.rec[0].p-a.R.rec[0].p)||(b.R.s2.n-a.R.s2.n));
-  let h=`<h2>🔥 강력추천 · 축구 <small style="font-size:12px;font-weight:400;color:var(--mute)">2차 필터 정배율 ${FXCUT}% 이상 · ${picks.length}경기 (추천 포함 ${nrec}경기)</small></h2>`;
-  h+=picks.length?picks.map(({N,R})=>{const r=R.rec[0],o=R.rec.slice(1);return `<button class="pick" data-s="${N.s}"><span class="t">${hhmm(N.t)}</span><span class="m">${esc(R.fav)} 정배승 ${R.favO.toFixed(2)}<small>${esc(N.h)} vs ${esc(N.a)} · ${esc(N.lg||'')} ${N.sp}</small></span><span class="s"><b style="color:var(--brick)">${r.p.toFixed(0)}% (${r.k}/${r.n})</b><small>1차 ${R.s1.n}전 ${R.s1.c[0]}정배 ${R.s1.c[1]}무 ${R.s1.c[2]}역배${o.length?' · '+o.map(x=>x.m+' '+x.p.toFixed(0)+'%').join(' · '):''}</small></span></button>`}).join(''):`<div class="none">${wait?'과거 경기를 불러오는 중이에요…':'지금은 강력추천 경기가 없어요.'}</div>`;
+  const picks=[];let wait=0,nrec=0;for(const m of M.values()){const FM=fxMatch(m);if(!FM.N||!FM.H)continue;const R=fxRun(FM.N,FM.H,FM.U);if(R==='loading'){wait++;continue}if(!R)continue;if(R.rec.length){nrec++;picks.push({N:FM.N,R})}}
+  picks.sort((a,b)=>((a.R.grade==='강력추천'?0:1)-(b.R.grade==='강력추천'?0:1))||(b.R.rec[0].d-a.R.rec[0].d)||(b.R.s2.n-a.R.s2.n));
+  let h=`<h2>추천 모음 <small style="font-size:12px;font-weight:400;color:var(--mute)">2차에서 기대승률보다 +${FXEDGE}%p 이상 · ${nrec}경기 (🔥 일반 · ✅ 핸디·언옵)</small></h2>`;
+  h+=picks.length?picks.map(({N,R})=>{const r=R.rec[0],o=R.rec.slice(1);return `<button class="pick" data-s="${N.s}"><span class="t">${hhmm(N.t)}</span><span class="m">${r.g} ${r.m}<small>${esc(N.h)} vs ${esc(N.a)} · ${esc(N.lg||'')} ${N.sp}</small></span><span class="s"><b style="color:${r.g==='🔥'?'var(--brick)':'var(--felt)'}">${r.p.toFixed(0)}% · 기대 ${r.e.toFixed(0)}% (+${r.d.toFixed(0)})</b><small>2차 ${r.k}/${r.n} · 1차 ${R.s1.n}전${o.length?' · '+o.map(x=>x.g+x.m+' +'+x.d.toFixed(0)).join(' · '):''}</small></span></button>`}).join(''):`<div class="none">${wait?'과거 경기를 불러오는 중이에요…':'지금은 추천 경기가 없어요.'}</div>`;
   h+=`<h3 style="margin-top:22px">최근 90분 배당 변동</h3>`;
   h+=moves.length?moves.map(x=>{const last=x.g.ch.length>1?x.g.ch[x.g.ch.length-2]:null;const prev=last?(x.a.three?[last[1],last[2],last[3]]:[last[1],last[3]]):x.a.io;
     const mvs=x.a.fo.map((o,j)=>Math.abs(o-prev[j])>=.005?`${x.a.lab[j]} ${prev[j].toFixed(2)}→${o.toFixed(2)}`:'').filter(Boolean).join(', ');
@@ -282,9 +282,9 @@ function loadPairs(sp){if(PH[sp])return PH[sp];PH[sp]=(async()=>{const rows=[];
 //      (배당 숫자는 환급률에 따라 같은 1.62라도 다른 확률이라, 기대승률로 맞춤)
 // 2차: 1차 중 일반 구매율 칸마다 3way ±12%p, 2way ±8%p
 // 결과: 일반 정배승·무·역배승 / 핸디는 핸디 시장 안의 정배 기준 / 언옵은 같은 기준점 언더·오버.
-// 2차 정배율 70% 이상 🔥 강력추천, 핸디·언옵 70% 이상 ✅ 추천 (축구, 2차 3경기 이상)
+// 추천: 2차에서 기대승률보다 +15%p 이상 더 나온 칸 (일반 🔥 · 핸디·언옵 ✅, 2차 3경기 이상, 모든 종목)
 const FXT={pt:3,v3:12,v2:8};const FXD={},FXC={},FXOPEN=new Set();// pt: 기대승률 허용 폭(%p)
-const FXMIN=3,FXCUT=70;
+const FXMIN=3,FXEDGE=15;
 const fxPct=v=>{if(!v)return null;const s=v.reduce((a,b)=>a+(+b||0),0);return s>0?v.map(x=>(+x||0)/s*100):null};
 const fxEP=o=>{const js=o[1]>1?[0,1,2]:[0,2],s=js.reduce((a,k)=>a+1/o[k],0);return [0,1,2].map(k=>js.includes(k)?1/o[k]/s*100:null)};
 function fxRow(nf,hf,ln,nmv,hmv,nv,r1,r2){const three=nf[1]>1,fj=nf[0]<=nf[2]?0:2,hj=hf[0]<=hf[2]?0:2,pn=fxEP(nf),ph=fxEP(hf);
@@ -313,10 +313,12 @@ function fxRun(N,H,U){if(!N||!H||!(N.o[0]>1&&N.o[2]>1&&H.o[0]>1&&H.o[2]>1))retur
   const st=L=>{const n=L.length,c=cnt(L,r=>r.res),hc=cnt(L,r=>r.hres),UL=ouL(L),uc=cnt(UL,r=>r.o.r2===0?0:r.o.r2===2?2:-1);
     return {n,c,hc,un:UL.length,uc,pf:n?L.reduce((a,r)=>a+r.pf,0)/n:NaN}};
   const s1=st(L1),s2=st(L2);
-  const rec=[];const pct=(k,n)=>n?k/n*100:0;const SOC=N.sp==='축구';
-  if(SOC&&s2.n>=FXMIN&&pct(s2.c[0],s2.n)>=FXCUT)rec.push({m:'정배승',g:'🔥',p:pct(s2.c[0],s2.n),k:s2.c[0],n:s2.n});
-  if(SOC&&s2.n>=FXMIN){const hb=s2.hc[0]>=s2.hc[2]?0:2;if(pct(s2.hc[hb],s2.n)>=FXCUT)rec.push({m:hb===0?'핸디 정배':'핸디 역배',g:'✅',p:pct(s2.hc[hb],s2.n),k:s2.hc[hb],n:s2.n})}
-  if(SOC&&s2.un>=FXMIN){const ub=s2.uc[0]>=s2.uc[2]?0:2;if(pct(s2.uc[ub],s2.un)>=FXCUT)rec.push({m:ub===0?'언더':'오버',g:'✅',p:pct(s2.uc[ub],s2.un),k:s2.uc[ub],n:s2.un})}
+  // 추천: 2차에서 어떤 칸이 이 경기 기대승률보다 +15%p 이상 더 나왔으면 (2차 3경기 이상)
+  const rec=[];const pct=(k,n)=>n?k/n*100:0;
+  const ex={N:[q.pn[q.fj],q.three?q.pn[1]:null,q.pn[2-q.fj]],H:[q.ph[q.hj],q.h3?q.ph[1]:null,q.ph[2-q.hj]],U:UQ?[UQ.pu,null,100-UQ.pu]:null};
+  const add=(mk,labs,c,n,e,g)=>{if(n<FXMIN||!e)return;for(const k of [0,1,2]){if(e[k]==null)continue;const a=pct(c[k],n),d=a-e[k];if(d>=FXEDGE)rec.push({m:labs[k],g,p:a,e:e[k],d,k:c[k],n})}};
+  add('N',['정배승','무','역배승'],s2.c,s2.n,ex.N,'🔥');add('H',['핸디 정배','핸디 무','핸디 역배'],s2.hc,s2.n,ex.H,'✅');if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
+  rec.sort((x,y)=>(x.g==='🔥'?0:1)-(y.g==='🔥'?0:1)||y.d-x.d);
   const grade=rec.some(r=>r.g==='🔥')?'강력추천':rec.length?'추천':s2.n?'일반':'데이터없음';
   return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb}}
 const UQ0=U=>U&&U.o[0]>1&&U.o[2]>1?` · 언옵 언더 ${fxEP([U.o[0],0,U.o[2]])[0].toFixed(1)}`:'';
@@ -333,7 +335,7 @@ function fxBox(N,H,U){const R=fxRun(N,H,U);
   h+=`<div class="fxq">예측 정배 <b>${esc(R.fav)}</b> ${R.favO.toFixed(2)} (${q.fj===0?'홈':'원정'}정배) · 기대승률 일반 ${ep(q.pn)} · 핸디 ${ep(q.ph)}${UQ0(U)} · 배변 일반 ${q.nmv?'O':'X'} 핸디 ${q.hmv?'O':'X'}${U?` 언옵 ${(U.c||0)>0||(U.il!=null&&U.il!==U.ln)?'O':'X'}`:' · 언옵 없음(일반·핸디만)'}${q.nv?'':' · 구매율 없음(2차 불가)'}</div>`;
   h+=`<table class="fxt"><tr><th></th><th>경기</th><th>일반</th><th>핸디 ${LNS(H)} <small>(핸디 정배 ${HLAB(q.h3)[q.hj]})</small></th><th>언옵 ${U?U.ln:'-'}</th></tr>`+
     [['2차',s2],['1차',s1]].map(([l,s])=>`<tr><td><b>${l}</b></td><td>${s.n}</td><td>${s.n?fxTally(s.c,s.n,q.three):'–'}</td><td>${s.n?fxTally(s.hc,s.n,q.h3):'–'}</td><td>${s.un?fxTally(s.uc,s.un,false,['언더','','오버']):'–'}</td></tr>`).join('')+`</table>`;
-  h+=rec.length?`<div class="gchips">${rec.map(r=>`<span class="gchip" style="--gc:${r.g==='🔥'?'var(--brick)':'var(--felt)'}">${r.g} ${r.m} ${r.p.toFixed(0)}% (${r.k}/${r.n})</span>`).join('')}</div>`:N.sp!=='축구'?`<div class="mdln">추천(🔥·✅)은 축구만 매겨요. ${N.sp}는 정배 배당이 낮은 경기가 많아 정배율만으로는 의미가 없어서, 필터 결과만 보여줘요.</div>`:`<div class="mdln">2차 기준 70% 넘는 쪽이 없어요${s2.n<FXMIN?` (2차 ${s2.n}경기, ${FXMIN}경기 이상일 때 추천)`:''}.</div>`;
+  h+=rec.length?`<div class="gchips">${rec.map(r=>`<span class="gchip" style="--gc:${r.g==='🔥'?'var(--brick)':'var(--felt)'}">${r.g} ${r.m} ${r.p.toFixed(0)}% · 기대 ${r.e.toFixed(0)}% (+${r.d.toFixed(0)}%p) ${r.k}/${r.n}</span>`).join('')}</div>`:`<div class="mdln">2차에서 기대승률보다 +${FXEDGE}%p 이상 더 나온 칸이 없어요${s2.n<FXMIN?` (2차 ${s2.n}경기, ${FXMIN}경기 이상일 때 추천)`:''}.</div>`;
   const list=(L,n)=>`<div class="clist">${L.slice(0,n).map(r=>{const x=r.x,d=x.dt,res=['정배','무','역배'][r.res],hr=['핸정','핸무','핸역'][r.hres],uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
     return `<div class="crow"><div class="c1"><span class="cd">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)}</span> ${esc(x.lg)} <b>${esc(x.h)}</b> ${esc(x.sc)} <b>${esc(x.a)}</b></div>
     <div class="c2"><span class="mk">${r.fj===0?'홈정배':'원정정배'}</span><span class="ov">${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' / ')}<span class="vp"> 핸디 ${x.ln>0?'+':''}${x.ln} ${x.hf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join('/')}</span></span><span class="vp">${r.nv?r.nv.filter((v,k)=>k!==1||r.three).map(v=>Math.round(v)).join('/'):''}</span><span class="rs ${r.res===0?'r0':r.res===1?'r1':'r2'}">${res}</span></div>
@@ -350,7 +352,7 @@ function matchSum(m){const N=(m.list.find(x=>/^(승무패|승패)$/.test(marketN
   const R=N&&H?fxRun(N,H,U):null,rec=R&&typeof R==='object'?R.rec:[];
   return {odds,tags,rec,grade:R&&typeof R==='object'?R.grade:''}}
 function matchHTML(m){const key=m.t+m.h,ex=EXPM.has(key),S=matchSum(m);
-  const chips=S.rec.map(r=>`<span class="gchip" style="--gc:${r.g==='🔥'?'var(--brick)':'var(--felt)'}">${r.g} ${r.m} ${r.p.toFixed(0)}% (${r.k}/${r.n})</span>`).join('');const vc=S.grade==='강력추천'?'x':S.grade==='추천'?'c':'';
+  const chips=S.rec.map(r=>`<span class="gchip" style="--gc:${r.g==='🔥'?'var(--brick)':'var(--felt)'}">${r.g} ${r.m} ${r.p.toFixed(0)}% (+${r.d.toFixed(0)}) ${r.k}/${r.n}</span>`).join('');const vc=S.grade==='강력추천'?'x':S.grade==='추천'?'c':'';
   const head=`<div class="msum" data-mx="${esc(key)}" role="button" tabindex="0" aria-expanded="${ex}"><div class="mtop"><span class="lg">${esc(m.lg||'')} ${esc(m.sp)}</span><span class="score">${m.score?esc(m.score):''}<i class="caret">${ex?'접기':'펼치기'}</i></span></div><div class="teams1">${esc(m.h)} <span>vs</span> ${esc(m.a)}</div><div class="mline">${S.odds?`<span class="mo">${S.odds}</span>`:''}${S.tags?`<span class="mt">${S.tags}</span>`:''}</div>${chips?`<div class="gchips">${chips}</div>`:''}</div>`;
   if(!ex)return `<article class="match compact v-${vc} ${m.past?'past':''}" data-m="${esc(key)}">${head}</article>`;
   const FM=fxMatch(m);
