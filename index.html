@@ -200,7 +200,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 21:20 · 정배 필터</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 22:00 · 정배 필터 1차 일반·핸디·언옵 / 2차 구매율</div>
     배트맨 공식 데이터를 받아와 보여줘요. 경기를 누르면 시장별 배당이 펼쳐지고, 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -277,58 +277,64 @@ function loadPairs(sp){if(PH[sp])return PH[sp];PH[sp]=(async()=>{const rows=[];
   let idx={};try{idx=JSON.parse(await fetchText('data/history_new/index.json?'+Date.now()))}catch(e){}
   for(const rd of (idx[sp]||[])){try{const t2=await fetchText(`data/history_new/${rd}/${fb}.csv?`+Date.now());for(const l of t2.split('\n'))if(l){const x=parsePair(rd,l);if(x)rows.push(x)}}catch(e){}}
   return rows})();PH[sp].catch(()=>{delete PH[sp]});return PH[sp]}
-// ── 정배 필터 (엑셀식): 1차 일반 최종 배당을 정배·무·역배 기준으로 맞춤 → 2차 핸디 최종 배당(정배 쪽 기준점)까지 맞춤
-// 결과는 정배승·무·역배승 / 핸디 정배·무·역배 / 언더·오버로 셈. 2차 정배율 70% 이상 🔥 강력추천, 핸디·언옵 70% 이상 ✅ 추천.
-let FXT=Object.assign({t1:0.05,t2:0.10},store.get('lens.fxt',{}));const FXD={},FXC={},FXOPEN=new Set();
+// ── 정배 필터 (엑셀식)
+// 1차: 일반 최종 승·무·패 ±0.06(자리 그대로) + 핸디 최종 ±0.12(같은 기준점) + 언옵 최종 ±0.06(같은 기준점) + 일반·핸디·언옵 배변 유무 같음
+// 2차: 1차 중 일반 구매율 칸마다 3way ±12%p, 2way ±8%p
+// 결과: 일반 정배승·무·역배승 / 핸디는 핸디 시장 안의 정배 기준 / 언옵은 같은 기준점 언더·오버.
+// 2차 정배율 70% 이상 🔥 강력추천, 핸디·언옵 70% 이상 ✅ 추천 (축구, 2차 3경기 이상)
+const FXT={t1:0.06,t2:0.12,t3:0.06,v3:12,v2:8};const FXD={},FXC={},FXOPEN=new Set();
 const FXMIN=3,FXCUT=70;
-function fxOrient(nf,ln,hf,r1,r2){const three=nf[1]>1,fj=nf[0]<=nf[2]?0:2,dj=2-fj;
-  const fo=[nf[fj],three?nf[1]:0,nf[dj]],fln=fj===0?ln:-ln,hfo=hf?[fj===0?hf[0]:hf[2],hf[1]>1?hf[1]:0,fj===0?hf[2]:hf[0]]:null;
-  const s=(three?[0,1,2]:[0,2]).reduce((a,k)=>a+1/fo[k],0),pf=1/fo[0]/s;
-  const res=r1==null?null:(r1===fj?0:r1===1?1:2),hres=r2==null?null:(r2===1?1:((r2===0)===(fj===0)?0:2));
-  return {fj,three,fo,fln,hfo,h3:!!(hfo&&hfo[1]>1),pf,res,hres}}
+const fxPct=v=>{if(!v)return null;const s=v.reduce((a,b)=>a+(+b||0),0);return s>0?v.map(x=>(+x||0)/s*100):null};
+function fxRow(nf,hf,ln,nmv,hmv,nv,r1,r2){const three=nf[1]>1,fj=nf[0]<=nf[2]?0:2,hj=hf[0]<=hf[2]?0:2;
+  const s=(three?[0,1,2]:[0,2]).reduce((a,k)=>a+1/nf[k],0);
+  return {three,h3:hf[1]>1,nf,hf,ln,nmv,hmv,nv,fj,hj,pf:1/nf[fj]/s,
+    res:r1==null?null:(r1===fj?0:r1===1?1:2),hres:r2==null?null:(r2===hj?0:r2===1?1:2)}}
 function fxData(sp){if(FXD[sp])return FXD[sp];FXD[sp]='loading';
   Promise.all([loadPairs(sp),loadPairs('ou_'+sp)]).then(([P,O])=>{const ou=new Map();for(const o of O){const k=o.dt+'|'+o.h+'|'+o.a;if(!ou.has(k))ou.set(k,o)}
     const J=[],seen=new Set();for(const x of P){if(!(x.nf[0]>1&&x.nf[2]>1&&x.hf[0]>1&&x.hf[2]>1))continue;const k=x.dt+'|'+x.h+'|'+x.a+'|'+x.ln;if(seen.has(k))continue;seen.add(k);
-      const o=ou.get(x.dt+'|'+x.h+'|'+x.a),z=fxOrient(x.nf,x.ln,x.hf,x.r1,x.r2);
-      J.push(Object.assign(z,{x,o:o&&o.hf[0]>1&&o.hf[2]>1?o:null,dt:x.dt}))}
+      const o=ou.get(x.dt+'|'+x.h+'|'+x.a);
+      const z=fxRow(x.nf,x.hf,x.ln,x.nch>0,x.hch>0||x.ihc!==x.ln,fxPct(x.nv.map(v=>v===v?v:0)),x.r1,x.r2);
+      const oo=o&&o.hf[0]>1&&o.hf[2]>1?o:null;J.push(Object.assign(z,{x,o:oo,umv:oo?(oo.hch>0||oo.ihc!==oo.ln):null,dt:x.dt}))}
     FXD[sp]=J;try{draw()}catch(e){console.error(e)}}).catch(e=>{console.error('fxData',e);FXD[sp]=null});return 'loading'}
 function fxCut(t){const kd=new Date(t+9*3600e3);return kd.getUTCFullYear()+String(kd.getUTCMonth()+1).padStart(2,'0')+String(kd.getUTCDate()).padStart(2,'0')+String(kd.getUTCHours()).padStart(2,'0')+String(kd.getUTCMinutes()).padStart(2,'0')}
 function fxRun(N,H,U){if(!N||!H||!(N.o[0]>1&&N.o[2]>1&&H.o[0]>1&&H.o[2]>1))return null;const D=fxData(SPE[N.sp]);if(!Array.isArray(D))return D==='loading'?'loading':null;
-  const ck=[N.s,H.s,U?U.s:'',N.o,H.o,U?U.o:'',FXT.t1,FXT.t2,D.length].join('|');if(FXC[ck])return FXC[ck];
-  const q=fxOrient(N.o,H.ln||0,H.o,null,null),cut=fxCut(N.t),T1=FXT.t1+1e-9,T2=FXT.t2+1e-9,ks=q.three?[0,1,2]:[0,2];
-  const L1=[],L2=[];for(const r of D){if(r.dt>=cut||r.three!==q.three)continue;if(!ks.every(k=>Math.abs(r.fo[k]-q.fo[k])<=T1))continue;L1.push(r);
-    if(r.fln===q.fln&&r.h3===q.h3&&(q.h3?[0,1,2]:[0,2]).every(k=>Math.abs(r.hfo[k]-q.hfo[k])<=T2))L2.push(r)}
+  const ck=[N.s,H.s,U?U.s:'',N.o,H.o,N.v,N.c,H.c,H.il,U?U.o:'',D.length].join('|');if(FXC[ck])return FXC[ck];
+  const q=fxRow(N.o,H.o,H.ln||0,(N.c||0)>0,(H.c||0)>0||(H.il!=null&&H.il!==H.ln),fxPct(N.v),null,null),cut=fxCut(N.t),ks=q.three?[0,1,2]:[0,2],hks=q.h3?[0,1,2]:[0,2];
+  const VT=q.three?FXT.v3:FXT.v2;const UQ=U&&U.o[0]>1&&U.o[2]>1?{mv:(U.c||0)>0||(U.il!=null&&U.il!==U.ln)}:null;
+  const L1=[],L2=[];for(const r of D){if(r.dt>=cut||r.three!==q.three||r.h3!==q.h3||r.ln!==q.ln||r.nmv!==q.nmv||r.hmv!==q.hmv)continue;
+    if(!ks.every(k=>Math.abs(r.nf[k]-q.nf[k])<=FXT.t1+1e-9))continue;if(!hks.every(k=>Math.abs(r.hf[k]-q.hf[k])<=FXT.t2+1e-9))continue;
+    if(UQ){if(!r.o||r.o.ln!==U.ln||r.umv!==UQ.mv||Math.abs(r.o.hf[0]-U.o[0])>FXT.t3+1e-9||Math.abs(r.o.hf[2]-U.o[2])>FXT.t3+1e-9)continue}
+    L1.push(r);
+    if(q.nv&&r.nv&&ks.every(k=>Math.abs(r.nv[k]-q.nv[k])<=VT+1e-9))L2.push(r)}
   L1.sort((a,b)=>a.dt<b.dt?1:-1);L2.sort((a,b)=>a.dt<b.dt?1:-1);
   const cnt=(L,f)=>{const c=[0,0,0];for(const r of L){const v=f(r);if(v!=null&&v>=0)c[v]++}return c};
   const ouL=L=>U?L.filter(r=>r.o&&r.o.ln===U.ln):[];
   const st=L=>{const n=L.length,c=cnt(L,r=>r.res),hc=cnt(L,r=>r.hres),UL=ouL(L),uc=cnt(UL,r=>r.o.r2===0?0:r.o.r2===2?2:-1);
     return {n,c,hc,un:UL.length,uc,pf:n?L.reduce((a,r)=>a+r.pf,0)/n:NaN}};
   const s1=st(L1),s2=st(L2);
-  // 추천 (2차 기준)
   const rec=[];const pct=(k,n)=>n?k/n*100:0;const SOC=N.sp==='축구';
   if(SOC&&s2.n>=FXMIN&&pct(s2.c[0],s2.n)>=FXCUT)rec.push({m:'정배승',g:'🔥',p:pct(s2.c[0],s2.n),k:s2.c[0],n:s2.n});
   if(SOC&&s2.n>=FXMIN){const hb=s2.hc[0]>=s2.hc[2]?0:2;if(pct(s2.hc[hb],s2.n)>=FXCUT)rec.push({m:hb===0?'핸디 정배':'핸디 역배',g:'✅',p:pct(s2.hc[hb],s2.n),k:s2.hc[hb],n:s2.n})}
   if(SOC&&s2.un>=FXMIN){const ub=s2.uc[0]>=s2.uc[2]?0:2;if(pct(s2.uc[ub],s2.un)>=FXCUT)rec.push({m:ub===0?'언더':'오버',g:'✅',p:pct(s2.uc[ub],s2.un),k:s2.uc[ub],n:s2.un})}
   const grade=rec.some(r=>r.g==='🔥')?'강력추천':rec.length?'추천':s2.n?'일반':'데이터없음';
-  return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.fo[0],U}}
+  return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U}}
 const FXL=['정배','무','역배'];
 function fxTally(c,n,three,labs){labs=labs||FXL;return (three?[0,1,2]:[0,2]).map(k=>`${labs[k]} <b>${c[k]}</b>${n?` <small>${(c[k]/n*100).toFixed(0)}%</small>`:''}`).join(' · ')}
 function fxBox(N,H,U){const R=fxRun(N,H,U);
-  const head=`<div class="mdlh">정배 필터 <small>1차 일반 최종 ±${FXT.t1.toFixed(2)} · 2차 핸디 최종 ±${FXT.t2.toFixed(2)} (정배 쪽 기준)</small></div>`;
+  const head=`<div class="mdlh">정배 필터 <small>1차 일반 ±${FXT.t1} · 핸디 ±${FXT.t2} · 언옵 ±${FXT.t3} · 배변 유무 / 2차 구매율 ±${N.o[1]>0?FXT.v3:FXT.v2}%p</small></div>`;
   if(R==='loading')return `<div class="mdl">${head}<div class="mdln">과거 경기를 불러오는 중이에요…</div></div>`;
   if(!R)return `<div class="mdl">${head}<div class="mdln">일반·핸디 배당이 있어야 볼 수 있어요.</div></div>`;
   const {q,s1,s2,L1,L2,rec}=R,key=String(N.s),op=FXOPEN.has(key),op1=FXOPEN.has(key+':1');
-  const chip=(k,v,lab)=>`<button class="axchip sm" data-fxt="${k}" data-v="${v}" aria-pressed="${FXT[k]===v}">${lab}</button>`;
   const row=(lab,s,extra)=>`<div class="fxr"><span class="fxl">${lab}</span><span>${s.n}경기${extra||''}</span></div>`;
-  let h=`<div class="mdl">${head}<div class="fxset"><span>1차</span>${[0.03,0.05,0.10].map(v=>chip('t1',v,'±'+v.toFixed(2))).join('')}<span>2차</span>${[0.05,0.10,0.15].map(v=>chip('t2',v,'±'+v.toFixed(2))).join('')}</div>`;
-  h+=`<div class="fxq">예측 정배 <b>${esc(R.fav)}</b> ${q.fo[0].toFixed(2)} (${q.fj===0?'홈':'원정'}정배) · 정배 기대 승률 ${(q.pf*100).toFixed(0)}%</div>`;
-  h+=`<table class="fxt"><tr><th></th><th>경기</th><th>일반</th><th>핸디 ${q.fln>0?'+':''}${q.fln}</th><th>언옵 ${U?U.ln:'-'}</th></tr>`+
+  let h=`<div class="mdl">${head}`;
+  h+=`<div class="fxq">예측 정배 <b>${esc(R.fav)}</b> ${R.favO.toFixed(2)} (${q.fj===0?'홈':'원정'}정배) · 정배 기대 승률 ${(q.pf*100).toFixed(0)}% · 배변 일반 ${q.nmv?'O':'X'} 핸디 ${q.hmv?'O':'X'}${U?` 언옵 ${(U.c||0)>0||(U.il!=null&&U.il!==U.ln)?'O':'X'}`:' · 언옵 없음(일반·핸디만)'}${q.nv?'':' · 구매율 없음(2차 불가)'}</div>`;
+  h+=`<table class="fxt"><tr><th></th><th>경기</th><th>일반</th><th>핸디 ${LNS(H)} <small>(핸디 정배 ${HLAB(q.h3)[q.hj]})</small></th><th>언옵 ${U?U.ln:'-'}</th></tr>`+
     [['2차',s2],['1차',s1]].map(([l,s])=>`<tr><td><b>${l}</b></td><td>${s.n}</td><td>${s.n?fxTally(s.c,s.n,q.three):'–'}</td><td>${s.n?fxTally(s.hc,s.n,q.h3):'–'}</td><td>${s.un?fxTally(s.uc,s.un,false,['언더','','오버']):'–'}</td></tr>`).join('')+`</table>`;
   h+=rec.length?`<div class="gchips">${rec.map(r=>`<span class="gchip" style="--gc:${r.g==='🔥'?'var(--brick)':'var(--felt)'}">${r.g} ${r.m} ${r.p.toFixed(0)}% (${r.k}/${r.n})</span>`).join('')}</div>`:N.sp!=='축구'?`<div class="mdln">추천(🔥·✅)은 축구만 매겨요. ${N.sp}는 정배 배당이 낮은 경기가 많아 정배율만으로는 의미가 없어서, 필터 결과만 보여줘요.</div>`:`<div class="mdln">2차 기준 70% 넘는 쪽이 없어요${s2.n<FXMIN?` (2차 ${s2.n}경기, ${FXMIN}경기 이상일 때 추천)`:''}.</div>`;
-  const list=(L,n)=>`<div class="clist">${L.slice(0,n).map(r=>{const x=r.x,d=x.dt,res=['정배','무','역배'][r.res],hr=['정배','무','역배'][r.hres],uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
+  const list=(L,n)=>`<div class="clist">${L.slice(0,n).map(r=>{const x=r.x,d=x.dt,res=['정배','무','역배'][r.res],hr=['핸정','핸무','핸역'][r.hres],uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
     return `<div class="crow"><div class="c1"><span class="cd">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)}</span> ${esc(x.lg)} <b>${esc(x.h)}</b> ${esc(x.sc)} <b>${esc(x.a)}</b></div>
-    <div class="c2"><span class="mk">${r.fj===0?'홈정배':'원정정배'}</span><span class="ov">${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' / ')}<span class="vp"> 핸디 ${r.fln>0?'+':''}${r.fln} ${r.hfo.filter((v,k)=>k!==1||v>0).map(v=>v.toFixed(2)).join('/')}</span></span><span class="vp">${x.nch>0?'배변':''}</span><span class="rs ${r.res===0?'r0':r.res===1?'r1':'r2'}">${res}</span></div>
-    <div class="fxsub">핸디 ${hr}${uo?' · '+uo:''}</div></div>`}).join('')}</div>`;
+    <div class="c2"><span class="mk">${r.fj===0?'홈정배':'원정정배'}</span><span class="ov">${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' / ')}<span class="vp"> 핸디 ${x.ln>0?'+':''}${x.ln} ${x.hf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join('/')}</span></span><span class="vp">${r.nv?r.nv.filter((v,k)=>k!==1||r.three).map(v=>Math.round(v)).join('/'):''}</span><span class="rs ${r.res===0?'r0':r.res===1?'r1':'r2'}">${res}</span></div>
+    <div class="fxsub">${hr}${uo?' · '+uo:''}${r.nmv?' · 일반 배변':''}${r.hmv?' · 핸디 배변':''}${r.umv?' · 언옵 배변':''}${r.o&&U?` · 언옵 ${r.o.hf[0].toFixed(2)}/${r.o.hf[2].toFixed(2)}`:''}</div></div>`}).join('')}</div>`;
   h+=`<button class="copen" data-fxo="${key}">${op?'2차 매칭 경기 닫기':`2차 매칭 경기 보기 (${s2.n})`}</button>${op?list(L2,100):''}`;
   h+=`<button class="copen" data-fxo="${key}:1">${op1?'1차 매칭 경기 닫기':`1차 매칭 경기 보기 (${s1.n})`}</button>${op1?list(L1,60)+(L1.length>60?`<div class="note">최근 60경기만 보여요 (전체 ${L1.length})</div>`:''):''}`;
   return h+'</div>'}
@@ -376,7 +382,6 @@ document.getElementById('rswitch').addEventListener('click',e=>{const b=e.target
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.sp!==undefined)F.sp=b.dataset.sp;else F[b.dataset.t]=!F[b.dataset.t];store.set('lens.f2',F);draw()});
 const toggle=el=>{if(!el)return;const s=+el.dataset.s;OPEN.has(s)?OPEN.delete(s):OPEN.add(s);el.classList.toggle('open');el.setAttribute('aria-expanded',el.classList.contains('open'))};
 document.getElementById('list').addEventListener('click',e=>{
-  const ft=e.target.closest('[data-fxt]');if(ft){FXT[ft.dataset.fxt]=+ft.dataset.v;store.set('lens.fxt',FXT);draw();return}
   const fo=e.target.closest('[data-fxo]');if(fo){const k=fo.dataset.fxo;FXOPEN.has(k)?FXOPEN.delete(k):FXOPEN.add(k);draw();return}
   const mx=e.target.closest('[data-mx]');if(mx){const k=mx.dataset.mx;EXPM.has(k)?EXPM.delete(k):EXPM.add(k);draw();return}
   if(e.target.closest('.det'))return;const mb=e.target.closest('[data-more]');if(mb){const art=mb.closest('.match'),k=art.dataset.m;OPENM.has(k)?OPENM.delete(k):OPENM.add(k);art.classList.toggle('showall');mb.textContent=art.classList.contains('showall')?'다른 시장 접기':mb.textContent;if(!art.classList.contains('showall'))draw();return}toggle(e.target.closest('.mrow'))});
