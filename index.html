@@ -200,7 +200,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 22:10 · 정배 필터 언옵 0전이면 자동 완화</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 22:30 · 정배 필터 기대승률 ±1%p</div>
     배트맨 공식 데이터를 받아와 보여줘요. 경기를 누르면 시장별 배당이 펼쳐지고, 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -278,32 +278,33 @@ function loadPairs(sp){if(PH[sp])return PH[sp];PH[sp]=(async()=>{const rows=[];
   for(const rd of (idx[sp]||[])){try{const t2=await fetchText(`data/history_new/${rd}/${fb}.csv?`+Date.now());for(const l of t2.split('\n'))if(l){const x=parsePair(rd,l);if(x)rows.push(x)}}catch(e){}}
   return rows})();PH[sp].catch(()=>{delete PH[sp]});return PH[sp]}
 // ── 정배 필터 (엑셀식)
-// 1차: 일반 최종 승·무·패 ±0.06(자리 그대로) + 핸디 최종 ±0.12(같은 기준점) + 언옵 최종 ±0.06(같은 기준점) + 일반·핸디·언옵 배변 유무 같음
+// 1차: 일반 승·무·패, 핸디(같은 기준점), 언옵(같은 기준점) 최종 배당을 기대승률(환급률을 뺀 확률)로 바꿔 칸마다 ±1%p + 일반·핸디·언옵 배변 유무 같음
+//      (배당 숫자는 환급률에 따라 같은 1.62라도 다른 확률이라, 기대승률로 맞춤)
 // 2차: 1차 중 일반 구매율 칸마다 3way ±12%p, 2way ±8%p
 // 결과: 일반 정배승·무·역배승 / 핸디는 핸디 시장 안의 정배 기준 / 언옵은 같은 기준점 언더·오버.
 // 2차 정배율 70% 이상 🔥 강력추천, 핸디·언옵 70% 이상 ✅ 추천 (축구, 2차 3경기 이상)
-const FXT={t1:0.06,t2:0.12,t3:0.06,v3:12,v2:8};const FXD={},FXC={},FXOPEN=new Set();
+const FXT={pt:1,v3:12,v2:8};const FXD={},FXC={},FXOPEN=new Set();// pt: 기대승률 허용 폭(%p)
 const FXMIN=3,FXCUT=70;
 const fxPct=v=>{if(!v)return null;const s=v.reduce((a,b)=>a+(+b||0),0);return s>0?v.map(x=>(+x||0)/s*100):null};
-function fxRow(nf,hf,ln,nmv,hmv,nv,r1,r2){const three=nf[1]>1,fj=nf[0]<=nf[2]?0:2,hj=hf[0]<=hf[2]?0:2;
-  const s=(three?[0,1,2]:[0,2]).reduce((a,k)=>a+1/nf[k],0);
-  return {three,h3:hf[1]>1,nf,hf,ln,nmv,hmv,nv,fj,hj,pf:1/nf[fj]/s,
+const fxEP=o=>{const js=o[1]>1?[0,1,2]:[0,2],s=js.reduce((a,k)=>a+1/o[k],0);return [0,1,2].map(k=>js.includes(k)?1/o[k]/s*100:null)};
+function fxRow(nf,hf,ln,nmv,hmv,nv,r1,r2){const three=nf[1]>1,fj=nf[0]<=nf[2]?0:2,hj=hf[0]<=hf[2]?0:2,pn=fxEP(nf),ph=fxEP(hf);
+  return {three,h3:hf[1]>1,nf,hf,pn,ph,ln,nmv,hmv,nv,fj,hj,pf:pn[fj]/100,
     res:r1==null?null:(r1===fj?0:r1===1?1:2),hres:r2==null?null:(r2===hj?0:r2===1?1:2)}}
 function fxData(sp){if(FXD[sp])return FXD[sp];FXD[sp]='loading';
   Promise.all([loadPairs(sp),loadPairs('ou_'+sp)]).then(([P,O])=>{const ou=new Map();for(const o of O){const k=o.dt+'|'+o.h+'|'+o.a;if(!ou.has(k))ou.set(k,o)}
     const J=[],seen=new Set();for(const x of P){if(!(x.nf[0]>1&&x.nf[2]>1&&x.hf[0]>1&&x.hf[2]>1))continue;const k=x.dt+'|'+x.h+'|'+x.a+'|'+x.ln;if(seen.has(k))continue;seen.add(k);
       const o=ou.get(x.dt+'|'+x.h+'|'+x.a);
       const z=fxRow(x.nf,x.hf,x.ln,x.nch>0,x.hch>0||x.ihc!==x.ln,fxPct(x.nv.map(v=>v===v?v:0)),x.r1,x.r2);
-      const oo=o&&o.hf[0]>1&&o.hf[2]>1?o:null;J.push(Object.assign(z,{x,o:oo,umv:oo?(oo.hch>0||oo.ihc!==oo.ln):null,dt:x.dt}))}
+      const oo=o&&o.hf[0]>1&&o.hf[2]>1?o:null;J.push(Object.assign(z,{x,o:oo,pu:oo?fxEP([oo.hf[0],0,oo.hf[2]])[0]:null,umv:oo?(oo.hch>0||oo.ihc!==oo.ln):null,dt:x.dt}))}
     FXD[sp]=J;try{draw()}catch(e){console.error(e)}}).catch(e=>{console.error('fxData',e);FXD[sp]=null});return 'loading'}
 function fxCut(t){const kd=new Date(t+9*3600e3);return kd.getUTCFullYear()+String(kd.getUTCMonth()+1).padStart(2,'0')+String(kd.getUTCDate()).padStart(2,'0')+String(kd.getUTCHours()).padStart(2,'0')+String(kd.getUTCMinutes()).padStart(2,'0')}
 function fxRun(N,H,U){if(!N||!H||!(N.o[0]>1&&N.o[2]>1&&H.o[0]>1&&H.o[2]>1))return null;const D=fxData(SPE[N.sp]);if(!Array.isArray(D))return D==='loading'?'loading':null;
   const ck=[N.s,H.s,U?U.s:'',N.o,H.o,N.v,N.c,H.c,H.il,U?U.o:'',D.length].join('|');if(FXC[ck])return FXC[ck];
   const q=fxRow(N.o,H.o,H.ln||0,(N.c||0)>0,(H.c||0)>0||(H.il!=null&&H.il!==H.ln),fxPct(N.v),null,null),cut=fxCut(N.t),ks=q.three?[0,1,2]:[0,2],hks=q.h3?[0,1,2]:[0,2];
-  const VT=q.three?FXT.v3:FXT.v2;const UQ=U&&U.o[0]>1&&U.o[2]>1?{mv:(U.c||0)>0||(U.il!=null&&U.il!==U.ln)}:null;
+  const VT=q.three?FXT.v3:FXT.v2;const UQ=U&&U.o[0]>1&&U.o[2]>1?{mv:(U.c||0)>0||(U.il!=null&&U.il!==U.ln),pu:fxEP([U.o[0],0,U.o[2]])[0]}:null;
   const scan=useU=>{const A=[],B=[];for(const r of D){if(r.dt>=cut||r.three!==q.three||r.h3!==q.h3||r.ln!==q.ln||r.nmv!==q.nmv||r.hmv!==q.hmv)continue;
-    if(!ks.every(k=>Math.abs(r.nf[k]-q.nf[k])<=FXT.t1+1e-9))continue;if(!hks.every(k=>Math.abs(r.hf[k]-q.hf[k])<=FXT.t2+1e-9))continue;
-    if(useU){if(!r.o||r.o.ln!==U.ln||r.umv!==UQ.mv||Math.abs(r.o.hf[0]-U.o[0])>FXT.t3+1e-9||Math.abs(r.o.hf[2]-U.o[2])>FXT.t3+1e-9)continue}
+    if(!ks.every(k=>Math.abs(r.pn[k]-q.pn[k])<=FXT.pt+1e-9))continue;if(!hks.every(k=>Math.abs(r.ph[k]-q.ph[k])<=FXT.pt+1e-9))continue;
+    if(useU){if(!r.o||r.o.ln!==U.ln||r.umv!==UQ.mv||Math.abs(r.pu-UQ.pu)>FXT.pt+1e-9)continue}
     A.push(r);if(q.nv&&r.nv&&ks.every(k=>Math.abs(r.nv[k]-q.nv[k])<=VT+1e-9))B.push(r)}return [A,B]};
   let [L1,L2]=scan(!!UQ),noU=!UQ,fb=false;if(UQ&&!L1.length){[L1,L2]=scan(false);fb=true}
   L1.sort((a,b)=>a.dt<b.dt?1:-1);L2.sort((a,b)=>a.dt<b.dt?1:-1);
@@ -318,16 +319,18 @@ function fxRun(N,H,U){if(!N||!H||!(N.o[0]>1&&N.o[2]>1&&H.o[0]>1&&H.o[2]>1))retur
   if(SOC&&s2.un>=FXMIN){const ub=s2.uc[0]>=s2.uc[2]?0:2;if(pct(s2.uc[ub],s2.un)>=FXCUT)rec.push({m:ub===0?'언더':'오버',g:'✅',p:pct(s2.uc[ub],s2.un),k:s2.uc[ub],n:s2.un})}
   const grade=rec.some(r=>r.g==='🔥')?'강력추천':rec.length?'추천':s2.n?'일반':'데이터없음';
   return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb}}
+const UQ0=U=>U&&U.o[0]>1&&U.o[2]>1?` · 언옵 언더 ${fxEP([U.o[0],0,U.o[2]])[0].toFixed(1)}`:'';
 const FXL=['정배','무','역배'];
 function fxTally(c,n,three,labs){labs=labs||FXL;return (three?[0,1,2]:[0,2]).map(k=>`${labs[k]} <b>${c[k]}</b>${n?` <small>${(c[k]/n*100).toFixed(0)}%</small>`:''}`).join(' · ')}
 function fxBox(N,H,U){const R=fxRun(N,H,U);
-  const head=`<div class="mdlh">정배 필터 <small>1차 일반 ±${FXT.t1} · 핸디 ±${FXT.t2} · 언옵 ±${FXT.t3} · 배변 유무 / 2차 구매율 ±${N.o[1]>0?FXT.v3:FXT.v2}%p</small></div>`;
+  const head=`<div class="mdlh">정배 필터 <small>1차 일반·핸디·언옵 기대승률 ±${FXT.pt}%p · 배변 유무 / 2차 구매율 ±${N.o[1]>0?FXT.v3:FXT.v2}%p</small></div>`;
   if(R==='loading')return `<div class="mdl">${head}<div class="mdln">과거 경기를 불러오는 중이에요…</div></div>`;
   if(!R)return `<div class="mdl">${head}<div class="mdln">일반·핸디 배당이 있어야 볼 수 있어요.</div></div>`;
   const {q,s1,s2,L1,L2,rec}=R,key=String(N.s),op=FXOPEN.has(key),op1=FXOPEN.has(key+':1');
   const row=(lab,s,extra)=>`<div class="fxr"><span class="fxl">${lab}</span><span>${s.n}경기${extra||''}</span></div>`;
   let h=`<div class="mdl">${head}${R.fb?'<div class="mdln" style="margin:0 0 6px;color:var(--amber)">언옵까지 맞는 과거 경기가 없어서, 언옵 조건을 빼고 일반·핸디·배변까지만 맞춘 결과예요.</div>':''}`;
-  h+=`<div class="fxq">예측 정배 <b>${esc(R.fav)}</b> ${R.favO.toFixed(2)} (${q.fj===0?'홈':'원정'}정배) · 정배 기대 승률 ${(q.pf*100).toFixed(0)}% · 배변 일반 ${q.nmv?'O':'X'} 핸디 ${q.hmv?'O':'X'}${U?` 언옵 ${(U.c||0)>0||(U.il!=null&&U.il!==U.ln)?'O':'X'}`:' · 언옵 없음(일반·핸디만)'}${q.nv?'':' · 구매율 없음(2차 불가)'}</div>`;
+  const ep=a=>a.filter(v=>v!=null).map(v=>v.toFixed(1)).join(' / ');
+  h+=`<div class="fxq">예측 정배 <b>${esc(R.fav)}</b> ${R.favO.toFixed(2)} (${q.fj===0?'홈':'원정'}정배) · 기대승률 일반 ${ep(q.pn)} · 핸디 ${ep(q.ph)}${UQ0(U)} · 배변 일반 ${q.nmv?'O':'X'} 핸디 ${q.hmv?'O':'X'}${U?` 언옵 ${(U.c||0)>0||(U.il!=null&&U.il!==U.ln)?'O':'X'}`:' · 언옵 없음(일반·핸디만)'}${q.nv?'':' · 구매율 없음(2차 불가)'}</div>`;
   h+=`<table class="fxt"><tr><th></th><th>경기</th><th>일반</th><th>핸디 ${LNS(H)} <small>(핸디 정배 ${HLAB(q.h3)[q.hj]})</small></th><th>언옵 ${U?U.ln:'-'}</th></tr>`+
     [['2차',s2],['1차',s1]].map(([l,s])=>`<tr><td><b>${l}</b></td><td>${s.n}</td><td>${s.n?fxTally(s.c,s.n,q.three):'–'}</td><td>${s.n?fxTally(s.hc,s.n,q.h3):'–'}</td><td>${s.un?fxTally(s.uc,s.un,false,['언더','','오버']):'–'}</td></tr>`).join('')+`</table>`;
   h+=rec.length?`<div class="gchips">${rec.map(r=>`<span class="gchip" style="--gc:${r.g==='🔥'?'var(--brick)':'var(--felt)'}">${r.g} ${r.m} ${r.p.toFixed(0)}% (${r.k}/${r.n})</span>`).join('')}</div>`:N.sp!=='축구'?`<div class="mdln">추천(🔥·✅)은 축구만 매겨요. ${N.sp}는 정배 배당이 낮은 경기가 많아 정배율만으로는 의미가 없어서, 필터 결과만 보여줘요.</div>`:`<div class="mdln">2차 기준 70% 넘는 쪽이 없어요${s2.n<FXMIN?` (2차 ${s2.n}경기, ${FXMIN}경기 이상일 때 추천)`:''}.</div>`;
