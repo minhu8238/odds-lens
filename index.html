@@ -200,7 +200,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 22:00 · 정배 필터 1차 일반·핸디·언옵 / 2차 구매율</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 22:10 · 정배 필터 언옵 0전이면 자동 완화</div>
     배트맨 공식 데이터를 받아와 보여줘요. 경기를 누르면 시장별 배당이 펼쳐지고, 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -301,11 +301,11 @@ function fxRun(N,H,U){if(!N||!H||!(N.o[0]>1&&N.o[2]>1&&H.o[0]>1&&H.o[2]>1))retur
   const ck=[N.s,H.s,U?U.s:'',N.o,H.o,N.v,N.c,H.c,H.il,U?U.o:'',D.length].join('|');if(FXC[ck])return FXC[ck];
   const q=fxRow(N.o,H.o,H.ln||0,(N.c||0)>0,(H.c||0)>0||(H.il!=null&&H.il!==H.ln),fxPct(N.v),null,null),cut=fxCut(N.t),ks=q.three?[0,1,2]:[0,2],hks=q.h3?[0,1,2]:[0,2];
   const VT=q.three?FXT.v3:FXT.v2;const UQ=U&&U.o[0]>1&&U.o[2]>1?{mv:(U.c||0)>0||(U.il!=null&&U.il!==U.ln)}:null;
-  const L1=[],L2=[];for(const r of D){if(r.dt>=cut||r.three!==q.three||r.h3!==q.h3||r.ln!==q.ln||r.nmv!==q.nmv||r.hmv!==q.hmv)continue;
+  const scan=useU=>{const A=[],B=[];for(const r of D){if(r.dt>=cut||r.three!==q.three||r.h3!==q.h3||r.ln!==q.ln||r.nmv!==q.nmv||r.hmv!==q.hmv)continue;
     if(!ks.every(k=>Math.abs(r.nf[k]-q.nf[k])<=FXT.t1+1e-9))continue;if(!hks.every(k=>Math.abs(r.hf[k]-q.hf[k])<=FXT.t2+1e-9))continue;
-    if(UQ){if(!r.o||r.o.ln!==U.ln||r.umv!==UQ.mv||Math.abs(r.o.hf[0]-U.o[0])>FXT.t3+1e-9||Math.abs(r.o.hf[2]-U.o[2])>FXT.t3+1e-9)continue}
-    L1.push(r);
-    if(q.nv&&r.nv&&ks.every(k=>Math.abs(r.nv[k]-q.nv[k])<=VT+1e-9))L2.push(r)}
+    if(useU){if(!r.o||r.o.ln!==U.ln||r.umv!==UQ.mv||Math.abs(r.o.hf[0]-U.o[0])>FXT.t3+1e-9||Math.abs(r.o.hf[2]-U.o[2])>FXT.t3+1e-9)continue}
+    A.push(r);if(q.nv&&r.nv&&ks.every(k=>Math.abs(r.nv[k]-q.nv[k])<=VT+1e-9))B.push(r)}return [A,B]};
+  let [L1,L2]=scan(!!UQ),noU=!UQ,fb=false;if(UQ&&!L1.length){[L1,L2]=scan(false);fb=true}
   L1.sort((a,b)=>a.dt<b.dt?1:-1);L2.sort((a,b)=>a.dt<b.dt?1:-1);
   const cnt=(L,f)=>{const c=[0,0,0];for(const r of L){const v=f(r);if(v!=null&&v>=0)c[v]++}return c};
   const ouL=L=>U?L.filter(r=>r.o&&r.o.ln===U.ln):[];
@@ -317,7 +317,7 @@ function fxRun(N,H,U){if(!N||!H||!(N.o[0]>1&&N.o[2]>1&&H.o[0]>1&&H.o[2]>1))retur
   if(SOC&&s2.n>=FXMIN){const hb=s2.hc[0]>=s2.hc[2]?0:2;if(pct(s2.hc[hb],s2.n)>=FXCUT)rec.push({m:hb===0?'핸디 정배':'핸디 역배',g:'✅',p:pct(s2.hc[hb],s2.n),k:s2.hc[hb],n:s2.n})}
   if(SOC&&s2.un>=FXMIN){const ub=s2.uc[0]>=s2.uc[2]?0:2;if(pct(s2.uc[ub],s2.un)>=FXCUT)rec.push({m:ub===0?'언더':'오버',g:'✅',p:pct(s2.uc[ub],s2.un),k:s2.uc[ub],n:s2.un})}
   const grade=rec.some(r=>r.g==='🔥')?'강력추천':rec.length?'추천':s2.n?'일반':'데이터없음';
-  return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U}}
+  return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb}}
 const FXL=['정배','무','역배'];
 function fxTally(c,n,three,labs){labs=labs||FXL;return (three?[0,1,2]:[0,2]).map(k=>`${labs[k]} <b>${c[k]}</b>${n?` <small>${(c[k]/n*100).toFixed(0)}%</small>`:''}`).join(' · ')}
 function fxBox(N,H,U){const R=fxRun(N,H,U);
@@ -326,7 +326,7 @@ function fxBox(N,H,U){const R=fxRun(N,H,U);
   if(!R)return `<div class="mdl">${head}<div class="mdln">일반·핸디 배당이 있어야 볼 수 있어요.</div></div>`;
   const {q,s1,s2,L1,L2,rec}=R,key=String(N.s),op=FXOPEN.has(key),op1=FXOPEN.has(key+':1');
   const row=(lab,s,extra)=>`<div class="fxr"><span class="fxl">${lab}</span><span>${s.n}경기${extra||''}</span></div>`;
-  let h=`<div class="mdl">${head}`;
+  let h=`<div class="mdl">${head}${R.fb?'<div class="mdln" style="margin:0 0 6px;color:var(--amber)">언옵까지 맞는 과거 경기가 없어서, 언옵 조건을 빼고 일반·핸디·배변까지만 맞춘 결과예요.</div>':''}`;
   h+=`<div class="fxq">예측 정배 <b>${esc(R.fav)}</b> ${R.favO.toFixed(2)} (${q.fj===0?'홈':'원정'}정배) · 정배 기대 승률 ${(q.pf*100).toFixed(0)}% · 배변 일반 ${q.nmv?'O':'X'} 핸디 ${q.hmv?'O':'X'}${U?` 언옵 ${(U.c||0)>0||(U.il!=null&&U.il!==U.ln)?'O':'X'}`:' · 언옵 없음(일반·핸디만)'}${q.nv?'':' · 구매율 없음(2차 불가)'}</div>`;
   h+=`<table class="fxt"><tr><th></th><th>경기</th><th>일반</th><th>핸디 ${LNS(H)} <small>(핸디 정배 ${HLAB(q.h3)[q.hj]})</small></th><th>언옵 ${U?U.ln:'-'}</th></tr>`+
     [['2차',s2],['1차',s1]].map(([l,s])=>`<tr><td><b>${l}</b></td><td>${s.n}</td><td>${s.n?fxTally(s.c,s.n,q.three):'–'}</td><td>${s.n?fxTally(s.hc,s.n,q.h3):'–'}</td><td>${s.un?fxTally(s.uc,s.un,false,['언더','','오버']):'–'}</td></tr>`).join('')+`</table>`;
