@@ -171,7 +171,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 18:20 · 오즈 흔적에 노배변 처리 추가</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 18:40 · 오즈 흔적 세분화</div>
     배트맨 공식 데이터를 받아와 시트 방식으로 자동 분석해요. 직전 회차까지의 일반+핸디 과거 경기에서 조건이 같은 경기를 찾고, 30경기 미만이면 <b>적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -558,8 +558,8 @@ function traceLine(N,Hs){
   const row=(main,sub)=>`<div class="vrow"><span class="vm">오즈 흔적</span><span class="vb">${main}${sub||''}</span></div>`;
   if(!g)return row('<b style="color:var(--mute)">구매율이 아직 없어요</b>');
   const tr=TRACES.detect(g),E=TRC.eff,sh=TRC.shr||300,sc=[0,0,0];
-  const items=tr.filter(t=>E[t.id]).map(t=>{const e=E[t.id],w=e.res*e.n/(e.n+sh);sc[t.j]+=w;return {t,e,w}});
-  if(!items.length)return TRACES.flatAll(g)?row('<b style="color:var(--mute)">완전 노배변 · 흔적 없음 · 배당대로</b>','<small>일반·핸디 배당이 하나도 안 바뀌었어요. 오즈가 흔적을 안 남긴 경기라, 과거에도 칸별로 배당과 똑같이 나왔어요 (2025·2026 검증 모두 차이 0). 거르는 게 맞아요</small>'):row('<b style="color:var(--mute)">뚜렷한 흔적 없음</b>','<small>검증된 흔적(절삭×돈×핸디, 노배변 핸디 움직임, 무 움직임, 정배·고배당 절삭) 중 해당하는 게 없어요</small>');
+  const K=TRC.k||300,items=tr.filter(t=>E[t.id]).map(t=>{const e=E[t.id],c=t.sub?E[t.id+'|'+t.sub]:null,v=c?(c.n*c.res+K*e.res)/(c.n+K):e.res,w=v*e.n/(e.n+sh);sc[t.j]+=w;return {t,e,c,v,w}});
+  if(!items.length)return TRACES.flatAll(g)?row('<b style="color:var(--mute)">완전 노배변 · 흔적 없음 · 배당대로</b>','<small>일반·핸디 배당이 하나도 안 바뀌었어요. 오즈가 흔적을 안 남긴 경기라, 과거에도 칸별로 배당과 똑같이 나왔어요 (2025·2026 검증 모두 차이 0). 거르는 게 맞아요</small>'):row('<b style="color:var(--mute)">뚜렷한 흔적 없음</b>','<small>검증된 흔적(절삭·상승×돈×핸디, 노배변 핸디 움직임, 무 움직임, 정배·고배당 절삭) 중 해당하는 게 없어요</small>');
   const L=TRACES.LAB,js=[0,1,2];let bj=-1,bs=0;for(const j of js)if(sc[j]>bs){bs=sc[j];bj=j}
   const avoid=js.filter(j=>sc[j]<=-2);const rr=['0','1','2'].includes(String(N.res))?+N.res:-1;
   const gr=bs>=4?['강함','var(--felt)']:bs>=2?['보통','var(--amber)']:null;
@@ -568,8 +568,8 @@ function traceLine(N,Hs){
   if(avoid.length)main+=`${gr?' ':''}<b style="color:var(--brick)">⚠ ${avoid.map(j=>`${L[j]} 피하기 ${sc[j].toFixed(1)}%p`).join(' · ')}</b>`;
   if(!main)main='<b style="color:var(--mute)">흔적은 있지만 약해요 (합 2%p 미만)</b>';
   const per=e=>`${e.per[0]!=null?'2013~19 '+(e.per[0]>0?'+':'')+e.per[0]:''}${e.per[1]!=null?' · 2020~24 '+(e.per[1]>0?'+':'')+e.per[1]:''}${e.per[2]!=null?' · 2025~ '+(e.per[2]>0?'+':'')+e.per[2]:''}`;
-  const sub=items.map(({t,e})=>`<small>· ${t.txt} → ${L[t.j]} ${e.res>=0?'+':''}${e.res.toFixed(1)}%p <span style="color:var(--mute)">(${e.n.toLocaleString()}경기${e.n<300?' · <span class="few">적음</span>':''} · ${per(e)})</span></small>`).join('');
-  return row(main,sub+'<small style="color:var(--mute)">흔적별 숫자 = 과거 그 흔적이 가리킨 칸이 배당보다 더(+)/덜(−) 나온 정도 · 합은 표본 적은 흔적을 덜 반영 · 검증: 2026년 강함 +6.7%p(772칸) · 보통 이상 +2.8%p(2,180칸)</small>')}
+  const sub=items.map(({t,e,c,v})=>`<small>· ${t.txt} → ${L[t.j]} ${e.res>=0?'+':''}${e.res.toFixed(1)}%p <span style="color:var(--mute)">(${e.n.toLocaleString()}경기${e.n<300?' · <span class="few">적음</span>':''} · ${per(e)})</span></small>${c&&c.n>=20?`<small style="padding-left:12px">└ 그중 ${t.sub} → ${c.res>=0?'+':''}${c.res.toFixed(1)}%p <span style="color:var(--mute)">(${c.n.toLocaleString()}경기${c.n<300?' · <span class="few">적음</span>':''}) · 반영 ${v>=0?'+':''}${v.toFixed(1)}%p</span></small>`:''}`).join('');
+  return row(main,sub+'<small style="color:var(--mute)">흔적별 숫자 = 과거 그 흔적이 가리킨 칸이 배당보다 더(+)/덜(−) 나온 정도 · 세분 흔적은 표본이 적을수록 큰 흔적 쪽으로 당겨서 반영 · 검증(학습 전 기간 고정): 2026년 강함 +6.9%p(884칸) · 피하기 −4.0%p(1,047칸), 2025년 강함 +6.2%p(756칸)</small>')}
 const SDET=new Set();
 function sheetBox(m){const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)));if(!nrow)return '';
   const Hs=m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(x=>x.g),dk=String(nrow.g.s),dop=SDET.has(dk);
