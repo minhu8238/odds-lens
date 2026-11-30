@@ -211,7 +211,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 23:35 · 강함 +16 · 추천 +10</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 23:45 · 일반 없는 경기도 분석</div>
     배트맨 공식 데이터를 받아와 보여줘요. 경기를 누르면 시장별 배당이 펼쳐지고, 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -305,18 +305,18 @@ function fxData(sp){if(FXD[sp])return FXD[sp];FXD[sp]='loading';
   Promise.all([loadPairs(sp),loadPairs('ou_'+sp)]).then(([P,O])=>{const ou=new Map();for(const o of O){const k=o.dt+'|'+o.h+'|'+o.a;if(!ou.has(k))ou.set(k,o)}
     const J=[],seen=new Set();for(const x of P){if(!(x.nf[0]>1&&x.nf[2]>1&&x.hf[0]>1&&x.hf[2]>1))continue;const k=x.dt+'|'+x.h+'|'+x.a+'|'+x.ln;if(seen.has(k))continue;seen.add(k);
       const o=ou.get(x.dt+'|'+x.h+'|'+x.a);
-      const z=fxRow(x.nf,x.hf,x.ln,x.nch>0,x.hch>0||x.ihc!==x.ln,fxPct(x.nv.map(v=>v===v?v:0)),x.r1,x.r2);
+      const z=fxRow(x.nf,x.hf,x.ln,x.nch>0,x.hch>0||x.ihc!==x.ln,fxPct(x.nv.map(v=>v===v?v:0)),x.r1,x.r2);z.hv=fxPct(x.hv.map(v=>v===v?v:0));
       const oo=o&&o.hf[0]>1&&o.hf[2]>1?o:null;J.push(Object.assign(z,{x,o:oo,pu:oo?fxEP([oo.hf[0],0,oo.hf[2]])[0]:null,umv:oo?(oo.hch>0||oo.ihc!==oo.ln):null,dt:x.dt}))}
     FXD[sp]=J;try{draw()}catch(e){console.error(e)}}).catch(e=>{console.error('fxData',e);FXD[sp]=null});return 'loading'}
 function fxCut(t){const kd=new Date(t+9*3600e3);return kd.getUTCFullYear()+String(kd.getUTCMonth()+1).padStart(2,'0')+String(kd.getUTCDate()).padStart(2,'0')+String(kd.getUTCHours()).padStart(2,'0')+String(kd.getUTCMinutes()).padStart(2,'0')}
-function fxRun(N,H,U){if(!N||!H||!(N.o[0]>1&&N.o[2]>1&&H.o[0]>1&&H.o[2]>1))return null;const D=fxData(SPE[N.sp]);if(!Array.isArray(D))return D==='loading'?'loading':null;
-  const ck=[N.s,H.s,U?U.s:'',N.o,H.o,N.v,N.c,H.c,H.il,U?U.o:'',D.length].join('|');if(FXC[ck])return FXC[ck];
-  const q=fxRow(N.o,H.o,H.ln||0,(N.c||0)>0,(H.c||0)>0||(H.il!=null&&H.il!==H.ln),fxPct(N.v),null,null),cut=fxCut(N.t),ks=q.three?[0,1,2]:[0,2],hks=q.h3?[0,1,2]:[0,2];
-  const VT=q.three?FXT.v3:FXT.v2;const UQ=U&&U.o[0]>1&&U.o[2]>1?{mv:(U.c||0)>0||(U.il!=null&&U.il!==U.ln),pu:fxEP([U.o[0],0,U.o[2]])[0]}:null;
-  const scan=useU=>{const A=[],B=[];for(const r of D){if(r.dt>=cut||r.three!==q.three||r.h3!==q.h3||r.ln!==q.ln||r.nmv!==q.nmv||r.hmv!==q.hmv)continue;
-    if(!ks.every(k=>Math.abs(r.pn[k]-q.pn[k])<=FXT.pt+1e-9))continue;if(!hks.every(k=>Math.abs(r.ph[k]-q.ph[k])<=FXT.pt+1e-9))continue;
+function fxRun(N,H,U){if(!N||!H||!(H.o[0]>1&&H.o[2]>1))return null;const noN=!(N.o[0]>1&&N.o[2]>1);const D=fxData(SPE[N.sp]);if(!Array.isArray(D))return D==='loading'?'loading':null;
+  const ck=[N.s,H.s,U?U.s:'',N.o,H.o,N.v,H.v,N.c,H.c,H.il,U?U.o:'',D.length].join('|');if(FXC[ck])return FXC[ck];
+  const q=fxRow(noN?[2,0,2]:N.o,H.o,H.ln||0,(N.c||0)>0,(H.c||0)>0||(H.il!=null&&H.il!==H.ln),fxPct(N.v),null,null);q.noN=noN;q.hv=fxPct(H.v);const cut=fxCut(N.t),ks=q.three?[0,1,2]:[0,2],hks=q.h3?[0,1,2]:[0,2];
+  const VT=q.three?FXT.v3:FXT.v2,HVT=q.h3?FXT.v3:FXT.v2;const UQ=U&&U.o[0]>1&&U.o[2]>1?{mv:(U.c||0)>0||(U.il!=null&&U.il!==U.ln),pu:fxEP([U.o[0],0,U.o[2]])[0]}:null;
+  const scan=useU=>{const A=[],B=[];for(const r of D){if(r.dt>=cut||r.h3!==q.h3||r.ln!==q.ln||r.hmv!==q.hmv)continue;
+    if(!noN&&(r.three!==q.three||r.nmv!==q.nmv||!ks.every(k=>Math.abs(r.pn[k]-q.pn[k])<=FXT.pt+1e-9)))continue;if(!hks.every(k=>Math.abs(r.ph[k]-q.ph[k])<=FXT.pt+1e-9))continue;
     if(useU){if(!r.o||r.o.ln!==U.ln||r.umv!==UQ.mv||Math.abs(r.pu-UQ.pu)>FXT.pt+1e-9)continue}
-    A.push(r);if(q.nv&&r.nv&&ks.every(k=>Math.abs(r.nv[k]-q.nv[k])<=VT+1e-9))B.push(r)}return [A,B]};
+    A.push(r);if(noN?(q.hv&&r.hv&&hks.every(k=>Math.abs(r.hv[k]-q.hv[k])<=HVT+1e-9)):(q.nv&&r.nv&&ks.every(k=>Math.abs(r.nv[k]-q.nv[k])<=VT+1e-9)))B.push(r)}return [A,B]};
   let [L1,L2]=scan(!!UQ),noU=!UQ,fb=false;if(UQ&&!L1.length){[L1,L2]=scan(false);fb=true}
   L1.sort((a,b)=>a.dt<b.dt?1:-1);L2.sort((a,b)=>a.dt<b.dt?1:-1);
   const cnt=(L,f)=>{const c=[0,0,0];for(const r of L){const v=f(r);if(v!=null&&v>=0)c[v]++}return c};
@@ -326,12 +326,12 @@ function fxRun(N,H,U){if(!N||!H||!(N.o[0]>1&&N.o[2]>1&&H.o[0]>1&&H.o[2]>1))retur
   const s1=st(L1),s2=st(L2);
   // 2차에서 기대승률보다 +16%p 이상 강함 🔥, +10%p 이상 추천 ✅ (2차 3경기 이상)
   const rec=[];const pct=(k,n)=>n?k/n*100:0;
-  const ex={N:[q.pn[q.fj],q.three?q.pn[1]:null,q.pn[2-q.fj]],H:[q.ph[q.hj],q.h3?q.ph[1]:null,q.ph[2-q.hj]],U:UQ?[UQ.pu,null,100-UQ.pu]:null};
+  const ex={N:noN?null:[q.pn[q.fj],q.three?q.pn[1]:null,q.pn[2-q.fj]],H:[q.ph[q.hj],q.h3?q.ph[1]:null,q.ph[2-q.hj]],U:UQ?[UQ.pu,null,100-UQ.pu]:null};
   const add=(mk,labs,c,n,e,g)=>{if(n<FXMIN||!e)return;for(const k of [0,1,2]){if(e[k]==null)continue;const a=pct(c[k],n),d=a-e[k];if(d>=FXEDGE)rec.push({m:labs[k],g:d>=FXSTRONG?'🔥':'✅',p:a,e:e[k],d,k:c[k],n})}};
-  {const NL=NLAB(q.three);add('N',[NL[q.fj]+'(정배)','무',NL[2-q.fj]+'(역배)'],s2.c,s2.n,ex.N,'🔥')}{const HL=HLAB(q.h3);add('H',[HL[q.hj],HL[1],HL[2-q.hj]],s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
+  if(!noN){const NL=NLAB(q.three);add('N',[NL[q.fj]+'(정배)','무',NL[2-q.fj]+'(역배)'],s2.c,s2.n,ex.N,'🔥')}{const HL=HLAB(q.h3);add('H',[HL[q.hj],HL[1],HL[2-q.hj]],s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
   rec.sort((x,y)=>(x.g==='🔥'?0:1)-(y.g==='🔥'?0:1)||y.d-x.d);
   const grade=rec.some(r=>r.g==='🔥')?'강함':rec.length?'추천':s2.n?'일반':'데이터없음';
-  return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb,ex}}
+  return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb,ex,noN}}
 const UQ0=U=>U&&U.o[0]>1&&U.o[2]>1?` · 언옵 언더 ${fxEP([U.o[0],0,U.o[2]])[0].toFixed(1)}`:'';
 const FXL=['정배','무','역배'];
 function fxTally(c,n,three,labs){labs=labs||FXL;return (three?[0,1,2]:[0,2]).map(k=>`${labs[k]} <b>${c[k]}</b>${n?` <small>${(c[k]/n*100).toFixed(0)}%</small>`:''}`).join(' · ')}
@@ -347,11 +347,11 @@ function fxBox(N,H,U){const R=fxRun(N,H,U);
   // 정배 기준 순서(정배·무·역배) → 배당판 순서(승·무·패 / 핸승·핸무·핸패)로 되돌림
   const pos=(arr,fj)=>fj===0?[arr[0],arr[1],arr[2]]:[arr[2],arr[1],arr[0]];
   const tag=(k,fj)=>k===1?'':(k===fj?' <i>정</i>':' <i>역</i>');
-  const nc=pos(S.c,q.fj),ne=pos(ex.N,q.fj),hc=pos(S.hc,q.hj),he=pos(ex.H,q.hj);
+  const nc=pos(S.c,q.fj),ne=ex.N?pos(ex.N,q.fj):null,hc=pos(S.hc,q.hj),he=pos(ex.H,q.hj);
   const row=(t,cells)=>`<div class="fxm"><div class="fxml">${t}</div><div class="fxmv">${cells}</div></div>`;
-  let body=R.fb?'<div class="fxn warn">언옵까지 맞는 경기가 없어 일반·핸디만 맞췄어요</div>':'';
+  let body=(R.noN?'<div class="fxn warn">일반 배당이 없는 경기라 핸디·언옵으로만 찾았어요 (2차는 핸디 구매율)</div>':'')+(R.fb?`<div class="fxn warn">언옵까지 맞는 경기가 없어 ${R.noN?'핸디만':'일반·핸디만'} 맞췄어요</div>`:'');
   if(!S.n)body+='<div class="fxn">비슷한 과거 경기가 없어요.</div>';
-  else{body+=row('일반',[0,1,2].map(k=>cell(NL[k]+tag(k,q.fj),nc[k],S.n,ne[k])).join(''));
+  else{if(!R.noN)body+=row('일반',[0,1,2].map(k=>cell(NL[k]+tag(k,q.fj),nc[k],S.n,ne[k])).join(''));
     body+=row(`핸디 ${LNS(H)}`,[0,1,2].map(k=>cell(HL[k]+tag(k,q.hj),hc[k],S.n,he[k])).join(''));
     if(U&&!R.fb&&ex.U)body+=row(`언옵 ${U.ln}`,[0,2].map(k=>cell(k?'오버':'언더',S.uc[k],S.un,ex.U[k])).join(''))}
   const list=(L,n)=>`<div class="clist">${L.slice(0,n).map(r=>{const x=r.x,d=x.dt,res=['정배','무','역배'][r.res],hr=HLAB(r.h3)[x.r2]||'',uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
@@ -360,13 +360,13 @@ function fxBox(N,H,U){const R=fxRun(N,H,U);
     <div class="fxsub">${hr}${uo?' · '+uo:''}${r.nmv?' · 일반 배변':''}${r.hmv?' · 핸디 배변':''}${r.umv?' · 언옵 배변':''}${r.o&&U?` · 언옵 ${r.o.hf[0].toFixed(2)}/${r.o.hf[2].toFixed(2)}`:''}</div></div>`}).join('')}</div>`;
   body+=`<div class="fxbtn"><button class="axchip" data-fxo="${key}" aria-pressed="${op}">2차 경기 ${s2.n}</button><button class="axchip" data-fxo="${key}:1" aria-pressed="${op1}">1차 경기 ${s1.n}</button></div>`;
   if(op)body+=list(L2,100);if(op1)body+=list(L1,60)+(L1.length>60?`<div class="fxn">최근 60경기만 보여요</div>`:'');
-  body+=`<div class="fxn">기대승률 ±${FXT.pt}%p·배변이 같은 과거 경기(1차), 그중 구매율 ±${q.three?FXT.v3:FXT.v2}%p(2차). 초록 +${FXEDGE}%p 이상(추천), 빨강 배경 +${FXSTRONG}%p 이상(강함), 빨간 숫자는 −${FXEDGE}%p 이하.</div>`;
+  body+=`<div class="fxn">기대승률 ±${FXT.pt}%p·배변이 같은 과거 경기(1차), 그중 ${R.noN?'핸디 ':''}구매율 ±${R.noN?(q.h3?FXT.v3:FXT.v2):(q.three?FXT.v3:FXT.v2)}%p(2차). 초록 +${FXEDGE}%p 이상(추천), 빨강 배경 +${FXSTRONG}%p 이상(강함), 빨간 숫자는 −${FXEDGE}%p 이하.</div>`;
   return wrap({h:`<span>${lab} ${S.n}경기${s2.n?` · 1차 ${s1.n}`:' (2차 없음)'}</span>`,body})}
 function fxMatch(m){const g=t=>(m.list.find(x=>t(x.g))||{}).g;
   return {N:g(x=>/^(승무패|승패)$/.test(marketName(x))),H:g(x=>marketName(x)==='핸디캡'),U:g(x=>isOU(x)&&!/전반|후반/.test(x.bn||''))}}
 const EXPM=new Set();
 function matchSum(m){const N=(m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)))||{}).g,H=(m.list.find(x=>marketName(x.g)==='핸디캡')||{}).g,U=(m.list.find(x=>isOU(x.g)&&!/전반|후반/.test(x.g.bn||''))||{}).g;
-  let odds='';if(N){const L=NLAB(N.o[1]>0);odds=(N.o[1]>0?[0,1,2]:[0,2]).map(j=>`${L[j]} <b>${N.o[j].toFixed(2)}</b>`).join(' ')}
+  let odds='';if(N&&!(N.o[0]>1&&N.o[2]>1))odds='일반 없음';else if(N){const L=NLAB(N.o[1]>0);odds=(N.o[1]>0?[0,1,2]:[0,2]).map(j=>`${L[j]} <b>${N.o[j].toFixed(2)}</b>`).join(' ')}
   const tags=[H?'핸디 '+LNS(H):'',U?'언오 '+U.ln:''].filter(Boolean).join(' · ');
   const R=N&&H?fxRun(N,H,U):null,rec=R&&typeof R==='object'?R.rec:[];
   return {odds,tags,rec,grade:R&&typeof R==='object'?R.grade:''}}
