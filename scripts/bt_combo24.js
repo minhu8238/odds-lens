@@ -47,13 +47,14 @@ for (const sp of (process.env.SP || 'soccer,basketball,baseball,volleyball').spl
           if (wres <= 0 || pos / tot < 0.7) continue; const sc = wres * med / (med + 30); if (!best || sc > best.sc) best = { j, tot, pos, wres, med, max, sc } }
         let g2 = best ? GRADE(best) : -1; if (g2 === 2 && best.max < 8) g2 = 1; if (g2 === 0 && best.wres < 3) g2 = -1;
         const mk = ['일반', '핸디'][q], gn = g2 < 0 ? '없음' : GN[g2], big = best && best.max >= 30 ? '30+' : '30미만';
-        for (const P of ['전체', per]) { rec(P + '|' + mk + '|' + gn, T, g2 < 0 ? -1 : best.j); if (g2 >= 1) { rec(P + '|' + mk + '|보통이상', T, best.j); rec(P + '|' + mk + '|보통이상 표본' + big, T, best.j) } }
+        for (const P of ['전체', per]) { rec(P + '|' + mk + '|' + gn, T, g2 < 0 ? -1 : best.j); if (g2 >= 1) { rec(P + '|' + mk + '|보통이상', T, best.j); if (P === '전체' && process.env.BRK) { const o = T.f[best.j], band = o < 1.6 ? '정배(~1.6)' : o < 2.3 ? '중간(1.6~2.3)' : o < 3.5 ? '역배(2.3~3.5)' : '고배당(3.5~)'; rec('칸|' + mk + '|' + ['승', '무', '패'][best.j], T, best.j); rec('배당대|' + mk + '|' + band, T, best.j) } rec(P + '|' + mk + '|보통이상 표본' + big, T, best.j) } }
       }
     }
     if (d < FREEZE) for (let t = i; t < e; t++) { const g = G[t], a = kn(g), b = kh(g); (IN.get(a) || IN.set(a, []).get(a)).push(g); (IH.get(b) || IH.set(b, []).get(b)).push(g) }
     i = e
   }
   console.log(`\n[${sp}] 경기 ${G.length} · ${EVAL.slice(0, 4)}~ ${FREEZE < '9' ? '(비교 대상 ' + FREEZE.slice(0, 4) + '년 전까지 고정)' : '날짜순'} · 24조합 · 배당 ±${OT} · 구매율 ±${VT}%p`);
+  if (process.env.BRK) for (const k of Object.keys(ST).filter(k => /^(칸|배당대)\|/.test(k)).sort()) { const x = ST[k]; console.log(`  ${k.padEnd(22)} ${(x.hit / x.n * 100).toFixed(1)}% vs ${(x.exp / x.n).toFixed(1)}% → ${((x.hit - x.exp / 100) / x.n * 100).toFixed(1)}%p (${x.n})`) }
   for (const mk of ['일반', '핸디']) for (const gn of ['강함', '보통', '약함', '보통이상', '보통이상 표본30+', '보통이상 표본30미만', '없음']) {
     const f = P => { const s = ST[P + '|' + mk + '|' + gn]; if (!s) return '-'; if (gn === '없음') return s.n + '경기'; return `${(s.hit / s.n * 100).toFixed(1)}% vs ${(s.exp / s.n).toFixed(1)}% → ${((s.hit - s.exp / 100) / s.n * 100).toFixed(1)}%p (${s.n})` };
     const s = ST['전체|' + mk + '|' + gn]; if (!s) continue;
