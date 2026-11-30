@@ -125,7 +125,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
 .tally{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:13px}.tally b{font-weight:700}.tally small{color:var(--mute)}
 .allc{margin:8px 0 4px;padding:8px 0 2px;border-top:1px solid var(--line)}.arow{display:grid;grid-template-columns:34px 54px 1fr;gap:8px;align-items:center;font-size:12px;margin-top:5px}.arow .al{font-weight:700}.arow .ab{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.arow .ab i{display:block;height:100%;background:var(--mute)}.arow.c .ab i{background:var(--felt)}.arow.x .ab i{background:var(--brick)}.arow .av small{display:block;color:var(--faint)}.atbl{overflow-x:auto;margin-top:6px}.atbl table{border-collapse:collapse;font-size:11px;width:100%}.atbl td,.atbl th{padding:3px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.atbl td:first-child,.atbl th:first-child{text-align:left;white-space:normal}.atbl .pos{color:var(--felt);font-weight:700}.atbl .neg{color:var(--brick)}
 .concl .ph small{color:var(--faint);font-weight:400;margin-left:6px}.axbox .axtop{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute);margin:2px 0 8px}
-.axchip{border:1px solid var(--line);background:var(--card,#fff);color:inherit;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.axchip{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
 .axchip[aria-pressed="true"]{border-color:var(--felt);background:var(--felt-bg);color:var(--felt)}.axchip.sm{font-size:11px;padding:3px 8px;color:var(--mute)}
 .axstep{border-top:1px solid var(--line);padding:8px 0}.axstep.off{display:flex;gap:6px;align-items:center;opacity:.6}.axstep.off small{color:var(--faint);font-size:11px}
 .axsh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.axsh b{font-size:14px}.axno{font-weight:700;color:var(--felt)}
@@ -133,7 +133,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
 .axc{background:var(--bg2,rgba(127,127,127,.07));border-radius:10px;padding:7px 8px}.axl{display:flex;justify-content:space-between;font-size:12px;font-weight:600}.axl span{color:var(--faint);font-weight:400}
 .axc b{font-size:18px;display:block;margin:2px 0}.axc b small{font-size:11px;font-weight:400}.axc small{display:block;font-size:11px;color:var(--faint)}.axc em{font-style:normal;font-weight:700}
 .axbar{position:relative;height:4px;background:rgba(127,127,127,.18);border-radius:3px;margin:3px 0 4px}.axbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.axbar u{position:absolute;top:-3px;width:2px;height:10px;background:var(--ink,#333);text-decoration:none}
-.vref{padding:0 0 6px 80px;color:var(--mute)}
+.axcon{background:var(--surface);border-radius:8px;padding:8px 10px;margin:0 0 10px}.axcr{display:grid;grid-template-columns:40px 1fr;column-gap:8px;font-size:13px;padding:3px 0}.axcr small{grid-column:2;color:var(--mute);font-size:11.5px}.vref{padding:0 0 6px 80px;color:var(--mute)}
 .vrow{display:grid;grid-template-columns:72px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.vrow:first-of-type{border-top:0}.vm{color:var(--mute);font-weight:600}.vb b{font-size:15px}.vb small{display:block;color:var(--faint);font-size:12px;margin-top:2px}.vb .vwarn{color:var(--amber)}.vb .vchg{color:var(--brick)}.vb .vsub{color:var(--mute)}.pgrow{cursor:pointer}.pgt{color:var(--felt)!important;font-weight:600}.pglist{margin:2px 0 8px}.pgi{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px}.pgt2{color:var(--faint)}.pgm small,.pgp small{display:block;color:var(--faint);font-size:11px}.pgp{text-align:right;font-weight:600}.vres{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;vertical-align:2px}.vres.ok{background:#e3efe7;color:var(--felt)}.vres.no{background:#f5e3e0;color:var(--brick)}
 .clist{margin-top:8px}.crow{background:var(--surface);border-radius:var(--r-sm);padding:7px 9px;margin-top:6px;font-size:12px}
 .c1{color:var(--ink2);line-height:1.35}.c1 b{color:var(--ink);font-weight:600}.cd{color:var(--mute)}
@@ -181,7 +181,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 19:00 · 자동 엑셀만 남김</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 19:40 · 내재확률 ±2%p · 결론</div>
     배트맨 공식 데이터를 받아와 보여줘요. 경기마다 일반+핸디+언오버가 엮인 과거 경기에서 이 경기 배당으로 조건을 채워 순서대로 좁혀 봐요(자동 엑셀). 30경기 미만이면 <b>표본 적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -236,30 +236,31 @@ const NLAB=t=>t?['승','무','패']:['승','','패'],HLAB=(t,o)=>o?['언더','',
 const isOU=g=>/언더오버/.test(g.ty),MKN=o=>o?'언오':'핸디',LNS=(g)=>isOU(g)?`${g.ln}`:`${g.ln>0?'+':''}${g.ln}`;
 // ── 자동 엑셀: 일반+핸디+언오버가 다 엮인 경기에서, 이 경기 배당으로 조건 칩을 채워 순서대로 좁혀 보기 (엑셀 화면과 같은 카드)
 const AXD={},AXS={},AXJS={};
+const axIP=o=>{const js=o[1]>1?[0,1,2]:[0,2],sm=js.reduce((a,q)=>a+1/o[q],0);return [0,1,2].map(j=>o[j]>1?1/o[j]/sm*100:0)};
 function axData(sp){if(AXD[sp])return AXD[sp];AXD[sp]='loading';
   Promise.all([loadPairs(sp),loadPairs('ou_'+sp)]).then(([P,O])=>{const ou=new Map();for(const o of O){const k=o.dt+'|'+o.h+'|'+o.a;if(!ou.has(k))ou.set(k,o)}
     const J=[];for(const x of P){const o=ou.get(x.dt+'|'+x.h+'|'+x.a);if(!o)continue;if(!(x.nf[0]>1&&x.nf[2]>1&&x.hf[0]>1&&x.hf[2]>1&&o.hf[0]>1&&o.hf[2]>1))continue;
-      const vs=x.nv.reduce((a,b)=>a+(b||0),0);J.push({x,o,dt:x.dt,mk:x.dt+'|'+x.h+'|'+x.a,nvp:vs>0?x.nv.map(v=>(v||0)/vs*100):null,hvp:(()=>{const t=x.hv.reduce((a,b)=>a+(b||0),0);return t>0?x.hv.map(v=>(v||0)/t*100):null})(),n3:x.nf[1]>1,h3:x.hf[1]>1})}
+      const vs=x.nv.reduce((a,b)=>a+(b||0),0);J.push({x,o,dt:x.dt,mk:x.dt+'|'+x.h+'|'+x.a,nvp:vs>0?x.nv.map(v=>(v||0)/vs*100):null,hvp:(()=>{const t=x.hv.reduce((a,b)=>a+(b||0),0);return t>0?x.hv.map(v=>(v||0)/t*100):null})(),n3:x.nf[1]>1,h3:x.hf[1]>1,pn:axIP(x.nf),ph:axIP(x.hf)})}
     AXD[sp]=J;try{draw()}catch(e){}}).catch(e=>{console.error('axData',e);AXD[sp]=null});return 'loading'}
 function axMaxJ(v,js){const vs=(v||[]).reduce((a,b)=>a+(+b||0),0);let m=js[0];if(vs>0)for(const j of js)if(v[j]>v[m])m=j;return m}
 function axDefault(N,H){const vj=axMaxJ(N.v,N.o[1]>1?[0,1,2]:[0,2]),hvj=axMaxJ(H.v,H.o[1]>1?[0,1,2]:[0,2]);
   return {before:Date.now()>=N.t,steps:[{id:'nf',on:1},{id:'nmv',on:1},{id:'nv',on:1,j:vj},{id:'hf1',on:1,j:0},{id:'hf2',on:1},{id:'hmv',on:1},{id:'hv',on:1,j:hvj}]}}
-const AXT=0.06;
-function axTest(st,N,H,r){const x=r.x,js=N.o[1]>1?[0,1,2]:[0,2],hj=H.o[1]>1?[0,1,2]:[0,2];
+const AXP=2;// 내재확률 ±2%p
+function axTest(st,N,H,r){const x=r.x,js=N.o[1]>1?[0,1,2]:[0,2],hj=H.o[1]>1?[0,1,2]:[0,2],PN=N._p||(N._p=axIP(N.o)),PH=H._p||(H._p=axIP(H.o));
   switch(st.id){
-    case 'nf':return r.n3===(N.o[1]>1)&&js.every(j=>Math.abs(x.nf[j]-N.o[j])<=AXT+1e-9);
+    case 'nf':return r.n3===(N.o[1]>1)&&js.every(j=>Math.abs(r.pn[j]-PN[j])<=AXP+1e-9);
     case 'nmv':return (x.nch>0)===((N.c||0)>0);
     case 'nv':{const vs=(N.v||[]).reduce((a,b)=>a+(+b||0),0);if(!(vs>0)||!r.nvp)return false;return Math.abs(r.nvp[st.j]-N.v[st.j]/vs*100)<=10}
-    case 'hf1':return x.ln===H.ln&&r.h3===(H.o[1]>1)&&Math.abs(x.hf[st.j]-H.o[st.j])<=AXT+1e-9;
-    case 'hf2':return x.ln===H.ln&&hj.every(j=>Math.abs(x.hf[j]-H.o[j])<=AXT+1e-9);
+    case 'hf1':return x.ln===H.ln&&r.h3===(H.o[1]>1)&&Math.abs(r.ph[st.j]-PH[st.j])<=AXP+1e-9;
+    case 'hf2':return x.ln===H.ln&&hj.every(j=>Math.abs(r.ph[j]-PH[j])<=AXP+1e-9);
     case 'hmv':return (x.hch>0||x.ihc!==x.ln)===(((H.c||0)>0)||(H.il!=null&&H.il!==H.ln));
     case 'hv':{const vs=(H.v||[]).reduce((a,b)=>a+(+b||0),0);if(!(vs>0)||!r.hvp||x.ln!==H.ln)return false;return Math.abs(r.hvp[st.j]-H.v[st.j]/vs*100)<=10}}return true}
 function axLabel(st,N,H){const L=NLAB(N.o[1]>1),HL=HLAB(H.o[1]>1);
-  switch(st.id){case 'nf':return `일반 최종 ${(N.o[1]>1?[0,1,2]:[0,2]).map(j=>L[j]+' '+N.o[j].toFixed(2)).join(' · ')} ±${AXT}`;
+  switch(st.id){case 'nf':{const p=axIP(N.o);return `일반 최종 ${(N.o[1]>1?[0,1,2]:[0,2]).map(j=>L[j]+' '+N.o[j].toFixed(2)+' ('+p[j].toFixed(0)+'%)').join(' · ')} ±${AXP}%p`}
     case 'nmv':return `일반 배변 ${(N.c||0)>0?'O':'X'}`;
     case 'nv':{const vs=(N.v||[]).reduce((a,b)=>a+(+b||0),0);return `일반 ${L[st.j]} 구매율 ${vs>0?(N.v[st.j]/vs*100).toFixed(0):'-'}% ±10`}
-    case 'hf1':return `핸디 ${LNS(H)} ${HL[st.j]} ${H.o[st.j].toFixed(2)} ±${AXT}`;
-    case 'hf2':return `핸디 나머지 칸 ${(H.o[1]>1?[0,1,2]:[0,2]).map(j=>HL[j]+' '+H.o[j].toFixed(2)).join(' · ')}`;
+    case 'hf1':return `핸디 ${LNS(H)} ${HL[st.j]} ${H.o[st.j].toFixed(2)} (${axIP(H.o)[st.j].toFixed(0)}%) ±${AXP}%p`;
+    case 'hf2':{const p=axIP(H.o);return `핸디 나머지 칸 ${(H.o[1]>1?[0,1,2]:[0,2]).filter(j=>!st._j||j!==st._j).map(j=>HL[j]+' '+H.o[j].toFixed(2)+' ('+p[j].toFixed(0)+'%)').join(' · ')} ±${AXP}%p`}
     case 'hmv':return `핸디 배변 ${((H.c||0)>0)||(H.il!=null&&H.il!==H.ln)?'O':'X'}`;
     case 'hv':{const vs=(H.v||[]).reduce((a,b)=>a+(+b||0),0);return `핸디 ${HL[st.j]} 구매율 ${vs>0?(H.v[st.j]/vs*100).toFixed(0):'-'}% ±10`}}}
 function axCards(M,N,H,U){if(!M.length)return '';const seen=new Set(),M1=M.filter(r=>!seen.has(r.mk)&&seen.add(r.mk));
@@ -267,6 +268,25 @@ function axCards(M,N,H,U){if(!M.length)return '';const seen=new Set(),M1=M.filte
     const act=k/n*100,e=ex/n*100,d=act-e,roi=(ret/n-1)*100;return `<div class="axc"><div class="axl">${odds[j]}<span>${k}</span></div><b>${act.toFixed(1)}<small>%</small></b><div class="axbar"><i style="width:${Math.min(100,act)}%;background:${d>=0?'var(--felt)':'var(--brick)'}"></i><u style="left:${Math.min(100,e)}%"></u></div><small>기대 ${e.toFixed(1)} <em style="color:${d>=0?'var(--felt)':'var(--brick)'}">${d>=0?'+':''}${d.toFixed(1)}</em></small><small>수익 <em style="color:${roi>=0?'var(--felt)':'var(--brick)'}">${roi>=0?'+':''}${roi.toFixed(1)}%</em></small></div>`}).join('')}</div></div>`};
   const L=NLAB(N.o[1]>1),HL=HLAB(H.o[1]>1);
   return card('일반',M1,r=>r.x.nf,L,r=>r.x.r1,N.o[1]>1?[0,1,2]:[0,2])+card(`핸디 ${LNS(H)}`,M.filter(r=>r.x.ln===H.ln&&r.h3===(H.o[1]>1)),r=>r.x.hf,HL,r=>r.x.r2,H.o[1]>1?[0,1,2]:[0,2])+(U?card(`언오버 ${U.ln}`,M1.filter(r=>r.o.ln===U.ln),r=>r.o.hf,['언더','','오버'],r=>r.o.r2,[0,2]):'')}
+// ── 결론: 기본 사다리(경기 전 데이터만)를 돌려 일반·핸디 칸마다 단계별 '실제 − 배당 기대'를 보고 등급
+// 10경기 이상 남은 단계가 2개 이상이고 그 단계가 전부 + → 평균 +8%p 이상 강함, +4%p 이상 보통, 그 밖 약함. 언오버는 검증에서 효과가 없어 등급 없음.
+const AXG_N=10,AXGC={};
+function axCut(t){const kd=new Date(t+9*3600e3);return kd.getUTCFullYear()+String(kd.getUTCMonth()+1).padStart(2,'0')+String(kd.getUTCDate()).padStart(2,'0')+String(kd.getUTCHours()).padStart(2,'0')+String(kd.getUTCMinutes()).padStart(2,'0')}
+function axStat(list,get,res,j){let k=0,ex=0;for(const r of list){const o=get(r),sm=(o[1]>1?[0,1,2]:[0,2]).reduce((a,q)=>a+1/o[q],0);ex+=1/o[j]/sm;if(res(r)===j)k++}return {n:list.length,d:list.length?(k-ex)/list.length*100:0}}
+function axGrade(N,H,D){const ck=N.s+':'+H.s+':'+N.o+':'+H.o+':'+(N.v||'')+':'+(H.v||'')+':'+D.length;if(AXGC[ck])return AXGC[ck];
+  const st=axDefault(N,H),cut=axCut(N.t),n3=N.o[1]>1,h3=H.o[1]>1,cand=[];
+  for(const j of (n3?[0,1,2]:[0,2]))cand.push({mk:'N',j,seq:[]});for(const j of (h3?[0,1,2]:[0,2]))cand.push({mk:'H',j,seq:[]});
+  let M=D.filter(r=>r.dt<cut);
+  for(const S of st.steps){M=M.filter(r=>axTest(S,N,H,r));const u=new Set(),M1=M.filter(r=>!u.has(r.mk)&&u.add(r.mk));if(!M1.length)break;const MH=M.filter(r=>r.x.ln===H.ln&&r.h3===h3);
+    for(const c of cand)c.seq.push(c.mk==='N'?axStat(M1,r=>r.x.nf,r=>r.x.r1,c.j):axStat(MH,r=>r.x.hf,r=>r.x.r2,c.j))}
+  const L=NLAB(n3),HL=HLAB(h3),out=[];
+  for(const c of cand){const q=c.seq.filter(x=>x.n>=AXG_N);if(q.length<2||!q.every(x=>x.d>0))continue;const m=q.reduce((a,x)=>a+x.d,0)/q.length;
+    out.push({mk:c.mk,j:c.j,lab:c.mk==='N'?L[c.j]:HL[c.j],o:(c.mk==='N'?N:H).o[c.j],m,k:q.length,last:q[q.length-1].n,g:m>=8?'강함':m>=4?'보통':'약함'})}
+  out.sort((a,b)=>b.m-a.m);return AXGC[ck]=out}
+const AXGCOL={강함:'var(--felt)',보통:'var(--amber)',약함:'var(--mute)'};
+const AXVAL='검증(축구 2025~2026, 경기마다 그 전 데이터만): 강함 +3.9%p · 보통 +2.0%p · 약함 +0.6%p (적중률 − 배당상 확률)';
+function axConcl(N,H,D){if(N.sp!=='축구')return `<div class="axcon"><div class="axh">결론</div><div class="none" style="font-size:12px">${N.sp}는 검증에서 등급대로 맞지 않아서 결론을 붙이지 않아요. 아래 단계별 결과만 참고하세요.</div></div>`;const G=axGrade(N,H,D);
+  return `<div class="axcon"><div class="axh">결론 <small>기본 조건 기준</small></div>${G.length?G.map(x=>`<div class="axcr"><b style="color:${AXGCOL[x.g]}">${x.g}</b><span>${x.mk==='N'?'일반':'핸디 '+LNS(H)} ${x.lab} ${x.o.toFixed(2)}</span><small>${x.k}단계 모두 + · 평균 +${x.m.toFixed(1)}%p · 마지막 ${x.last}경기${x.last<30?' <span class="few">적음</span>':''}</small></div>`).join(''):'<div class="none" style="font-size:12px">모든 단계에서 배당보다 꾸준히 더 나온 칸이 없어요.</div>'}<div class="none" style="font-size:11px">${AXVAL}</div></div>`}
 function autoExcel(N,Hs){
   const H=Hs.find(h=>!isOU(h)),U=Hs.find(h=>isOU(h)),sp=SPE[N.sp];
   const shell=b=>`<div class="sbox axbox" data-axs="${N.s}"><div class="ph">자동 엑셀 <small>일반+핸디+언오버 엮인 경기 · 이 경기 배당으로 조건을 채워 순서대로 좁힘</small></div>${b}</div>`;
@@ -275,7 +295,7 @@ function autoExcel(N,Hs){
   const key=String(N.s),st=AXS[key]||(AXS[key]=axDefault(N,H));AXJS[key]={n:N.o[1]>1?[0,1,2]:[0,2],h:H.o[1]>1?[0,1,2]:[0,2]};
   const kd=new Date(N.t+9*3600e3),cut=kd.getUTCFullYear()+String(kd.getUTCMonth()+1).padStart(2,'0')+String(kd.getUTCDate()).padStart(2,'0')+String(kd.getUTCHours()).padStart(2,'0')+String(kd.getUTCMinutes()).padStart(2,'0');
   let M=st.before?D.filter(r=>r.dt<cut):D;const tot=new Set(M.map(r=>r.mk)).size;
-  const L=NLAB(N.o[1]>1),HL=HLAB(H.o[1]>1);let h=`<div class="axtop"><button class="axchip" data-ax="before" aria-pressed="${st.before}">${st.before?'이 경기 전까지만 ✓':'전체 기간'}</button><span>비교 대상 ${tot.toLocaleString()}경기</span></div>`;
+  const L=NLAB(N.o[1]>1),HL=HLAB(H.o[1]>1);let h=`<div class="axtop"><button class="axchip" data-ax="before" aria-pressed="${st.before}">${st.before?'이 경기 전까지만 ✓':'전체 기간'}</button><span>비교 대상 ${tot.toLocaleString()}경기</span></div>`+axConcl(N,H,D);
   let stepNo=0;
   for(let i=0;i<st.steps.length;i++){const S=st.steps[i];
     const cyc=S.id==='nv'?`<button class="axchip sm" data-ax="cyc" data-i="${i}">칸 바꾸기 (${L[S.j]})</button>`:(S.id==='hf1'||S.id==='hv')?`<button class="axchip sm" data-ax="cyc" data-i="${i}">칸 바꾸기 (${HL[S.j]})</button>`:'';
@@ -288,7 +308,13 @@ function excelBox(m){const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marke
   return autoExcel(nrow.g,m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(x=>x.g))}
 function drawBrief(rows,now){
   const moves=rows.filter(x=>x.g.t>now&&x.g.lc&&now-dtmMs(x.g.lc)<=90*60000).sort((p,q)=>dtmMs(q.g.lc)-dtmMs(p.g.lc)).slice(0,6);
-  let h=`<h3>최근 90분 배당 변동</h3>`;
+  const M=new Map();for(const x of rows){if(x.g.t<=now||/전반|후반/.test(x.g.bn||''))continue;const k=x.g.t+'|'+x.g.h+'|'+x.g.a;if(!M.has(k))M.set(k,[]);M.get(k).push(x.g)}
+  const G=[];let wait=0;for(const gs of M.values()){const N=gs.find(g=>/^(승무패|승패)$/.test(marketName(g))),H=gs.find(g=>marketName(g)==='핸디캡'),U=gs.find(g=>isOU(g));if(!N||!H||!U||N.sp!=='축구')continue;
+    const D=axData(SPE[N.sp]);if(!Array.isArray(D)){wait++;continue}for(const v of axGrade(N,H,D))if(v.g!=='약함')G.push({N,H,v})}
+  G.sort((a,b)=>b.v.m-a.v.m);
+  let h=`<h2>결론 모음</h2><div class="none" style="font-size:12px;padding:2px 0 6px;line-height:1.55"><b>축구만</b> 자동 엑셀 기본 조건으로 좁혀 가며, 10경기 이상 남은 단계에서 <b>모두</b> 배당보다 더 나온 칸만 골라요. 단계 평균 +8%p 이상 <b style="color:var(--felt)">강함</b>, +4%p 이상 <b style="color:var(--amber)">보통</b>. ${AXVAL}</div>`;
+  h+=G.length?G.slice(0,20).map(({N,H,v})=>`<button class="pick" data-s="${(v.mk==='N'?N:H).s}"><span class="t">${hhmm(N.t)}</span><span class="m">${esc(N.h)}<small>${esc(N.a)} 상대, ${esc(N.lg||'')} ${N.sp}</small></span><span class="s"><b style="color:${AXGCOL[v.g]}">${v.mk==='N'?'':'핸디 '+LNS(H)+' '}${v.lab} ${v.o.toFixed(2)} · ${v.g}</b><small>${v.k}단계 모두 + · 평균 +${v.m.toFixed(1)}%p · 마지막 ${v.last}경기${v.last<30?' <span class="few">적음</span>':''}</small></span></button>`).join(''):`<div class="none">${wait?'과거 경기를 불러오는 중이에요…':'지금은 강함·보통인 칸이 없어요.'}</div>`;
+  h+=`<h3 style="margin-top:22px">최근 90분 배당 변동</h3>`;
   h+=moves.length?moves.map(x=>{const last=x.g.ch.length>1?x.g.ch[x.g.ch.length-2]:null;const prev=last?(x.a.three?[last[1],last[2],last[3]]:[last[1],last[3]]):x.a.io;
     const mvs=x.a.fo.map((o,j)=>Math.abs(o-prev[j])>=.005?`${x.a.lab[j]} ${prev[j].toFixed(2)}→${o.toFixed(2)}`:'').filter(Boolean).join(', ');
     return `<button class="pick" data-s="${x.g.s}"><span class="t">${hhmm(dtmMs(x.g.lc))}</span><span class="m">${esc(x.g.h)}<small>${esc(x.g.a)} 상대, ${marketName(x.g)} ${mvs}</small></span><span class="s"><small>경기 ${hhmm(x.g.t)}</small></span></button>`}).join(''):'<div class="none">최근 90분 동안 바뀐 배당이 없어요.</div>';
