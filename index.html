@@ -211,7 +211,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 23:45 · 일반 없는 경기도 분석</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-12-01 09:05 · 결과를 실제 칸 그대로 집계</div>
     배트맨 공식 데이터를 받아와 보여줘요. 경기를 누르면 시장별 배당이 펼쳐지고, 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -321,14 +321,14 @@ function fxRun(N,H,U){if(!N||!H||!(H.o[0]>1&&H.o[2]>1))return null;const noN=!(N
   L1.sort((a,b)=>a.dt<b.dt?1:-1);L2.sort((a,b)=>a.dt<b.dt?1:-1);
   const cnt=(L,f)=>{const c=[0,0,0];for(const r of L){const v=f(r);if(v!=null&&v>=0)c[v]++}return c};
   const ouL=L=>U?L.filter(r=>r.o&&r.o.ln===U.ln):[];
-  const st=L=>{const n=L.length,c=cnt(L,r=>r.res),hc=cnt(L,r=>r.hres),UL=ouL(L),uc=cnt(UL,r=>r.o.r2===0?0:r.o.r2===2?2:-1);
+  const st=L=>{const n=L.length,c=cnt(L,r=>r.x.r1),hc=cnt(L,r=>r.x.r2),UL=ouL(L),uc=cnt(UL,r=>r.o.r2===0?0:r.o.r2===2?2:-1);
     return {n,c,hc,un:UL.length,uc,pf:n?L.reduce((a,r)=>a+r.pf,0)/n:NaN}};
   const s1=st(L1),s2=st(L2);
   // 2차에서 기대승률보다 +16%p 이상 강함 🔥, +10%p 이상 추천 ✅ (2차 3경기 이상)
   const rec=[];const pct=(k,n)=>n?k/n*100:0;
-  const ex={N:noN?null:[q.pn[q.fj],q.three?q.pn[1]:null,q.pn[2-q.fj]],H:[q.ph[q.hj],q.h3?q.ph[1]:null,q.ph[2-q.hj]],U:UQ?[UQ.pu,null,100-UQ.pu]:null};
+  const ex={N:noN?null:[q.pn[0],q.three?q.pn[1]:null,q.pn[2]],H:[q.ph[0],q.h3?q.ph[1]:null,q.ph[2]],U:UQ?[UQ.pu,null,100-UQ.pu]:null};
   const add=(mk,labs,c,n,e,g)=>{if(n<FXMIN||!e)return;for(const k of [0,1,2]){if(e[k]==null)continue;const a=pct(c[k],n),d=a-e[k];if(d>=FXEDGE)rec.push({m:labs[k],g:d>=FXSTRONG?'🔥':'✅',p:a,e:e[k],d,k:c[k],n})}};
-  if(!noN){const NL=NLAB(q.three);add('N',[NL[q.fj]+'(정배)','무',NL[2-q.fj]+'(역배)'],s2.c,s2.n,ex.N,'🔥')}{const HL=HLAB(q.h3);add('H',[HL[q.hj],HL[1],HL[2-q.hj]],s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
+  if(!noN){const NL=NLAB(q.three);add('N',[0,1,2].map(k=>NL[k]+(k===1?'':k===q.fj?'(정배)':'(역배)')),s2.c,s2.n,ex.N,'🔥')}{add('H',HLAB(q.h3),s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
   rec.sort((x,y)=>(x.g==='🔥'?0:1)-(y.g==='🔥'?0:1)||y.d-x.d);
   const grade=rec.some(r=>r.g==='🔥')?'강함':rec.length?'추천':s2.n?'일반':'데이터없음';
   return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb,ex,noN}}
@@ -344,10 +344,9 @@ function fxBox(N,H,U){const R=fxRun(N,H,U);
   const cell=(name,k,n,e)=>{if(e==null)return '';const a=n?k/n*100:0,d=a-e,c=n&&d>=FXSTRONG?'up2':n&&d>=FXEDGE?'up':n&&d<=-FXEDGE?'dn':'';
     return `<span class="fxs ${c}"><em>${name}</em><b>${n?a.toFixed(0)+'%':'–'}</b><small>기대 ${e.toFixed(0)}</small></span>`};
   const NL=NLAB(q.three),HL=HLAB(q.h3);
-  // 정배 기준 순서(정배·무·역배) → 배당판 순서(승·무·패 / 핸승·핸무·핸패)로 되돌림
-  const pos=(arr,fj)=>fj===0?[arr[0],arr[1],arr[2]]:[arr[2],arr[1],arr[0]];
+  // 결과·기대 모두 배당판 순서(승·무·패 / 핸승·핸무·핸패) 그대로
   const tag=(k,fj)=>k===1?'':(k===fj?' <i>정</i>':' <i>역</i>');
-  const nc=pos(S.c,q.fj),ne=ex.N?pos(ex.N,q.fj):null,hc=pos(S.hc,q.hj),he=pos(ex.H,q.hj);
+  const nc=S.c,ne=ex.N,hc=S.hc,he=ex.H;
   const row=(t,cells)=>`<div class="fxm"><div class="fxml">${t}</div><div class="fxmv">${cells}</div></div>`;
   let body=(R.noN?'<div class="fxn warn">일반 배당이 없는 경기라 핸디·언옵으로만 찾았어요 (2차는 핸디 구매율)</div>':'')+(R.fb?`<div class="fxn warn">언옵까지 맞는 경기가 없어 ${R.noN?'핸디만':'일반·핸디만'} 맞췄어요</div>`:'');
   if(!S.n)body+='<div class="fxn">비슷한 과거 경기가 없어요.</div>';
