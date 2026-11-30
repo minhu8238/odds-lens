@@ -177,56 +177,26 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   <div class="filters" id="filters">
     <button class="chip" data-sp="">전체</button><button class="chip" data-sp="축구">축구</button><button class="chip" data-sp="농구">농구</button><button class="chip" data-sp="야구">야구</button><button class="chip" data-sp="배구">배구</button>
     <span class="sep"></span>
-    <button class="chip" data-t="only">시트 결과 있는 경기</button><button class="chip" data-t="moved">배당 움직인 경기</button><button class="chip" data-t="past">과거 결과 보기</button>
+    <button class="chip" data-t="moved">배당 움직인 경기</button><button class="chip" data-t="past">과거 결과 보기</button>
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 18:50 · 자동 엑셀을 맨 위로</div>
-    배트맨 공식 데이터를 받아와 시트 방식으로 자동 분석해요. 직전 회차까지의 일반+핸디 과거 경기에서 조건이 같은 경기를 찾고, 30경기 미만이면 <b>적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 19:00 · 자동 엑셀만 남김</div>
+    배트맨 공식 데이터를 받아와 보여줘요. 경기마다 일반+핸디+언오버가 엮인 과거 경기에서 이 경기 배당으로 조건을 채워 순서대로 좁혀 봐요(자동 엑셀). 30경기 미만이면 <b>표본 적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
-<script src="scripts/tracesdef.js"></script>
 <script>
-const CFG={"soccer_normal_3":{"t":0.03,"pick":true,"avoid":true,"ll":true,"c":[1.1597,0.0389,-0.12089,-0.00653,0.0583,-0.03735,0.04453,0.04503,0.1929,0.08212]},"soccer_handicap_3":{"t":0.02,"pick":false,"avoid":true,"ll":true,"c":[1.12475,-0.01116,-0.16265,-0.0131,0.00777,0.03304,0.03192,0.02224,0.18602,0.05048]},"soccer_handicap_2":{"t":0.03,"pick":false,"avoid":true,"ll":true,"c":[1.21374,0.34084,-0.04488,0.0736,-0.13677,0.00353,0.26534,0.11444,-0.11705]},"soccer_ou_2":{"t":0.01,"pick":false,"avoid":false,"ll":false,"c":[]},"baseball_normal_2":{"t":0.03,"pick":false,"avoid":false,"ll":false,"c":[]},"baseball_handicap_2":{"t":0.02,"pick":false,"avoid":false,"ll":false,"c":[]},"baseball_ou_2":{"t":0.06,"pick":false,"avoid":true,"ll":true,"c":[0.88123,0.13153,0.25597,-0.0016,0.15663,0.00048,0.11505,0.07858,-0.0785]},"basketball_normal_2":{"t":0.02,"pick":false,"avoid":true,"ll":true,"c":[1.1522,0.07321,-0.11648,0.00385,0.03576,0.00216,-0.48468,-0.00096,0.00062]},"basketball_handicap_2":{"t":0.01,"pick":false,"avoid":false,"ll":true,"c":[0.69344,0.19123,-0.11604,0.00253,0.18673,-0.0002,0.05176,-0.00692,0.00701]},"basketball_ou_2":{"t":0.02,"pick":false,"avoid":false,"ll":true,"c":[-0.01026,-0.0027,0.12443,-4e-05,-0.0008,-0.0,-0.00064,0.0553,-0.05531]},"volleyball_normal_2":{"t":0.04,"pick":false,"avoid":false,"ll":false,"c":[]},"volleyball_handicap_2":{"t":0.06,"pick":false,"avoid":true,"ll":true,"c":[1.29866,0.76942,0.15505,0.02355,-0.03351,0.04792,-0.09765,0.01418,-0.01337]},"volleyball_ou_2":{"t":0.05,"pick":false,"avoid":false,"ll":false,"c":[]}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let F=Object.assign({sp:'',only:false,moved:false,past:false},store.get('lens.f2',{}));
-let ATAB={};let DATA=null,AN={},CUR={SM:{},PM:{}},RI=0;const OPEN=new Set(),OPENM=new Set();
-const sig=x=>1/(1+Math.exp(-x)),norm=a=>{const s=a.reduce((x,y)=>x+y,0);return a.map(x=>x/s)};
-function predict(Fp,I,V,ch,rtp,w){const k=Fp.length,rd=(rtp-.86)*10,p=[];for(let j=0;j<k;j++){const lf=Math.log(Fp[j]/(1-Fp[j])),mv=Math.log(Fp[j]/I[j]),ht=V[j]-Fp[j];const x=[lf,mv,ht,mv*ht,mv*ch,ht*lf,rd*lf];for(let s=0;s<k;s++)x.push(s===j?1:0);let z=0;x.forEach((v,i)=>z+=v*w[i]);p.push(sig(z))}return norm(p)}
-function mkey(sp,ty,k,bn){const S={축구:'soccer',야구:'baseball',농구:'basketball',배구:'volleyball'}[sp];if(!S||/홀짝|승N패|승\d패/.test(ty)||/전반|후반|이닝|쿼터|세트 /.test(bn||''))return null;let m=null;if(/승무패|승패/.test(ty)&&!/핸디/.test(ty))m='normal';else if(/핸디/.test(ty))m='handicap';else if(/언더오버/.test(ty))m='ou';return m?`${S}_${m}_${k}`:null}
-// 엑셀식 판정: 같은 경기의 일반+핸디캡 짝(최종배당·변경유무·구매율, 핸디 기준점)이 비슷했던 과거 경기에서
-// 어떤 결과가 배당 기대보다 유의미하게 자주(드물게) 나왔나. 좁게(±2%p·구매율 ±10%p) 10경기 이상이면 좁게, 아니면 넓게(±3%p·±15%p). 이항검정 p<0.05.
-function buildPairs(gmTs){
-  const SM={},PM={};const P=(AN&&AN.__pairs)||{};
-  for(const [k,v] of Object.entries(P)){const [ts,ns,hs]=k.split(':').map(Number);if(ts!==gmTs)continue;
-    if(v.novote){PM[ns]=PM[ns]||[];PM[ns].push({hs,ln:v.ln,novote:true});continue}
-    const lv=v.strict&&v.strict.n>=10?'strict':'wide',x=v[lv];
-    const e={hs,ns,ln:v.ln,lv,n:x.n,nrm:x.nrm,hdc:x.hdc,sn:v.strict?v.strict.n:0,wn:v.wide?v.wide.n:0};
-    (PM[ns]=PM[ns]||[]).push(e);
-    if(!SM[ns]||SM[ns].n<e.n)SM[ns]={s:x.nrm,n:x.n,lv};SM[hs]={s:x.hdc,n:x.n,lv}}
-  return {SM,PM}}
-const VDL={go:'후보',good:'좋음',no:'피하기',hold:'보류',pass:'패스',none:'없음'},SGL={judge:'오즈 판단',money:'돈 맞추기',chase:'대중 추격',none:'신호 없음',na:'—',fin:'—'};
-const VRANK={go:3,good:2,no:1};const FEW=n=>n<30?' <span class="few">적음</span>':'';
-function applySig(a,x){a.up=a.fo.map(()=>[]);a.dn=a.fo.map(()=>[]);a.mtags=a.tags.slice();a.mcls=a.cls;a.tags=a.fo.map(()=>'');a.cls='';a.best=-1;a.at=x||null;a.vd=a.fo.map(()=>null);
-  if(!x)return;const js=a.three?[0,1,2]:[0,2];
-  js.forEach((jj,k)=>{const sb=x.modes.both.slots[k],sf=x.modes.final.slots[k];let v=null,from='';
-    for(const [s,m] of [[sb,'초기+최종'],[sf,'최종']]){if(s&&VRANK[s.vd]&&(!v||VRANK[s.vd]>VRANK[v.vd]))v={vd:s.vd,m,s}}
-    if(v){a.vd[k]=v;a.tags[k]=v.vd==='no'?'x':v.vd==='go'?'c':'w'}});
-  const order=a.vd.map((v,k)=>[k,v?VRANK[v.vd]*(v.vd==='no'?-1:1):0]).sort((p,q)=>q[1]-p[1]);
-  if(order[0][1]>0){a.best=order[0][0];a.cls=a.tags[a.best]}else if(a.tags.includes('x'))a.cls='x'}
+let DATA=null,RI=0;const OPEN=new Set(),OPENM=new Set();
+const norm=a=>{const s=a.reduce((x,y)=>x+y,0);return a.map(x=>x/s)};
 function analyze(g){
   const three=g.o[1]>0,pk=a=>three?a:[a[0],a[2]];
   const fo=pk(g.o);let io=g.i?pk(g.i):fo.slice();if(io.some(x=>!(x>1)))io=fo.slice();
-  const vv=g.v?pk(g.v):null,vt=vv?vv.reduce((a,b)=>a+b,0):0;
-  const Fp=norm(fo.map(x=>1/x)),I=norm(io.map(x=>1/x)),V=vt>=50?norm(vv):null,rtp=1/fo.reduce((a,x)=>a+1/x,0);
-  const isH=/핸디/.test(g.ty),isO=/언더오버/.test(g.ty);
-  const isS=/홀짝/.test(g.ty);const lab=three?(isH?['핸승','핸무','핸패']:['승','무','패']):(isO?['언더','오버']:isS?['홀','짝']:isH?['핸승','핸패']:['승','패']);
-  const key=mkey(g.sp,g.ty,fo.length,g.bn),c=key&&CFG[key];let P=null,E=null,tags=fo.map(()=>''),cls='n';
-  if(c&&c.ll){P=predict(Fp,I,V||Fp,Math.min(g.c,3),rtp,c.c);E=P.map((p,j)=>(p-Fp[j])*100);const t=c.t*100;
-    tags=E.map(e=>e>=t&&c.pick?'c':e>=t-1&&e>=1&&c.pick?'w':e<=-2&&c.avoid?'x':'');
-    cls=tags.includes('c')?'c':tags.includes('w')?'w':tags.includes('x')?'x':''}
-  const best=tags.indexOf('c')>=0?tags.indexOf('c'):tags.indexOf('w');
-  return {fo,io,Fp,V,P,E,lab,tags,cls,rtp,three,isH,isO,best}}
+  const vv=g.v?pk(g.v):null,vt=vv?vv.reduce((a,b)=>a+b,0):0,V=vt>=50?norm(vv):null;
+  const isH=/핸디/.test(g.ty),isO=/언더오버/.test(g.ty),isS=/홀짝/.test(g.ty);
+  const lab=three?(isH?['핸승','핸무','핸패']:['승','무','패']):(isO?['언더','오버']:isS?['홀','짝']:isH?['핸승','핸패']:['승','패']);
+  return {fo,io,V,lab,three,isH,isO}}
 const pad=n=>String(n).padStart(2,'0');
 const hhmm=ms=>{const d=new Date(ms);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const dayKey=ms=>{const d=new Date(ms);return `${d.getMonth()+1}월 ${d.getDate()}일`};
@@ -240,7 +210,6 @@ const MORDER=g=>(/전반|후반/.test(g.bn||'')?10:0)+(/승무패|^일반 승패
 
 async function load(){
   try{const r=await fetch('data/latest.json?'+Date.now());if(!r.ok)throw new Error(r.status);DATA=await r.json();
-    AN={}
     if(RI>=DATA.rounds.length)RI=0;draw()}
   catch(e){document.getElementById('rmeta').textContent='데이터를 받지 못했어요';document.getElementById('list').innerHTML='<div class="empty">자동 수집이 아직 돌지 않았거나 연결이 끊겼어요. 잠시 뒤 새로고침해 주세요.</div>'}}
 
@@ -252,348 +221,19 @@ function draw(){
   document.getElementById('rmeta').innerHTML=`<b>${SN[R.saleStatus]||''}</b><br><span class="${stale?'stale':''}">${ago(DATA.updated)} 갱신</span>`;
   document.getElementById('rswitch').innerHTML=DATA.rounds.length>1?DATA.rounds.map((r,i)=>`<button aria-pressed="${i===RI}" data-i="${i}">${r.gmTs%10000}회차 ${SN[r.saleStatus]||''}</button>`).join(''):'';
   document.querySelectorAll('#filters .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp!==undefined?String(F.sp===b.dataset.sp):String(!!F[b.dataset.t])));
-  const PR=buildPairs(R.gmTs);CUR=PR;
-  const rows=R.games.map(g=>{const a=analyze(g),sim=(AN[R.gmTs+':'+g.s]||{}).sim;applySig(a,AN[R.gmTs+':'+g.s]);return {g,a,sim}});
-  computeSheet(R);
-  // 경기(같은 시각·홈·원정)별로 묶기
+  const rows=R.games.map(g=>({g,a:analyze(g)}));
   const M=new Map();for(const x of rows){const k=x.g.t+'|'+x.g.h+'|'+x.g.a;if(!M.has(k))M.set(k,{t:x.g.t,h:x.g.h,a:x.g.a,lg:x.g.lg,sp:x.g.sp,list:[]});M.get(k).list.push(x)}
-  let matches=[...M.values()].map(m=>{m.list.sort((p,q)=>MORDER(p.g)-MORDER(q.g));m.cls=m.list.some(x=>x.a.cls==='c')?'c':m.list.some(x=>x.a.cls==='w')?'w':m.list.some(x=>x.a.cls==='x')?'x':'';m.moved=m.list.some(x=>x.g.c>0);m.past=m.t<=now;const sc=m.list.find(x=>x.g.sc&&x.g.res!=null);m.score=sc?sc.g.sc:'';return m}).sort((p,q)=>p.t-q.t);
-  if(F.past)document.getElementById('brief').innerHTML='';else drawBrief(rows,R,now);
-  const vis=matches.filter(m=>(!F.sp||m.sp===F.sp)&&(!F.only||m.list.some(x=>Object.keys(SRES).some(k=>k.startsWith(x.g.s+':')&&SRES[k].n>0)))&&(!F.moved||m.moved)&&(F.past?m.past:!m.past));
+  let matches=[...M.values()].map(m=>{m.list.sort((p,q)=>MORDER(p.g)-MORDER(q.g));m.moved=m.list.some(x=>x.g.c>0);m.past=m.t<=now;const sc=m.list.find(x=>x.g.sc&&x.g.res!=null);m.score=sc?sc.g.sc:'';return m}).sort((p,q)=>p.t-q.t);
+  if(F.past)document.getElementById('brief').innerHTML='';else drawBrief(rows,now);
+  const vis=matches.filter(m=>(!F.sp||m.sp===F.sp)&&(!F.moved||m.moved)&&(F.past?m.past:!m.past));
   if(F.past)vis.sort((p,q)=>q.t-p.t);
-  let h=F.past?pastSummary(vis):'',lastSlot='';
+  let h='',lastSlot='';
   for(const m of vis){const slot=dayKey(m.t)+' '+hhmm(m.t);if(slot!==lastSlot){h+=`<div class="slot"><b>${hhmm(m.t)}</b><span>${dayKey(m.t)}${m.past?' · 시작함':''}</span></div>`;lastSlot=slot}
     h+=matchHTML(m)}
   document.getElementById('list').innerHTML=h||(F.past?'<div class="empty">아직 시작한 경기가 없어요.</div>':'<div class="empty">조건에 맞는 경기가 없어요. 위쪽 필터를 바꿔 보세요.</div>');
 }
-
-// ── 과거 결과 보기: 시작한 경기만 모아 보여주고, 끝난 시장의 결론이 맞았는지 판정별로 집계
-const PSOPEN=new Set();
-function pastSummary(ms){const T={},L={};let pend=0;
-  for(const m of ms){const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)));if(!nrow)continue;
-    const Hs=m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(x=>x.g);
-    for(const v of mainVerdicts(nrow.g,Hs)){if(v.pend){pend++;continue}if(v.none)continue;const rr=['0','1','2'].includes(String(v.g.res))?+v.g.res:-1;if(rr<0)continue;
-      const k=v.grade[0],t=T[k]||(T[k]={n:0,hit:0,exp:0,ret:0});const x=v.best.x,o=v.g.o,js=o[1]>0?[0,1,2]:[0,2],sm=js.reduce((a,q)=>a+1/o[q],0);
-      t.n++;t.exp+=1/o[x.j]/sm;if(rr===x.j){t.hit++;t.ret+=o[x.j]}(L[k]=L[k]||[]).push({m,v,x,hit:rr===x.j})}}
-  const row=k=>{const t=T[k];if(!t)return '';const op=PSOPEN.has(k);
-    return `<div class="vrow pgrow" data-pg="${k}"><span class="vm">${k}</span><span class="vb"><b>${t.hit}/${t.n} 맞음 (${(t.hit/t.n*100).toFixed(0)}%)</b><small>배당상 ${(t.exp/t.n*100).toFixed(0)}% · 결론대로 1씩 샀으면 수익 ${((t.ret/t.n-1)*100)>0?'+':''}${((t.ret/t.n-1)*100).toFixed(0)}%</small><small class="pgt">${op?'경기 목록 닫기 ▲':'어떤 경기였는지 보기 ▼'}</small></span></div>`+
-    (op?`<div class="pglist">${L[k].map(({m,v,x,hit})=>`<div class="pgi"><span class="pgt2">${hhmm(m.t)}</span><span class="pgm">${esc(m.h)} <small>vs ${esc(m.a)} · ${esc(m.lg||'')}</small></span><span class="pgp">${VMK(v.g)} ${x.lab} ${v.g.o[x.j].toFixed(2)}<small>${esc(m.score||'')}</small></span><span class="vres ${hit?'ok':'no'}">${hit?'맞음':'틀림'}</span></div>`).join('')}</div>`:'')};
-  return `<div class="sbox concl" style="margin:0 0 14px"><div class="ph">과거 결과 <small>지금 회차에서 시작한 경기 ${ms.length}개 · 결과 나온 시장의 결론 적중</small></div>${['강함','보통','약함'].map(row).join('')||'<div class="none" style="font-size:12px">아직 결과가 나온 시장이 없어요.</div>'}${pend?'<div class="none" style="font-size:12px">분석 중인 시장이 있어요…</div>':''}</div>`}
-// ── 추천: 경기마다 기본 조건으로 자동 검색해서 결과별 '실제 비율 − 지금 배당 기대'를 계산
-// 최종 모드: ±0.06에서 5경기 미만이면 ±0.10, ±0.15로 넓힘. 무브 모드: 내재확률 ±3%p.
-// 추천도 ★★★ 두 모드 모두 같은 결과가 +10%p 이상이고 각각 10경기 이상 · ★★ 두 모드 모두 같은 방향(+) · ★ 한 모드만
-let REC={},RECKEY='';
-async function computeRecs(R){
-  const key=R.gmTs+':'+DATA.updated;if(RECKEY===key)return;RECKEY=key;const rec={};
-  const by={};for(const g of R.games){if(/전반|후반/.test(g.bn||''))continue;(by[g.t+'|'+g.h+'|'+g.a]=by[g.t+'|'+g.h+'|'+g.a]||[]).push(g)}
-  for(const L of Object.values(by)){
-    const N=L.find(g=>/^(승무패|일반 승패|승패)$/.test(g.ty));if(!N)continue;const sp=SPE[N.sp];if(!sp)continue;
-    let rows;try{rows=await loadPairs(sp)}catch(e){continue}
-    for(const H of L.filter(g=>/핸디/.test(g.ty))){
-      const nv=findSimilar(rows,N,H,'move',R.gmTs,{}).err?0:1;
-      let fin=null,used=0.06;for(const ot of [0.06,0.10,0.15]){const r=findSimilar(rows,N,H,'fin',R.gmTs,{ot,vw:nv});fin=r;used=ot;if(r.err||r.list.length>=5)break}
-      const mv=findSimilar(rows,N,H,'move',R.gmTs,{vw:nv});
-      if((fin&&fin.err)||mv.err)continue;
-      const n3=N.o[1]>0,h3=H.o[1]>0,idx=(r,t)=>t?r:(r===2?1:0);
-      const imp=o=>{const inv=o.map(x=>1/x),s=inv.reduce((a,b)=>a+b,0);return inv.map(x=>x/s*100)};
-      const sides=[[N,n3,x=>x.r1],[H,h3,x=>x.r2]];
-      sides.forEach(([G,t,f],si)=>{const exp=imp(pk3(G.o,t));const rate=list=>{const c=exp.map(()=>0);list.forEach(x=>c[idx(f(x),t)]++);return c.map(v=>list.length?v/list.length*100:0)};
-        const A=rate(fin.list),B=rate(mv.list),nA=fin.list.length,nB=mv.list.length;
-        const cand=exp.map((e,j)=>({j,la:A[j]-e,lb:B[j]-e}));
-        let best=null;for(const c of cand){const okA=nA>=5&&c.la>0,okB=nB>=5&&c.lb>0;const stars=(okA&&okB&&c.la>=10&&c.lb>=10&&nA>=10&&nB>=10)?3:(okA&&okB)?2:(okA||okB)?1:0;
-          const score=(okA?c.la:0)+(okB?c.lb:0);if(stars&&(!best||stars>best.stars||(stars===best.stars&&score>best.score)))best={j:c.j,stars,score,la:c.la,lb:c.lb,a:A[c.j],b:B[c.j],e:exp[c.j],nA,nB,used}}
-        if(best){best.nov=!nv;const g=si?H:N;if(!rec[g.s]||rec[g.s].stars<best.stars||(rec[g.s].stars===best.stars&&rec[g.s].score<best.score))rec[g.s]=Object.assign(best,{pair:N.s+':'+H.s})}})
-    }}
-  REC=rec;if(DATA.rounds[RI]===R)draw();
-}
-
-// ── 시트 방식 자동 분석: 배당 시트에서 직접 두드리던 필터를 그대로 자동으로
-// 기본 순서 = 최종 내재확률(일반·핸디 승·패 ±2%p, 핸디 기준점 같음) → 변경 유무 → 표본 30경기 이상이면 변경 횟수까지 (구매율은 켜서 비교)
-const SDEF={tol:2,ni:[0,0,0],nf:[1,0,1],hi:[0,0,0],hf:[1,0,1],hli:0,hlf:1,nmv:1,hmv:1,nv:0,hv:0,nch:0,hch:0,auto:1};
-const SAUTO=30;
-let SCOND=Object.assign({},SDEF,store.get('lens.scond3',{}));if(!(SCOND.tol>=1))SCOND.tol=SCOND.tol>=0.1?3:SCOND.tol<=0.03?1:2;['ni','nf','hi','hf'].forEach(k=>{if(!Array.isArray(SCOND[k]))SCOND[k]=SDEF[k].slice()});
-const SRES={},SOPEN=new Set();
-function sheetFind(rows,N,H,c,round){
-  const n3=N.o[1]>0,h3=H.o[1]>0,tol=c.tol+1e-9;
-  const Ni=N.i&&N.i[0]>1?N.i:N.o,Hi=H.i&&H.i[0]>1?H.i:H.o;
-  const vs=v=>{if(!v)return null;const s=v.reduce((a,b)=>a+b,0);return s>50?v.map(x=>x/s*100):null},NV=vs(N.v),HV=vs(H.v);
-  const hil=H.il!=null?H.il:H.ln;const out=[];const gNf=pctN(N.o,n3),gNi=pctN(Ni,n3),gHf=pctN(H.o,h3),gHi=pctN(Hi,h3);
-  for(const x of rows){
-    if(x.rd&&x.rd>=round)continue;
-    if((x.nf[1]>1)!==n3||(x.hf[1]>1)!==h3)continue;
-    let ok=true;if(!x._p)x._p=[pctN(x.nf,n3),pctN(x.ni,n3),pctN(x.hf,h3),pctN(x.hi,h3)];const [xNf,xNi,xHf,xHi]=x._p;
-    for(let j=0;j<3&&ok;j++){if(!n3&&j===1)continue;
-      if(c.ni[j]&&!(Math.abs(xNi[j]-gNi[j])<=tol))ok=false;
-      if(c.nf[j]&&!(Math.abs(xNf[j]-gNf[j])<=tol))ok=false;}
-    for(let j=0;j<3&&ok;j++){if(!h3&&j===1)continue;
-      if(c.hi[j]&&!(Math.abs(xHi[j]-gHi[j])<=tol))ok=false;
-      if(c.hf[j]&&!(Math.abs(xHf[j]-gHf[j])<=tol))ok=false;}
-    if(!ok)continue;
-    if(c.nmv&&(x.nch>0)!==((N.c||0)>0))continue;
-    if(c.hmv&&(x.hch>0)!==((H.c||0)>0))continue;
-    if(c.nch&&x.nch!==(N.c||0))continue;
-    if(c.hch&&x.hch!==(H.c||0))continue;
-    if(c.hli&&x.ihc!==hil)continue;
-    if(c.hlf&&x.ln!==(H.ln||0))continue;
-    if(c.nv&&NV){const vt=n3?10:7;if([0,1,2].some(j=>(n3||j!==1)&&!(Math.abs(x.nv[j]-NV[j])<=vt)))continue}
-    if(c.hv&&HV){const vt=h3?10:7;if([0,1,2].some(j=>(h3||j!==1)&&!(Math.abs(x.hv[j]-HV[j])<=vt)))continue}
-    out.push(x)}
-  out.sort((a,b)=>a.dt<b.dt?1:-1);
-  const side=(three,fo,res)=>{const js=three?[0,1,2]:[0,2],n=out.length;return js.map(j=>{let k=0,e=0,ret=0;for(const x of out){const f=fo(x),s=js.reduce((a,q)=>a+1/f[q],0);e+=1/f[j]/s;if(res(x)===j){k++;ret+=f[j]}}
-    return {j,k,act:n?k/n*100:0,exp:n?e/n*100:0,res:n?(k-e)/n*100:0,roi:n?(ret/n-1)*100:0}})};
-  return {list:out,n:out.length,n3,h3,nvUsed:!!(c.nv&&NV),hvUsed:!!(c.hv&&HV),N:side(n3,x=>x.nf,x=>x.r1),H:side(h3,x=>x.hf,x=>x.r2)}}
-// 표본이 많으면(30경기 이상) 변경 횟수까지 같은 경기로 한 번 더 좁힘
-function sheetRun(rows,N,H,c,round){const r=sheetFind(rows,N,H,c,round);r.step='';
-  r.fun=[sheetFind(rows,N,H,Object.assign({},c,{nmv:0,hmv:0,nv:0,hv:0,nch:0,hch:0}),round).n,(c.nmv||c.hmv)?sheetFind(rows,N,H,Object.assign({},c,{nv:0,hv:0,nch:0,hch:0}),round).n:null];
-  if(c.auto&&!(c.nch&&c.hch)&&r.n>=SAUTO){const r2=sheetFind(rows,N,H,Object.assign({},c,{nch:1,hch:1}),round);
-    if(r2.n>0){r2.step='cnt';r2.base=r.n;r2.fun=r.fun;return r2}r.step='cnt0'}
-  return r}
-function sheetPairs(R){const by={},out=[];for(const g of R.games){if(/전반|후반/.test(g.bn||''))continue;(by[g.t+'|'+g.h+'|'+g.a]=by[g.t+'|'+g.h+'|'+g.a]||[]).push(g)}
-  for(const L of Object.values(by)){const N=L.find(g=>/^(승무패|일반 승패|승패)$/.test(g.ty));if(!N||!SPE[N.sp])continue;for(const H of L.filter(g=>/핸디|언더오버/.test(g.ty)))out.push({N,H,key:N.s+':'+H.s})}return out}
-let SKEY='';
-async function computeSheet(R){computeAll(R);const key=R.gmTs+':'+DATA.updated+':'+JSON.stringify(SCOND);if(SKEY===key)return;SKEY=key;
-  for(const pr of sheetPairs(R)){let rows;try{rows=await loadPairs(PKEY(pr))}catch(e){continue}
-    const r=sheetRun(rows,pr.N,pr.H,SCOND,R.gmTs);
-    const all=[...r.N.map(s=>({m:'N',s})),...r.H.map(s=>({m:'H',s}))].filter(x=>x.s.res>0).sort((a,b)=>b.s.res-a.s.res);
-    SRES[pr.key]=Object.assign(r,{isO:isOU(pr.H),best:r.n?all[0]||null:null,N0:pr.N,H0:pr.H})}
-  if(DATA.rounds[RI]===R)draw()}
-// ── 모든 조합 자동 비교: 시트 조건 조합 216개를 전부 돌려서 결과 방향이 얼마나 일관된지 셈
-const SALL={};let SAKEY='';
-function sheetCombos(n3,h3,hasV,forceL,moved){const out=[];
-  for(const tol of [1,2,3])for(const fin of (n3||h3)?['wl','all']:['wl'])for(const ini of moved?((n3||h3)?['wl','all']:['wl']):((n3||h3)?['none','wl','all']:['none','wl']))for(const chg of ['none','mv','cnt'])for(const vote of hasV?['none','n','nh']:['none'])for(const hli of forceL?[1]:[0,1]){
-    if(fin==='none'&&ini==='none')continue;
-    const sl=k=>k==='all'?[1,1,1]:k==='wl'?[1,0,1]:[0,0,0],wl=sl(fin),iw=sl(ini);
-    out.push({c:{tol,nf:wl,hf:wl,ni:iw,hi:iw,hli,hlf:1,nmv:chg==='mv'?1:0,hmv:chg==='mv'?1:0,nch:chg==='cnt'?1:0,hch:chg==='cnt'?1:0,nv:vote!=='none'?1:0,hv:vote==='nh'?1:0,auto:0},
-      lab:[`확률 ±${tol}%p`,fin==='all'?'최종 전부':fin==='wl'?'최종 승패':'',ini==='all'?'초기 전부':ini==='wl'?'초기 승패':'',chg==='mv'?'변경 유무':chg==='cnt'?'변경 횟수':'',vote==='n'?'구매율 일반':vote==='nh'?'구매율 일반+핸디':'',hli?'핸디 초기선':''].filter(Boolean).join(' · ')})}
-  return out}
-// 조합 구성: 최종·초기 배당을 '승패 / 전부 / 승만 / 패만 / 무만'(칸별)으로 맞추고, 배당이 움직인 경기는 '절삭 모양'(내재확률 무브) 조합도
-const SLOT=(k,three)=>k==='all'?(three?[0,1,2]:[0,2]):k==='wl'?[0,2]:k==='w'?[0]:k==='l'?[2]:k==='d'?(three?[1]:[]):[];
-const SLAB={wl:'승패',all:'전부',w:'승만',l:'패만',d:'무만'};
-function finIniPairs(three,moved,old){const P=[['wl','wl']];if(three)P.push(['wl','all'],['all','wl'],['all','all']);
-  if(!moved){P.push(['wl','none']);if(three)P.push(['all','none'])}
-  if(!old)for(const k of three?['w','l','d']:['w','l']){P.push([k,k]);if(!moved)P.push([k,'none'])}return P}
-function pctN(o,three){const js=three?[0,1,2]:[0,2],sm=js.reduce((a,j)=>a+1/o[j],0);return [0,1,2].map(j=>js.includes(j)?1/o[j]/sm*100:0)}
-function sheetAll(rows,N,H,round){const e=0.1+1e-9,n3=N.o[1]>0,h3=H.o[1]>0,isO=isOU(H),three=n3||h3;
-  const Ni=N.i&&N.i[0]>1?N.i:N.o,Hi=H.i&&H.i[0]>1?H.i:H.o,hil=H.il!=null?H.il:H.ln,moved=(N.c||0)>0||(H.c||0)>0;
-  const any=(a,b,t)=>[0,1,2].some(q=>(t||q!==1)&&Math.abs(a[q]-b[q])<=e);
-  const gNf=pctN(N.o,n3),gNi=pctN(Ni,n3),gHf=pctN(H.o,h3),gHi=pctN(Hi,h3);
-  const vs=v=>{if(!v)return null;const t=v.reduce((a,b)=>a+b,0);return t>50?v.map(x=>x/t*100):null},NV=vs(N.v),HV=vs(H.v);
-  const F=[];
-  // 기준점별 묶음을 한 번만 만들어 둠
-  if(!rows._byLn){rows._byLn=new Map();for(const x of rows){const k=x.ln;if(!rows._byLn.has(k))rows._byLn.set(k,[]);rows._byLn.get(k).push(x)}}
-  // 후보: 일반·핸디 최종 내재확률이 어느 한 칸이라도 ±3%p 안 (모든 조합의 가장 넓은 폭)
-  const slotNear=(xNf,xHf)=>[0,1,2].some(q=>{const okN=(q===1&&!n3)?false:Math.abs(xNf[q]-gNf[q])<=3+1e-9,okH=(q===1&&!h3)?true:Math.abs(xHf[q]-gHf[q])<=3+1e-9;return okN&&okH});
-  for(const x of (rows._byLn.get(H.ln||0)||[])){if(x.rd&&x.rd>=round)continue;if((x.nf[1]>1)!==n3||(x.hf[1]>1)!==h3)continue;
-    if(!x._p){x._p=[pctN(x.nf,n3),pctN(x.ni,n3),pctN(x.hf,h3),pctN(x.hi,h3)]}const [xNf,xNi,xHf,xHi]=x._p;
-    const near=slotNear(xNf,xHf)||(moved&&Math.abs(xNf[0]-gNf[0])<=4&&Math.abs(xHf[0]-gHf[0])<=4);
-    if(!near)continue;const d=(a,b)=>[0,1,2].map(q=>Math.abs(a[q]-b[q]));
-    F.push({x,nf:d(xNf,gNf),ni:d(xNi,gNi),hf:d(xHf,gHf),hi:d(xHi,gHi),qn:d(xNf,gNf),qh:d(xHf,gHf),
-      mn:[0,1,2].map(q=>Math.abs((xNf[q]-xNi[q])-(gNf[q]-gNi[q]))),mh:[0,1,2].map(q=>Math.abs((xHf[q]-xHi[q])-(gHf[q]-gHi[q]))),
-      mv:(x.nch>0)===((N.c||0)>0)&&(x.hch>0)===((H.c||0)>0),cnt:x.nch===(N.c||0)&&x.hch===(H.c||0),
-      vn:!!NV&&[0,1,2].every(q=>(!n3&&q===1)||Math.abs(x.nv[q]-NV[q])<=(n3?10:7)),vh:!!HV&&[0,1,2].every(q=>(!h3&&q===1)||Math.abs(x.hv[q]-HV[q])<=(h3?10:7)),hl:x.ihc===hil})}
-  // 한 번에 집계: 결과별 적중 수·배당상 확률 합·회수 합
-  const agg=out=>{const kN=[0,0,0],eN=[0,0,0],rN=[0,0,0],kH=[0,0,0],eH=[0,0,0],rH=[0,0,0];
-    for(const x of out){const pN=x._p[0],pH=x._p[2];for(let q=0;q<3;q++){eN[q]+=pN[q];eH[q]+=pH[q]}if(x.r1>=0){kN[x.r1]++;rN[x.r1]+=x.nf[x.r1]}if(x.r2>=0){kH[x.r2]++;rH[x.r2]+=x.hf[x.r2]}}
-    const n=out.length,mk=(three,k,e,r)=>(three?[0,1,2]:[0,2]).map(j=>({j,k:k[j],act:n?k[j]/n*100:0,exp:n?e[j]/n:0,res:n?(k[j]-e[j]/100)/n*100:0,roi:n?(r[j]/n-1)*100:0}));
-    return [mk(n3,kN,eN,rN),mk(h3,kH,eH,rH)]};
-  const list=[],hasV=!!NV,forceL=N.sp==='농구';
-  const tail=(f,chg,vote,hli)=>(chg!=='mv'||f.mv)&&(chg!=='cnt'||f.cnt)&&(vote==='none'||(f.vn&&(vote==='n'||f.vh)))&&(!hli||f.hl);
-  const tlab=(chg,vote,hli)=>[chg==='mv'?'변경 유무':chg==='cnt'?'변경 횟수':'',vote==='n'?'구매율 일반':vote==='nh'?'구매율 일반+핸디':'',hli?'핸디 초기선':''];
-  const push=(lab,out)=>{const [aN,aH]=agg(out);list.push({lab,n:out.length,N:aN,H:aH})};
-  const CH=['none','mv','cnt'],VO=hasV?['none','n','nh']:['none'],HL=forceL?[1]:[0,1];
-  const tails=(base,head)=>{for(const chg of CH){const b1=chg==='none'?base:base.filter(f=>chg==='mv'?f.mv:f.cnt);for(const vote of VO){const b2=vote==='none'?b1:b1.filter(f=>f.vn&&(vote==='n'||f.vh));for(const hli of HL){const b3=hli?b2.filter(f=>f.hl):b2;
-    push([...head,...tlab(chg,vote,hli)].filter(Boolean).join(' · '),b3.map(f=>f.x))}}}};
-  // 내재확률 조건(±3→2→1%p)으로 먼저 거르고, 그 안에서 변경·구매율·기준점 조건을 나눔
-  // 야구는 과거 검증에서 기존 조합이 더 나아서 칸별·절삭 모양 조합을 쓰지 않음
-  const old=N.sp==='야구';
-  for(const [fin,ini] of finIniPairs(three,moved,old)){const fN=SLOT(fin,n3),fH=SLOT(fin,h3),iN=SLOT(ini,n3),iH=SLOT(ini,h3);let base=F;
-    for(const tol of [3,2,1]){const T=tol+1e-9;base=base.filter(f=>fN.every(q=>f.nf[q]<=T)&&fH.every(q=>f.hf[q]<=T)&&iN.every(q=>f.ni[q]<=T)&&iH.every(q=>f.hi[q]<=T));
-      tails(base,[`확률 ±${tol}%p`,'최종 '+SLAB[fin],ini!=='none'?'초기 '+SLAB[ini]:''])}}
-  // 절삭 모양: 최종 내재확률 ±4%p 안에서, 초기→최종 무브(확률 변화)가 비슷한 경기
-  if(moved&&!old)for(const mt of [1.5,3])for(const k of three?['wl','all']:['wl']){const sN=SLOT(k,n3),sH=SLOT(k,h3);
-    tails(F.filter(f=>sN.every(q=>f.qn[q]<=4&&f.mn[q]<=mt)&&sH.every(q=>f.qh[q]<=4&&f.mh[q]<=mt)),[`절삭 모양 ±${mt}%p`,SLAB[k]])}
-  const {sum,best}=sumOf(list,m=>m==='N'?NLAB(n3):HLAB(h3,isO));
-  const sum1=sumOf(list,m=>m==='N'?NLAB(n3):HLAB(h3,isO),1).sum;
-  return {list,sum,sum1,best,total:list.length,n3,h3,isO,N0:N,H0:H}}
-// 조건을 좁혀도 4경기 이상 남는 조합만 판정에 씀 (3경기 이하 조합은 목록에만 보임)
-const MINN=4;
-function sumOf(list,labOf,minN){minN=minN||MINN;const sum=[];for(const m of ['N','H'])for(const s0 of list[0][m]){const cs=list.filter(x=>x.n>=minN).map(x=>({n:x.n,s:x[m].find(q=>q.j===s0.j)}));
-    const ns=cs.map(x=>x.n).sort((a,b)=>a-b);
-    sum.push({m,j:s0.j,lab:labOf(m)[s0.j],tot:cs.length,pos:cs.filter(x=>x.s.res>0).length,
-      act:cs.length?cs.reduce((a,x)=>a+x.s.act,0)/cs.length:0,exp:cs.length?cs.reduce((a,x)=>a+x.s.exp,0)/cs.length:0,
-      roi:cs.length?cs.reduce((a,x)=>a+x.s.roi,0)/cs.length:0,wres:cs.length?cs.reduce((a,x)=>a+x.n*x.s.res,0)/cs.reduce((a,x)=>a+x.n,0):0,wact:cs.length?cs.reduce((a,x)=>a+x.n*x.s.act,0)/cs.reduce((a,x)=>a+x.n,0):0,wexp:cs.length?cs.reduce((a,x)=>a+x.n*x.s.exp,0)/cs.reduce((a,x)=>a+x.n,0):0,big:cs.length?cs.reduce((a,x)=>x.n>a.n?x:a,cs[0]):null,med:ns.length?ns[ns.length>>1]:0,max:ns.length?ns[ns.length-1]:0})}
-  const best=sum.filter(x=>x.tot&&x.pos/x.tot>0.5).sort((a,b)=>(b.pos/b.tot-a.pos/a.tot)||(b.med-a.med))[0]||null;
-  return {sum,best}}
-// ── 시장 하나만 따로(독립 시장): 시장별 과거 데이터에서 그 시장 조건만으로 모든 조합
-const SALL1={},AH={};
-const MKIND=g=>isOU(g)?'ou':/핸디/.test(g.ty)?'handicap':'normal';
-const atlasKey=g=>`${SPE[g.sp]}_${MKIND(g)}_${g.o[1]>0?3:2}`;
-function loadSingle(key){if(AH[key])return AH[key];AH[key]=(async()=>{const rows=[];
-  const P=(rd,l)=>{const a=l.split(',');if(a.length!==18)return null;const r={W:0,D:1,L:2}[a[17]];if(r==null)return null;const n=i=>+a[i];
-    return {rd,dt:a[0],lg:a[1],h:a[2],a:a[3],sc:a[4],i:[n(5),n(6),n(7)],f:[n(8),n(9),n(10)],ch:n(11),il:n(12),ln:n(13),v:[n(14),n(15),n(16)],r}};
-  const t=await fetchText(`data/atlas/${key}.csv.gz`);for(const l of t.split('\n'))if(l){const x=P(0,l);if(x)rows.push(x)}
-  let idx={};try{idx=JSON.parse(await fetchText('data/history_new/index.json?'+Date.now()))}catch(e){}
-  for(const rd of (idx['atlas_'+key]||[])){try{const t2=await fetchText(`data/history_new/${rd}/atlas_${key}.csv?`+Date.now());for(const l of t2.split('\n'))if(l){const x=P(rd,l);if(x)rows.push(x)}}catch(e){}}
-  return rows})();AH[key].catch(()=>{delete AH[key]});return AH[key]}
-function singleAll(rows,G,round){const t3=G.o[1]>0,hasL=MKIND(G)!=='normal',lineOnly=hasL&&G.sp==='농구',e=0.1+1e-9,Gi=G.i&&G.i[0]>1?G.i:G.o,gil=G.il!=null?G.il:G.ln,mv=(G.c||0)>0;
-  const V=G.v&&G.v.reduce((a,b)=>a+b,0)>50?G.v.map(x=>x/G.v.reduce((a,b)=>a+b,0)*100):null;
-  const gF=pctN(G.o,t3),gI=pctN(Gi,t3),anyS=(p,q)=>[0,1,2].some(k=>(t3||k!==1)&&Math.abs(p[k]-q[k])<=3+1e-9);
-  const QP=x=>x._q||(x._q=[pctN(x.f,t3),pctN(x.i[0]>1?x.i:x.f,t3)]);
-  const pre=rows.filter(x=>(!x.rd||x.rd<round)&&((x.f[1]>1)===t3)&&(!hasL||x.ln===G.ln)&&(lineOnly&&x.il===gil||anyS(QP(x)[0],gF)||anyS(QP(x)[1],gI)||(mv&&Math.abs(QP(x)[0][0]-gF[0])<=4)));
-  pre.forEach(QP);
-  const js=t3?[0,1,2]:[0,2],vt=t3?10:7,list=[];
-  const side=out=>{const n=out.length,K=[0,0,0],E=[0,0,0],RT=[0,0,0];for(const x of out){const q=x._q[0];for(const j of js)E[j]+=q[j];if(x.r>=0){K[x.r]++;RT[x.r]+=x.f[x.r]}}return js.map(j=>{const k=K[j],ex=E[j]/100;return {j,k,act:n?k/n*100:0,exp:n?ex/n*100:0,res:n?(k-ex)/n*100:0,roi:n?(RT[j]/n-1)*100:0}})};
-  // 농구 핸디·언오: 배당 숫자 없이 '처음 기준점 → 최종 기준점'만 맞추는 조합도 (시트에서 기준점만 거는 방식)
-  if(lineOnly)for(const chg of ['none','mv','cnt'])for(const vote of V?[0,1]:[0]){
-    const out=pre.filter(x=>x.il===gil&&(chg!=='mv'||(x.ch>0)===mv)&&(chg!=='cnt'||x.ch===(G.c||0))&&(!vote||js.every(j=>Math.abs(x.v[j]-V[j])<=vt)));
-    list.push({lab:['기준점만 '+gil+'→'+G.ln,chg==='mv'?'변경 유무':chg==='cnt'?'변경 횟수':'',vote?'구매율':''].filter(Boolean).join(' · '),n:out.length,N:side(out),H:[]})}
-  const tl=(chg,vote,li)=>[chg==='mv'?'변경 유무':chg==='cnt'?'변경 횟수':'',vote?'구매율':'',li?'초기 기준점':''];
-  const tail=(x,chg,vote,li)=>(chg!=='mv'||(x.ch>0)===mv)&&(chg!=='cnt'||x.ch===(G.c||0))&&(!vote||js.every(j=>Math.abs(x.v[j]-V[j])<=vt))&&(!li||x.il===gil);
-  const LI=hasL?(G.sp==='농구'?[1]:[0,1]):[0];
-  // 빠르게: 경기마다 차이·조건을 한 번만 계산 → 폭 ±3에서 거른 것을 ±2, ±1로 이어서 좁힘
-  const D=pre.map(x=>{const [qf,qi]=QP(x);return {x,f:[0,1,2].map(j=>Math.abs(qf[j]-gF[j])),i:[0,1,2].map(j=>Math.abs(qi[j]-gI[j])),mv:(x.ch>0)===mv,cnt:x.ch===(G.c||0),vo:!!V&&js.every(j=>Math.abs(x.v[j]-V[j])<=vt),li:x.il===gil}});
-  const res=[];
-  for(const [fin,ini] of finIniPairs(t3,mv,G.sp==='야구')){const fj=SLOT(fin,t3),ij=SLOT(ini,t3);let base=D;
-    for(const tol of [3,2,1]){const T=tol+1e-9;base=base.filter(d=>fj.every(j=>d.f[j]<=T)&&ij.every(j=>d.i[j]<=T));
-      for(const chg of ['none','mv','cnt']){const b1=chg==='none'?base:base.filter(d=>chg==='mv'?d.mv:d.cnt);for(const vote of V?[0,1]:[0]){const b2=vote?b1.filter(d=>d.vo):b1;for(const li of LI){const out=(li?b2.filter(d=>d.li):b2).map(d=>d.x);
-        res.push({tol,lab:[`확률 ±${tol}%p`,'최종 '+SLAB[fin],ini!=='none'?'초기 '+SLAB[ini]:'',...tl(chg,vote,li)].filter(Boolean).join(' · '),n:out.length,N:side(out),H:[]})}}}}}
-  res.sort((a,b)=>a.tol-b.tol);for(const r of res){delete r.tol;list.push(r)}
-  if(mv&&G.sp!=='야구')for(const mt of [1.5,3])for(const k of t3?['wl','all']:['wl'])for(const chg of ['none','mv','cnt'])for(const vote of V?[0,1]:[0])for(const li of LI){const sj=SLOT(k,t3);
-    const out=pre.filter(x=>{const [pf,pi]=QP(x);return sj.every(j=>Math.abs(pf[j]-gF[j])<=4&&Math.abs((pf[j]-pi[j])-(gF[j]-gI[j]))<=mt)&&tail(x,chg,vote,li)});
-    list.push({lab:[`절삭 모양 ±${mt}%p`,SLAB[k],...tl(chg,vote,li)].filter(Boolean).join(' · '),n:out.length,N:side(out),H:[]})}
-  const lab=MKIND(G)==='normal'?NLAB(t3):HLAB(t3,isOU(G));const {sum,best}=sumOf(list,()=>lab);
-  const sum1=sumOf(list,()=>lab,1).sum;
-  return {list,sum,sum1,best,total:list.length,single:1,G}}
-async function computeAll(R){const key=R.gmTs+':'+DATA.updated;if(SAKEY===key)return;SAKEY=key;
-  for(const pr of sheetPairs(R)){if(SAKEY!==key)return;let rows;try{rows=await loadPairs(PKEY(pr))}catch(e){continue}
-    SALL[pr.key]=sheetAll(rows,pr.N,pr.H,R.gmTs);await new Promise(r=>setTimeout(r,0))}
-  const ms=new Map();for(const pr of sheetPairs(R)){ms.set(pr.N.s,pr.N);ms.set(pr.H.s,pr.H)}
-  for(const g of ms.values()){if(SAKEY!==key)return;let rows;try{rows=await loadSingle(atlasKey(g))}catch(e){continue}
-    SALL1[g.s]=singleAll(rows,g,R.gmTs);await new Promise(r=>setTimeout(r,0))}
-  if(DATA.rounds[RI]===R)draw()}
-const SAOPEN=new Set();
-function allBox(key,A0,title){const A=A0===undefined?SALL[key]:A0;title=title||'일반+'+(A&&A.isO?'언오':'핸디')+' 짝';if(!A)return '<div class="allc"><div class="none" style="font-size:12px">'+title+' 모든 조합 비교 중…</div></div>';
-  const used=A.list.filter(x=>x.n>=MINN).length;
-  let h=`<div class="allc"><div class="ph">${title} · 모든 조합 <b>${used}/${A.total}</b>에 4경기 이상</div>`;
-  if(!used)return h+'<div class="none" style="font-size:12px">4경기 이상 남는 조합이 없어요.</div></div>';
-  h+=A.sum.map(x=>{const sh=x.tot?x.pos/x.tot:0;return `<div class="arow ${sh>=0.7?'c':sh<=0.3?'x':''}"><span class="al">${x.lab}</span><span class="ab"><i style="width:${(sh*100).toFixed(0)}%"></i></span><span class="av"><b>${x.wact.toFixed(0)}%</b> 나옴 · 배당상 ${x.wexp.toFixed(0)}%<small>${x.tot} 조건 중 ${x.pos}개에서 배당보다 더 나옴 · 수익 ${x.roi>0?'+':''}${x.roi.toFixed(0)}% · 표본 ${x.med}~${x.max}경기${x.max<30?' <span class="few">적음</span>':''}</small></span></div>`}).join('');
-  const op=SAOPEN.has(key);h+=`<button class="copen" data-aopen="${key}">${op?'조합 목록 닫기':'조합별 결과 보기'}</button>`;
-  if(op){const labs=A.sum.map(x=>({m:x.m,j:x.j,l:x.lab}));
-    h+=`<div class="atbl"><table><tr><th>조합</th><th>경기</th>${labs.map(x=>`<th>${x.l}</th>`).join('')}</tr>${A.list.filter(x=>x.n>0).sort((a,b)=>b.n-a.n).map(x=>`<tr><td>${x.lab}</td><td>${x.n}</td>${labs.map(l=>{const s=x[l.m].find(q=>q.j===l.j);return `<td class="${s.res>0?'pos':s.res<0?'neg':''}">${s.act.toFixed(0)}</td>`}).join('')}</tr>`).join('')}</table></div>`}
-  return h+'</div>'}
 const NLAB=t=>t?['승','무','패']:['승','','패'],HLAB=(t,o)=>o?['언더','','오버']:t?['핸승','핸무','핸패']:['핸승','','핸패'];
 const isOU=g=>/언더오버/.test(g.ty),MKN=o=>o?'언오':'핸디',LNS=(g)=>isOU(g)?`${g.ln}`:`${g.ln>0?'+':''}${g.ln}`;
-const PKEY=pr=>(isOU(pr.H)?'ou_':'')+SPE[pr.N.sp];
-function sheetCards(r){const card=(s,lab,fo)=>`<div class="pc ${s.res>0?'c':s.res<0&&r.n?'x':''}"><span>${lab}</span><b>${r.n?s.act.toFixed(0)+'%':'–'}</b><small>배당상 ${r.n?s.exp.toFixed(0):'–'} · 수익 ${r.n?(s.roi>0?'+':'')+s.roi.toFixed(0)+'%':'–'}</small></div>`;
-  return `<div class="pl" style="--k:${r.N.length}">${r.N.map(s=>card(s,NLAB(r.n3)[s.j])).join('')}</div><div class="pl" style="--k:${r.H.length}">${r.H.map(s=>card(s,HLAB(r.h3,r.isO)[s.j])).join('')}</div>`}
-function condChips(N,H){const o=isOU(H),c=SCOND,n3=N.o[1]>0,h3=H.o[1]>0,Ni=N.i&&N.i[0]>1?N.i:N.o,Hi=H.i&&H.i[0]>1?H.i:H.o;
-  const b=(k,j,label)=>{const on=j==null?!!c[k]:!!c[k][j];return `<button data-sc="${k}" ${j!=null?`data-j="${j}"`:''} aria-pressed="${on}">${label}</button>`};
-  const sl=(t)=>t?[0,1,2]:[0,2];
-  return `<div class="cflt"><span>확률 폭</span>${[1,2,3].map(v=>`<button data-tol="${v}" aria-pressed="${c.tol===v}">±${v}%p</button>`).join('')}</div>
-  <div class="cflt"><span>일반 초기</span>${sl(n3).map(j=>b('ni',j,`${NLAB(n3)[j]} ${Ni[j].toFixed(2)} (${pctN(Ni,n3)[j].toFixed(0)}%)`)).join('')}</div>
-  <div class="cflt"><span>일반 최종</span>${sl(n3).map(j=>b('nf',j,`${NLAB(n3)[j]} ${N.o[j].toFixed(2)} (${pctN(N.o,n3)[j].toFixed(0)}%)`)).join('')}${b('nmv',null,(N.c||0)>0?'변경 있음':'변경 없음')}${b('nv',null,'구매율')}${b('nch',null,`변경 ${N.c||0}회`)}</div>
-  <div class="cflt"><span>${MKN(o)}</span>${b('hli',null,`초기 ${H.il!=null?H.il:H.ln}`)}${b('hlf',null,`최종 ${H.ln}`)}${b('hmv',null,(H.c||0)>0?'변경 있음':'변경 없음')}${b('hv',null,'구매율')}${b('hch',null,`변경 ${H.c||0}회`)}</div>
-  <div class="cflt"><span>${MKN(o)} 초기</span>${sl(h3).map(j=>b('hi',j,`${HLAB(h3,o)[j]} ${Hi[j].toFixed(2)} (${pctN(Hi,h3)[j].toFixed(0)}%)`)).join('')}</div>
-  <div class="cflt"><span>${MKN(o)} 최종</span>${sl(h3).map(j=>b('hf',j,`${HLAB(h3,o)[j]} ${H.o[j].toFixed(2)} (${pctN(H.o,h3)[j].toFixed(0)}%)`)).join('')}</div>
-  <div class="cflt"><span>자동</span>${b('auto',null,`${SAUTO}경기 이상이면 변경 횟수까지`)}<button data-scr="1">기본 조건으로</button></div>`}
-function sheetSteps(r){const c=SCOND,f=r.fun||[],a=[`최종 배당 ${f[0]??'-'}`];if(c.nmv||c.hmv)a.push(`변경 유무 ${f[1]??'-'}`);
-  if(c.nv||c.hv)a.push(r.nvUsed||r.hvUsed?`구매율 ${r.base??r.n}`:'구매율(아직 없음, 건너뜀)');
-  if(r.step==='cnt')a.push(`변경 횟수 ${r.n}`);else if(c.nch||c.hch)a.push('변경 횟수');else if(r.step==='cnt0')a.push('변경 횟수 맞는 경기 0이라 생략');
-  return a.join(' → ')}
-// 판정(표본 수와 상관없이): 같은 쪽을 가리키는 조건 비율 + 배당보다 더 나온 폭(경기 수 가중)
-// 강함 = 조건 95% 이상 같은 쪽 + 15%p 이상 · 보통 = 80% 이상 + 8%p 이상 · 그 외 약함. 30경기 미만은 '적음' 표시만
-const GRADE=b=>{const sh=b.tot?b.pos/b.tot:0;return sh>=0.95&&b.wres>=15?['강함','var(--felt)']:sh>=0.8&&b.wres>=8?['보통','var(--amber)']:['약함','var(--mute)']};
-const GRANK=g=>g[0]==='강함'?2:g[0]==='보통'?1:0;
-const AGREE=b=>{const sh=b.tot?b.pos/b.tot:0;return sh>=0.95?'어떤 조건으로 봐도 같아요':sh>=0.8?'조건 대부분에서 같아요':'조건 절반 넘게 같아요'};
-const SGLN=g=>MKIND(g)==='normal'?'일반 단독':MKN(isOU(g))+' '+LNS(g)+' 단독';
-// ── 결론: 짝·단독 분석을 모두 모아서 시장마다 한 쪽만 고름 (표본 크기로 보정한 차이가 가장 큰 쪽, 조건 70% 이상 같은 방향일 때만)
-function mVerdict0(g,sources){const c=[];let pend=false,mt=0;
-  for(const q of sources){if(!q.A){pend=true;continue}for(const x of q.A.sum){if(x.m!==q.m||!x.tot)continue;mt++;if(x.wres<=0||x.pos/x.tot<0.7)continue;c.push({x,sc:x.wres*x.med/(x.med+30),name:q.name})}}
-  c.sort((a,b)=>b.sc-a.sc);let best=c[0];
-  if(!best)return {g,none:true,pend}; // 4경기 이상 남는 조합이 없으면 판정 없음 (가장 좁힌 3경기 100%는 참고로만 표시)
-  const other=c.find(q=>q.x.j!==best.x.j);return {g,best,other,sc:best.sc,pend,grade:GRADE(best.x)}}
-// 가장 좁힌 조건(조건이 제일 많이 걸린 조합) 중 3경기 이상에서 한쪽이 100%면 참고로 표시 (판정은 바꾸지 않음)
-function narrowPick(g,sources){let b=null;
-  for(const q of sources){if(!q.A)continue;const labOf=q.m==='N'?(q.A.single?null:NLAB(q.A.n3)):HLAB(q.A.h3,q.A.isO);
-    for(const x of q.A.list){if(x.n<3)continue;const arr=q.m==='N'?x.N:x.H,k=x.lab.split(' · ').length;
-      for(const sd of arr){if(sd.act<99.5||sd.res<=0)continue;if(!b||k>b.k||(k===b.k&&x.n>b.n))b={k,n:x.n,sd,clab:x.lab,name:q.name,lab:(q.A.sum.find(z=>z.m===q.m&&z.j===sd.j)||q.A.sum1.find(z=>z.m===q.m&&z.j===sd.j)||{lab:''}).lab}}}}
-  return b}
-function mVerdict(g,sources){const v=mVerdict0(g,sources);if(v.pend)return v;const nb=narrowPick(g,sources);
-  return nb?Object.assign(v,{narrowNote:nb}):v}
-// 메인 근거 + 보조 근거를 같이 반영: 보조는 한 단계 낮게 쳐서 비교 (메인이 기준, 보조도 무시하지 않음)
-const GR=[['약함','var(--mute)'],['보통','var(--amber)'],['강함','var(--felt)']],RK=v=>v.none?-1:GRANK(v.grade);
-function combineV(g,prim,rest){const m=mVerdict(g,prim),b=mVerdict(g,rest);if(m.pend||b.pend)return Object.assign(m,{pend:true});
-  const rm=RK(m),rb=RK(b)-1;
-  if(m.none&&b.none)return Object.assign(m,{narrowNote:m.narrowNote||b.narrowNote});
-  if(!m.none&&!b.none&&m.best.x.j===b.best.x.j){const r=Math.max(rm,rb);return Object.assign(m,{grade:GR[r],sub:b,subAgree:1})}
-  if(b.none||rm>=rb)return Object.assign(m,{sub:b.none?null:b,subAgree:0});
-  if(rb<0)return m.none?m:Object.assign(m,{sub:b});
-  return Object.assign(b,{grade:GR[rb],main:m.none?null:m,fromSub:1})}
-function matchVerdicts(N,Hs){const ps=Hs.map(H=>({H,key:N.s+':'+H.s}));
-  const pnm=p=>'일반+'+MKN(isOU(p.H))+' '+LNS(p.H)+' 짝';
-  // 일반: 메인 = 일반+핸디 짝, 보조 = 일반 단독·일반+언오 짝
-  const nMain=ps.filter(p=>!isOU(p.H)).map(p=>({A:SALL[p.key],m:'N',name:pnm(p)})),nSub=[{A:SALL1[N.s],m:'N',name:'일반 단독'},...ps.filter(p=>isOU(p.H)).map(p=>({A:SALL[p.key],m:'N',name:pnm(p)}))];
-  const out=[nMain.length?combineV(N,nMain,nSub):mVerdict(N,nSub)];
-  for(const p of ps){const srcS={A:SALL1[p.H.s],m:'N',name:SGLN(p.H)},srcP={A:SALL[p.key],m:'H',name:pnm(p)};
-    // 농구·배구 언오: 메인 = 언오 단독, 보조 = 일반+언오 짝 / 핸디: 메인 = 일반+핸디 짝, 보조 = 핸디 단독 / 그 외 언오: 둘 다 같은 무게
-    if(isOU(p.H)&&/농구|배구/.test(p.H.sp||N.sp))out.push(combineV(p.H,[srcS],[srcP]));
-    else if(!isOU(p.H))out.push(combineV(p.H,[srcP],[srcS]));
-    else out.push(mVerdict(p.H,[srcS,srcP]))}
-  // 약함인데 배당보다 3%p도 차이 안 나면 '뚜렷한 쪽 없음'으로
-  // 강함은 가장 넓은 조건 표본이 8경기 이상일 때만, 8경기 미만이면 보통으로
-  return out.map(v=>!v.none&&!v.pend&&v.grade[0]==='약함'&&v.best.x.wres<3?{g:v.g,none:true,pend:false,narrowNote:v.narrowNote}:v)
-    .map(v=>!v.none&&!v.pend&&v.grade[0]==='강함'&&v.best.x.max<8?Object.assign(v,{grade:GR[1],cut8:1}):v)
-    // 고배당(3.0 이상): 강함은 표본 20경기 이상, 보통은 8경기 이상일 때만 (작은 표본에서 우연히 튄 무·역배를 거름)
-    .map(v=>{if(v.none||v.pend||v.g.o[v.best.x.j]<3)return v;const mx=v.best.x.max,r=GRANK(v.grade),cap=mx>=20?2:mx>=8?1:0;return r>cap?Object.assign(v,{grade:GR[cap],hiCut:GR[r][0]}):v})}
-const VMK=g=>MKIND(g)==='normal'?'일반':MKN(isOU(g))+' '+LNS(g);
-// 판정 기록: 이 폰에서 전에 본 판정과 달라졌으면 무엇이 바뀌어서인지 표시
-const VH=store.get('lens.vh',{});let VHT=0;
-function vHist(v){if(v.pend)return '';const k=v.g.s+'',cur=v.none?'없음':v.best.x.lab+' '+v.grade[0],vt=(v.g.v||[]).reduce((a,b)=>a+b,0),od=v.g.o.join('/');
-  const old=VH[k];let note='';
-  if(old&&old.c!==cur){const why=old.o!==od?'배당이 바뀌어서':Math.abs(vt-old.vt)>Math.max(50,old.vt*0.1)?'구매율이 쌓여서':'분석 방식이 바뀌어서';
-    note=`<small class="vchg">전에는 ${old.c} (${old.t}) → ${why} 바뀌었어요</small>`}
-  if(!old||old.c!==cur){const d=new Date();VH[k]={c:cur,o:od,vt,t:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,p:old&&old.c!==cur?{c:old.c,t:old.t}:old&&old.p||null};clearTimeout(VHT);VHT=setTimeout(()=>{const ks=Object.keys(VH);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(q=>delete VH[q]);store.set('lens.vh',VH)},500)}
-  else if(old.p&&!note){note=`<small class="vchg">전에는 ${old.p.c} (${old.p.t})였어요</small>`}
-  return note}
-const NNOTE=(v,same)=>{const nb=v.narrowNote;if(!nb)return '';const sm=same===undefined?null:same;
-  return `<small class="${sm===false?'vwarn':'vsub'}">참고 · 가장 좁힌 조건(${nb.clab})에서 ${nb.n}경기 전부 ${nb.lab}${sm===true?' (같은 쪽)':sm===false?' (판정과 반대쪽)':''} · 표본 <span class="few">적음</span></small>`};
-function vLine(v){if(v.none)return `<div class="vrow"><span class="vm">${VMK(v.g)}</span><span class="vb"><b style="color:var(--mute)">${v.pend?'분석 중…':'뚜렷한 쪽 없음'}</b>${v.pend?'':'<small>비슷한 과거 경기 결과가 배당 확률과 3%p도 차이 안 나거나, 4경기 이상 남는 조건이 없어요</small>'+NNOTE(v)}${vHist(v)}</span></div>`;
-  const x=v.best.x,rr=['0','1','2'].includes(String(v.g.res))?+v.g.res:-1,done=rr>=0,hit=rr===x.j;
-  return `<div class="vrow"><span class="vm">${VMK(v.g)}</span><span class="vb"><b style="color:${v.grade[1]}">${x.lab} ${v.g.o[x.j].toFixed(2)} · ${v.grade[0]}${v.grade[0]==='약함'?' (살짝 이쪽)':''}</b>${done?`<span class="vres ${hit?'ok':'no'}">${hit?'맞음':'틀림'}</span>`:''}<small>비슷한 과거 경기에서 ${x.wact.toFixed(0)}% 나옴 (배당상 ${x.wexp.toFixed(0)}%) · 표본 ${x.med}~${x.max}경기${x.max<30?' <span class="few">적음</span>':''}</small>${x.big?`<small>가장 넓게 보면 ${x.big.n}경기 중 ${x.big.s.k}번 (${x.big.s.act.toFixed(0)}%, 배당상 ${x.big.s.exp.toFixed(0)}%)${x.med<10?` · 조건을 좁힌 조합은 대부분 ${x.med}경기 안팎이라 덜 믿어요`:''}</small>`:''}${v.cut8?'<small class="vsub">표본이 8경기 미만이라 강함 → 보통</small>':''}${v.hiCut?`<small class="vsub">고배당(3.0 이상)은 강함 20경기·보통 8경기 이상 필요 · 표본 ${v.best.x.max}경기라 ${v.hiCut} → ${v.grade[0]}</small>`:''}<small>근거: ${v.narrow?`${v.best.name} 가장 좁힌 조건(${v.narrow.clab})에서 ${v.narrow.n}경기 전부`:`${v.best.name}, ${AGREE(x)}`}</small>${NNOTE(v,v.narrowNote?v.narrowNote.sd.j===x.j:undefined)}${vHist(v)}${v.sub?`<small class="vsub">보조 근거 ${v.sub.best.name}: ${v.sub.best.x.lab} ${v.sub.grade[0]} (${v.sub.best.x.wact.toFixed(0)}%, 배당상 ${v.sub.best.x.wexp.toFixed(0)}%, 표본 ${v.sub.best.x.med}~${v.sub.best.x.max}경기)${v.subAgree?' → 같은 쪽이라 반영':' → 반대쪽이라 메인 유지'}</small>`:''}${v.fromSub?`<small class="vsub">메인 근거${v.main?` ${v.main.best.name}은 ${v.main.best.x.lab} ${v.main.grade[0]}`:'에서 뚜렷한 쪽이 없고'}, 보조 근거가 더 강해서 한 단계 낮춰 반영</small>`:''}${v.other?`<small class="vwarn">${v.other.name}은 ${v.other.x.lab} 쪽이었지만 표본 ${v.other.x.med}~${v.other.x.max}경기로 근거가 더 약해요</small>`:''}</span></div>`}
-// ── 오즈 흔적 (축구 승무패): 흔적마다 과거 수천 경기로 잰 효과(data/traces.json)를 경기에 해당하는 것만 모아 칸별로 합산
-var TRC=null;fetchText('data/traces.json?'+Math.floor(Date.now()/36e5)).then(t=>{TRC=JSON.parse(t);if(typeof draw==='function')draw()}).catch(()=>{});
-function traceLine(N,Hs){
-  if(!TRC||!window.TRACES||N.sp!=='축구'||!(N.o&&N.o[1]>1))return '';
-  const H=Hs.find(h=>!isOU(h)),g=TRACES.prep(N.o,N.i,N.v,H?H.o:null,H?H.i:null,H?H.ln:null,H?(H.il!=null?H.il:H.ln):null);
-  const row=(main,sub)=>`<div class="vrow"><span class="vm">승무패 흔적</span><span class="vb">${main}${sub||''}</span></div>`;
-  if(!g)return row('<b style="color:var(--mute)">구매율이 아직 없어요</b>');
-  const tr=TRACES.detect(g),E=TRC.eff,sh=TRC.shr||300,sc=[0,0,0];
-  const K=TRC.k||300,items=tr.filter(t=>E[t.id]).map(t=>{const e=E[t.id],c=t.sub?E[t.id+'|'+t.sub]:null,v=c?(c.n*c.res+K*e.res)/(c.n+K):e.res,w=v*e.n/(e.n+sh);sc[t.j]+=w;return {t,e,c,v,w}});
-  if(!items.length)return TRACES.flatAll(g)?row('<b style="color:var(--mute)">완전 노배변 · 흔적 없음 · 배당대로</b>','<small>일반·핸디 배당이 하나도 안 바뀌었어요. 오즈가 흔적을 안 남긴 경기라, 과거에도 칸별로 배당과 똑같이 나왔어요 (2025·2026 검증 모두 차이 0). 거르는 게 맞아요</small>'):row('<b style="color:var(--mute)">뚜렷한 흔적 없음</b>','<small>검증된 흔적(절삭·상승×돈×핸디, 노배변 핸디 움직임, 무 움직임, 정배·고배당 절삭) 중 해당하는 게 없어요</small>');
-  const L=TRACES.LAB,js=[0,1,2];let bj=-1,bs=0;for(const j of js)if(sc[j]>bs){bs=sc[j];bj=j}
-  const avoid=js.filter(j=>sc[j]<=-2);const rr=['0','1','2'].includes(String(N.res))?+N.res:-1;
-  const gr=bs>=4?['강함','var(--felt)']:bs>=2?['보통','var(--amber)']:null;
-  let main='';
-  if(gr)main+=`<b style="color:${gr[1]}">${L[bj]} ${N.o[bj].toFixed(2)} · 흔적 합 +${bs.toFixed(1)}%p · ${gr[0]}</b>${rr>=0?`<span class="vres ${rr===bj?'ok':'no'}">${rr===bj?'맞음':'틀림'}</span>`:''}`;
-  if(avoid.length)main+=`${gr?' ':''}<b style="color:var(--brick)">⚠ ${avoid.map(j=>`${L[j]} 피하기 ${sc[j].toFixed(1)}%p`).join(' · ')}</b>`;
-  if(!main)main='<b style="color:var(--mute)">흔적은 있지만 약해요 (합 2%p 미만)</b>';
-  const per=e=>`${e.per[0]!=null?'2013~19 '+(e.per[0]>0?'+':'')+e.per[0]:''}${e.per[1]!=null?' · 2020~24 '+(e.per[1]>0?'+':'')+e.per[1]:''}${e.per[2]!=null?' · 2025~ '+(e.per[2]>0?'+':'')+e.per[2]:''}`;
-  const sub=items.map(({t,e,c,v})=>`<small>· ${t.txt} → ${L[t.j]} ${e.res>=0?'+':''}${e.res.toFixed(1)}%p <span style="color:var(--mute)">(${e.n.toLocaleString()}경기${e.n<300?' · <span class="few">적음</span>':''} · ${per(e)})</span></small>${c&&c.n>=20?`<small style="padding-left:12px">└ 그중 ${t.sub} → ${c.res>=0?'+':''}${c.res.toFixed(1)}%p <span style="color:var(--mute)">(${c.n.toLocaleString()}경기${c.n<300?' · <span class="few">적음</span>':''}) · 반영 ${v>=0?'+':''}${v.toFixed(1)}%p</span></small>`:''}`).join('');
-  return row(main,sub+'<small style="color:var(--mute)">흔적별 숫자 = 과거 그 흔적이 가리킨 칸이 배당보다 더(+)/덜(−) 나온 정도 · 세분 흔적은 표본이 적을수록 큰 흔적 쪽으로 당겨서 반영 · 검증(학습 전 기간 고정): 2026년 강함 +6.9%p(884칸) · 피하기 −4.0%p(1,047칸), 2025년 강함 +6.2%p(756칸)</small>')}
-// 흔적 판정: 축구 승무패의 메인 판정 (시트 판정과 같은 모양으로 만들어 결론 모음·과거 결과에서도 같이 씀)
-function traceScore(N,Hs){
-  if(!TRC||!window.TRACES||N.sp!=='축구'||!(N.o&&N.o[1]>1))return null;
-  const H=Hs.find(h=>!isOU(h)),g=TRACES.prep(N.o,N.i,N.v,H?H.o:null,H?H.i:null,H?H.ln:null,H?(H.il!=null?H.il:H.ln):null);if(!g)return null;
-  const E=TRC.eff,sh=TRC.shr||300,K=TRC.k||300,sc=[0,0,0],items=TRACES.detect(g).filter(t=>E[t.id]).map(t=>{const e=E[t.id],c=t.sub?E[t.id+'|'+t.sub]:null,v=c?(c.n*c.res+K*e.res)/(c.n+K):e.res,w=v*e.n/(e.n+sh);sc[t.j]+=w;return {t,e,c,v,w}});
-  return {g,sc,items}}
-function traceVerdict(N,Hs){const T=traceScore(N,Hs);if(!T)return null;const {g,sc,items}=T;
-  let bj=-1,bs=0;for(const j of [0,1,2])if(sc[j]>bs){bs=sc[j];bj=j}
-  if(bs<2)return {g:N,src:'trace',none:true,pend:false,T};
-  const n=Math.max(...items.filter(i=>i.t.j===bj).map(i=>i.e.n));
-  return {g:N,src:'trace',none:false,pend:false,T,grade:bs>=4?['강함','var(--felt)']:['보통','var(--amber)'],best:{name:'오즈 흔적',x:{j:bj,lab:TRACES.LAB[bj],wexp:g.pf[bj],wact:g.pf[bj]+bs,wres:bs,med:n,max:n,tot:1,pos:1}}}}
-// 메인 판정: 축구 승무패는 흔적, 나머지 시장·종목은 시트
-function mainVerdicts(N,Hs){const vs=matchVerdicts(N,Hs),tv=traceVerdict(N,Hs);if(!tv)return vs;
-  return vs.map(v=>v.g===N?Object.assign(tv,{sheet:v}):v)}
 // ── 자동 엑셀: 일반+핸디+언오버가 다 엮인 경기에서, 이 경기 배당으로 조건 칩을 채워 순서대로 좁혀 보기 (엑셀 화면과 같은 카드)
 const AXD={},AXS={},AXJS={};
 function axData(sp){if(AXD[sp])return AXD[sp];AXD[sp]='loading';
@@ -644,49 +284,16 @@ function autoExcel(N,Hs){
     h+=`<div class="axstep"><div class="axsh"><span class="axno">${'①②③④⑤⑥'[stepNo-1]||stepNo}</span><button class="axchip" data-ax="tog" data-i="${i}" aria-pressed="true">${axLabel(S,N,H)}</button>${cyc}<b>${n}경기</b>${n&&n<30?`<span class="few">표본 적음 · 1경기 ${(100/n).toFixed(1)}%p</span>`:''}</div>${n?axCards(M,N,H,U):'<div class="none" style="font-size:12px">남는 경기가 없어요. 위 칩을 꺼서 조건을 풀어보세요.</div>'}</div>`;
     if(!n)break}
   return shell(h+`<button class="axchip sm" data-ax="reset" style="margin-top:6px">처음 조건으로</button>`)}
-const SDET=new Set();
-function sheetBox(m){const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)));if(!nrow)return '';
-  const Hs=m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(x=>x.g),dk=String(nrow.g.s),dop=SDET.has(dk);
-  const head=`<div class="sbox concl"><div class="ph">흔적 참고 <small>배당 흐름 흔적 · 시트 분석</small></div>${traceLine(nrow.g,Hs)}${mainVerdicts(nrow.g,Hs).map(v=>v.src==='trace'?(v.sheet&&!v.sheet.none&&!v.sheet.pend?`<div class="vref"><small>시트 참고 · ${VMK(v.sheet.g)} ${v.sheet.best.x.lab} ${v.sheet.grade[0]} (비슷한 경기 ${v.sheet.best.x.max}경기)</small></div>`:''):vLine(v)).join('')}<button class="copen" data-sdet="${dk}">${dop?'자세히 닫기':'자세히 (시트 분석 · 모든 조합)'}</button></div>`;
-  const ax=autoExcel(nrow.g,Hs);
-  if(!dop)return ax+head;
-  return ax+head+`<div class="sbox">${allBox('S'+nrow.g.s,SALL1[nrow.g.s]||null,SGLN(nrow.g))}</div>`+m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(h=>{const key=nrow.g.s+':'+h.g.s,r=SRES[key];const ln=MKN(isOU(h.g))+' '+LNS(h.g);
-    if(!r)return `<div class="sbox"><div class="ph">시트 분석 · 일반 + ${ln}</div><div class="none">찾는 중…</div>${allBox(key)}${allBox('S'+h.g.s,SALL1[h.g.s]||null,SGLN(h.g))}</div>`;
-    const open=SOPEN.has(key);
-    let html=`<div class="sbox" data-skey="${key}"><div class="ph">시트 분석 · 일반 + ${ln} <b>${r.n}경기</b>${r.n&&r.n<30?' <span class="few">적음</span>':''}</div><div class="none" style="font-size:12px;padding:0 0 6px">${sheetSteps(r)}</div>${allBox(key)}${allBox('S'+h.g.s,SALL1[h.g.s]||null,SGLN(h.g))}${r.n?sheetCards(r):'<div class="none">조건에 맞는 과거 경기가 없어요. 조건을 줄여 보세요.</div>'}
-      <button class="copen" data-sopen>${open?'조건·목록 닫기':'조건 바꾸기 · 경기 목록'}</button>`;
-    if(open){html+=condChips(r.N0,r.H0);
-      const pk=(a,t)=>t?a:[a[0],a[2]];const od=(f,i,t)=>pk(f,t).map((v,k)=>{const iv=pk(i,t)[k];return `<span class="o">${Math.abs(v-iv)>=0.005&&iv>1?`<span class="ch">${iv.toFixed(2)}→</span>`:''}${v.toFixed(2)}</span>`}).join('');
-      const idx=(q,t)=>t?q:(q===2?1:0);
-      html+=`<div class="clist">${r.list.slice(0,50).map(x=>{const d=x.dt;return `<div class="crow"><div class="c1"><span class="cd">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)}</span> ${esc(x.lg)} <b>${esc(x.h)}</b> ${esc(x.sc)} <b>${esc(x.a)}</b></div>
-        <div class="c2"><span class="mk">일반</span><span class="ov">${od(x.nf,x.ni,r.n3)}</span><span class="vp">변경 ${x.nch}</span><span class="rs r${idx(x.r1,r.n3)}${r.n3?'':'2'}">${(r.n3?['승','무','패']:['승','패'])[idx(x.r1,r.n3)]}</span></div>
-        <div class="c2"><span class="mk">${x.ihc!==x.ln?x.ihc+'→':''}${x.ln}</span><span class="ov">${od(x.hf,x.hi,r.h3)}</span><span class="vp">변경 ${x.hch}</span><span class="rs r${idx(x.r2,r.h3)}${r.h3?'':'2'}">${(r.isO?['언더','오버']:r.h3?['핸승','핸무','핸패']:['핸승','핸패'])[idx(x.r2,r.h3)]}</span></div></div>`}).join('')}</div>${r.n>50?`<div class="note">최근 50경기만 보여요 (전체 ${r.n})</div>`:''}`}
-    return html+'</div>'}).join('')}
-function drawBrief(rows,R,now){
-  const up=rows.filter(x=>x.g.t>now&&x.a.at);
-  const items=[];up.forEach(x=>x.a.vd.forEach((v,k)=>{if(v)items.push({x,k,v})}));
-  const pick=t=>items.filter(i=>i.v.vd===t).sort((p,q)=>((q.v.s.n>=30)-(p.v.s.n>=30))||((q.v.s.res||0)-(p.v.s.res||0)));
-  const go=pick('go'),good=pick('good'),no=pick('no');
-  const line=({x,k,v},col)=>`<button class="pick" data-s="${x.g.s}"><span class="t">${hhmm(x.g.t)}</span><span class="m">${esc(x.g.h)}<small>${esc(x.g.a)} 상대, ${esc(x.g.lg||'')} ${marketName(x.g)}${(x.a.isH||x.a.isO)&&x.g.ln?' '+(x.a.isH&&x.g.ln>0?'+':'')+x.g.ln:''}</small></span><span class="s"><b style="color:${col}">${x.a.lab[k]} ${x.a.fo[k].toFixed(2)}</b><small>${v.m} ${v.s.n}경기${FEW(v.s.n)} ${v.s.act}% (기대 ${v.s.exp}%)</small><small>~2022 ${v.s.nA?(v.s.resA>0?'+':'')+v.s.resA:'-'} · 2023~ ${v.s.nB?(v.s.resB>0?'+':'')+v.s.resB:'-'}${v.s.sig==='judge'?' · 오즈 판단':''}</small></span></button>`;
+function excelBox(m){const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)));if(!nrow)return '';
+  return autoExcel(nrow.g,m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(x=>x.g))}
+function drawBrief(rows,now){
   const moves=rows.filter(x=>x.g.t>now&&x.g.lc&&now-dtmMs(x.g.lc)<=90*60000).sort((p,q)=>dtmMs(q.g.lc)-dtmMs(p.g.lc)).slice(0,6);
-  const sp=sheetPairs(R).map(pr=>({pr,r:SRES[pr.key]})).filter(x=>x.r&&x.r.best&&x.pr.N.t>now).sort((a,b)=>((b.r.n>=3)-(a.r.n>=3))||(b.r.best.s.res-a.r.best.s.res));
-  let h='';
-  const byN=new Map();for(const pr of sheetPairs(R)){if(pr.N.t<=now)continue;if(!byN.has(pr.N.s))byN.set(pr.N.s,{N:pr.N,Hs:[]});byN.get(pr.N.s).Hs.push(pr.H)}
-  const vs=[];for(const {N,Hs} of byN.values())for(const v of mainVerdicts(N,Hs))if(!v.none)vs.push({N,v});
-  for(let i=vs.length-1;i>=0;i--)if(vs[i].v.grade[0]==='약함')vs.splice(i,1);
-  vs.sort((a,b)=>(GRANK(b.v.grade)-GRANK(a.v.grade))||((b.v.best.x.max>=30)-(a.v.best.x.max>=30))||(b.v.best.x.wres-a.v.best.x.wres));
-  h+=`<h2>결론 모음</h2><div class="none" style="font-size:12.5px;padding:2px 0 4px;line-height:1.55"><b>축구 승무패는 오즈 흔적</b>(배당이 돈·핸디와 어떻게 움직였는지, 과거 수천 경기로 잰 효과의 합)으로 판정해요. 강함 +4%p 이상 · 보통 +2%p 이상. 나머지 시장·종목은 아래 시트 분석이에요: 경기·시장마다 일반·핸디·언오 짝 분석과 단독 분석을 전부 돌려서 <b>더 좋은 쪽 하나만</b> 골랐어요. 분석끼리 엇갈리면 표본이 크고 차이가 큰 쪽을 따라요.<br><b style="color:var(--felt)">강함</b> 조건 95% 이상이 같은 쪽 + 배당보다 15%p 이상 더 나옴 · <b style="color:var(--amber)">보통</b> 80% 이상 + 8%p 이상 · 조건을 좁혀도 4경기 이상 남는 조합으로 판정하고(그런 조합이 없을 때 3경기 100%는 보통), 30경기 안 되면 <span class="few">적음</span></div>`;
-  h+=vs.length?vs.slice(0,20).map(({N,v})=>{const x=v.best.x;
-    return `<button class="pick" data-s="${N.s}"><span class="t">${hhmm(N.t)}</span><span class="m">${esc(N.h)}<small>${esc(N.a)} 상대, ${esc(N.lg||'')} ${VMK(v.g)}</small></span><span class="s"><b style="color:${v.grade[1]}">${x.lab} ${v.g.o[x.j].toFixed(2)} · ${v.grade[0]}</b>${v.src==='trace'?`<small>오즈 흔적 합 +${x.wres.toFixed(1)}%p · 배당상 ${x.wexp.toFixed(0)}%</small><small>${v.T.items.filter(i=>i.t.j===x.j).map(i=>i.t.txt).join(' / ')}</small>`:`<small>과거 ${x.wact.toFixed(0)}% 나옴 · 배당상 ${x.wexp.toFixed(0)}% (+${x.wres.toFixed(0)}%p)</small><small>표본 ${x.med}~${x.max}경기${x.max<30?' <span class="few">적음</span>':''}</small>`}</span></button>`}).join(''):`<div class="none">${SAKEY?'지금은 뚜렷한 쪽이 있는 시장이 없거나, 아직 분석 중이에요.':'과거 경기를 찾는 중이에요…'}</div>`;
-  h+=`<h3 style="margin-top:22px">최근 90분 배당 변동</h3>`;
+  let h=`<h3>최근 90분 배당 변동</h3>`;
   h+=moves.length?moves.map(x=>{const last=x.g.ch.length>1?x.g.ch[x.g.ch.length-2]:null;const prev=last?(x.a.three?[last[1],last[2],last[3]]:[last[1],last[3]]):x.a.io;
     const mvs=x.a.fo.map((o,j)=>Math.abs(o-prev[j])>=.005?`${x.a.lab[j]} ${prev[j].toFixed(2)}→${o.toFixed(2)}`:'').filter(Boolean).join(', ');
     return `<button class="pick" data-s="${x.g.s}"><span class="t">${hhmm(dtmMs(x.g.lc))}</span><span class="m">${esc(x.g.h)}<small>${esc(x.g.a)} 상대, ${marketName(x.g)} ${mvs}</small></span><span class="s"><small>경기 ${hhmm(x.g.t)}</small></span></button>`}).join(''):'<div class="none">최근 90분 동안 바뀐 배당이 없어요.</div>';
   document.getElementById('brief').innerHTML=h;
 }
-// ── 비슷한 과거 경기 찾기 (엑셀 필터를 자동으로)
-// 최종: 같은 기준점, 일반·핸디 최종 배당 각각 ±0.06, 배당 변경 유무 같음, 구매율 ±10%p(2way ±7%p)
-// 무브: 같은 기준점, 일반·핸디 초기·최종 내재확률 각각 ±3%p, 구매율 ±10%p(2way ±7%p)
 const SPE={축구:'soccer',야구:'baseball',농구:'basketball',배구:'volleyball'};const PH={};
 async function fetchText(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);const b=new Uint8Array(await r.arrayBuffer());
   if(b[0]===0x1f&&b[1]===0x8b){const s=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(s).text()}
@@ -698,74 +305,16 @@ function loadPairs(sp){if(PH[sp])return PH[sp];PH[sp]=(async()=>{const rows=[];
   let idx={};try{idx=JSON.parse(await fetchText('data/history_new/index.json?'+Date.now()))}catch(e){}
   for(const rd of (idx[sp]||[])){try{const t2=await fetchText(`data/history_new/${rd}/${fb}.csv?`+Date.now());for(const l of t2.split('\n'))if(l){const x=parsePair(rd,l);if(x)rows.push(x)}}catch(e){}}
   return rows})();PH[sp].catch(()=>{delete PH[sp]});return PH[sp]}
-const pk3=(o,three)=>three?o:[o[0],o[2]];
-const nzp=a=>{const inv=a.map(x=>1/x),s=inv.reduce((p,q)=>p+q,0);return inv.map(x=>x/s)};
-const vpct=v=>{if(!v)return null;const s=v.reduce((a,b)=>a+b,0);return s>50?v.map(x=>x/s*100):null};
-function findSimilar(rows,N,H,mode,round,opt){opt=opt||{};const OT=opt.ot??0.06,VW=opt.vw??1,CHG=opt.chg??true;
-  const n3=N.o[1]>0,h3=H.o[1]>0,VT=(n3?10:7)*VW,HVT=(h3?10:7)*VW;
-  const qn={f:pk3(N.o,n3),i:pk3(N.i&&N.i.every((x,j)=>x>1||(!n3&&j===1))?N.i:N.o,n3),m:(N.c||0)>0,v:vpct(N.v)&&pk3(vpct(N.v),n3)};
-  const qh={f:pk3(H.o,h3),i:pk3(H.i&&H.i.every((x,j)=>x>1||(!h3&&j===1))?H.i:H.o,h3),m:(H.c||0)>0,v:vpct(H.v)&&pk3(vpct(H.v),h3)};
-  if(VW&&(!qn.v||!qh.v))return {err:'구매율 정보가 아직 없어요. 구매율 조건을 끄고 찾아보세요.'};
-  const pn={f:nzp(qn.f),i:nzp(qn.i)},ph={f:nzp(qh.f),i:nzp(qh.i)},PT=opt.pt??0.03;
-  const out=[];
-  for(const x of rows){
-    if(x.rd&&x.rd>=round)continue;if(x.ln!==(H.ln||0))continue;
-    if((x.nf[1]>1)!==n3||(x.hf[1]>1)!==h3)continue;
-    const nf=pk3(x.nf,n3),hf=pk3(x.hf,h3),nv=pk3(x.nv,n3),hv=pk3(x.hv,h3);
-    if(VW){if(nv.some(isNaN)||hv.some(isNaN))continue;
-    if(nv.some((v,j)=>Math.abs(v-qn.v[j])>VT)||hv.some((v,j)=>Math.abs(v-qh.v[j])>HVT))continue}
-    if(mode==='fin'){
-      if(nf.some((v,j)=>Math.abs(v-qn.f[j])>OT+1e-9)||hf.some((v,j)=>Math.abs(v-qh.f[j])>OT+1e-9))continue;
-      if(CHG&&((x.nch>0)!==qn.m||(x.hch>0)!==qh.m))continue;
-    }else{
-      const ni=pk3(x.ni,n3),hi=pk3(x.hi,h3);if(ni.some(v=>!(v>1))||hi.some(v=>!(v>1)))continue;
-      const a1=nzp(nf),a2=nzp(ni),b1=nzp(hf),b2=nzp(hi);
-      if(a1.some((v,j)=>Math.abs(v-pn.f[j])>PT)||a2.some((v,j)=>Math.abs(v-pn.i[j])>PT)||b1.some((v,j)=>Math.abs(v-ph.f[j])>PT)||b2.some((v,j)=>Math.abs(v-ph.i[j])>PT))continue;
-    }
-    out.push(x)}
-  out.sort((p,q)=>q.dt<p.dt?-1:1);return {list:out,n3,h3}}
-const CMP={};// key -> {mode, shown}
-function fltHTML(st){return `<div class="cflt">${st.mode==='fin'?`<span>배당</span>${[0.06,0.1,0.15].map(v=>`<button data-k="ot" data-v="${v}" aria-pressed="${(st.ot??0.06)===v}">±${v.toFixed(2)}</button>`).join('')}<span>변경</span><button data-k="chg" data-v="1" aria-pressed="${st.chg!==false}">같음</button><button data-k="chg" data-v="0" aria-pressed="${st.chg===false}">무시</button>`:`<span>확률</span>${[0.02,0.03,0.05].map(v=>`<button data-k="pt" data-v="${v}" aria-pressed="${(st.pt??0.03)===v}">±${v*100}%p</button>`).join('')}`}<span>구매율</span>${[[1,'기본'],[1.5,'넓게'],[0,'끔']].map(([v,l])=>`<button data-k="vw" data-v="${v}" aria-pressed="${(st.vw??1)===v}">${l}</button>`).join('')}</div>`}
-function compareShellOne(cb){const key=cb.dataset.key,st=CMP[key];return `<div class="cbox" data-key="${key}" data-sp="${cb.dataset.sp}"><div class="ctabs"><button data-mode="fin" aria-pressed="${st.mode==='fin'}">최종 + 변경 + 구매율</button><button data-mode="move" aria-pressed="${st.mode==='move'}">초기→최종 무브</button></div>${fltHTML(st)}<div class="cres"><div class="none">찾는 중…</div></div></div>`}
-function compareShell(m){
-  const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)));if(!nrow)return '';
-  const hs=m.list.filter(x=>marketName(x.g)==='핸디캡');if(!hs.length)return '';
-  return `<div class="cmp">${hs.map(h=>{const key=nrow.g.s+':'+h.g.s;const st=CMP[key];const ln=`${h.g.ln>0?'+':''}${h.g.ln}`;
-    return `<div class="cbox" data-key="${key}" data-sp="${esc(m.sp)}">${st?`<div class="ctabs"><button data-mode="fin" aria-pressed="${st.mode==='fin'}">최종 + 변경 + 구매율</button><button data-mode="move" aria-pressed="${st.mode==='move'}">초기→최종 무브</button></div>${fltHTML(st)}<div class="cres"><div class="none">찾는 중…</div></div>`:`<button class="copen" data-open>비슷한 과거 경기 찾기 <small>일반 + 핸디 ${ln}</small></button>`}</div>`}).join('')}</div>`}
-async function runCompare(box){
-  const key=box.dataset.key,[ns,hs]=key.split(':').map(Number),st=CMP[key];const R=DATA.rounds[RI];
-  const N=R.games.find(g=>g.s===ns),H=R.games.find(g=>g.s===hs),el=box.querySelector('.cres');
-  try{const rows=await loadPairs(SPE[box.dataset.sp]);const res=findSimilar(rows,N,H,st.mode,R.gmTs,st);
-    if(res.err){el.innerHTML=`<div class="none">${res.err}</div>`;return}
-    el.innerHTML=listHTML(res,N,H,st)}catch(e){el.innerHTML=`<div class="none">과거 데이터를 불러오지 못했어요. 다시 눌러 주세요.</div>`}}
-function listHTML(res,N,H,st){
-  const {list,n3,h3}=res,n=list.length;const NL=n3?['승','무','패']:['승','패'],HL=h3?['핸승','핸무','핸패']:['핸승','핸패'];
-  const idx=(r,three)=>three?r:(r===2?1:0);
-  const tally=(f,labs,three)=>{const c=labs.map(()=>0);list.forEach(x=>c[idx(f(x),three)]++);return labs.map((l,j)=>`<span><b>${l}</b> ${c[j]}${n?` <small>${Math.round(c[j]/n*100)}%</small>`:''}</span>`).join('')};
-  const vtxt=(st.vw??1)?`구매율 ±${(n3?10:7)*(st.vw??1)}%p`:'구매율 무시';const crit=st.mode==='fin'?`최종 배당 ±${(st.ot??0.06).toFixed(2)}, ${st.chg===false?'배당 변경 무시':`배당 변경 ${(N.c||0)>0?'있음':'없음'}·${(H.c||0)>0?'있음':'없음'}`}, ${vtxt}`:`초기·최종 내재확률 ±${(st.pt??0.03)*100}%p, ${vtxt}`;
-  let h=`<div class="chead"><b>${n}경기</b> <small>${crit}, 직전 회차까지</small></div>`;
-  if(!n)return h+'<div class="none">조건에 맞는 과거 경기가 없어요.</div>';
-  h+=`<div class="tally">${tally(x=>x.r1,NL,n3)}</div><div class="tally">${tally(x=>x.r2,HL,h3)}</div>`;
-  const od=(f,i,three)=>pk3(f,three).map((v,j)=>{const iv=pk3(i,three)[j];return `<span class="o">${Math.abs(v-iv)>=0.005&&iv>1?`<span class="ch">${iv.toFixed(2)}→</span>`:''}${v.toFixed(2)}</span>`}).join('');
-  const vv=(v,three)=>pk3(v,three).map(x=>Math.round(x)).join('/');
-  const show=list.slice(0,st.shown);
-  h+=`<div class="clist">${show.map(x=>{const d=x.dt;const date=`${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)}`;
-    return `<div class="crow"><div class="c1"><span class="cd">${date}</span> ${esc(x.lg)} <b>${esc(x.h)}</b> ${esc(x.sc)} <b>${esc(x.a)}</b></div>
-    <div class="c2"><span class="mk">일반</span><span class="ov">${od(x.nf,x.ni,n3)}</span><span class="vp">${vv(x.nv,n3)}</span><span class="rs r${idx(x.r1,n3)}${n3?'':'2'}">${NL[idx(x.r1,n3)]}</span></div>
-    <div class="c2"><span class="mk">핸디</span><span class="ov">${od(x.hf,x.hi,h3)}</span><span class="vp">${vv(x.hv,h3)}</span><span class="rs r${idx(x.r2,h3)}${h3?'':'2'}">${HL[idx(x.r2,h3)]}</span></div></div>`}).join('')}</div>`;
-  if(n>st.shown)h+=`<button class="copen" data-more-list>${Math.min(50,n-st.shown)}경기 더 보기 (남은 ${n-st.shown})</button>`;
-  return h}
 function matchHTML(m){
-  return `<article class="match v-${m.cls} ${m.past?'past':''} ${OPENM.has(m.t+m.h)?'showall':''}" data-m="${esc(m.t+m.h)}"><div class="mhead"><div><div class="lg">${esc(m.lg||'')} ${esc(m.sp)}</div><div class="teams">${esc(m.h)}<span class="vs">${esc(m.a)}</span></div></div><div class="score">${m.score?esc(m.score):''}</div></div>${sheetBox(m)}
+  return `<article class="match ${m.past?'past':''} ${OPENM.has(m.t+m.h)?'showall':''}" data-m="${esc(m.t+m.h)}"><div class="mhead"><div><div class="lg">${esc(m.lg||'')} ${esc(m.sp)}</div><div class="teams">${esc(m.h)}<span class="vs">${esc(m.a)}</span></div></div><div class="score">${m.score?esc(m.score):''}</div></div>${excelBox(m)}
   ${m.list.filter(x=>!isExtra(x)).map(x=>rowHTML(x,m,'')).join('')}${(()=>{const ex=m.list.filter(isExtra);return ex.length?ex.map(x=>rowHTML(x,m,'extra')).join('')+`<button class="more" data-more>${OPENM.has(m.t+m.h)?'다른 시장 접기':'전반·홀짝 등 다른 시장 '+ex.length+'개'}</button>`:''})()}</article>`}
-const isExtra=x=>!x.a.cls&&x.a.cls!==''&&(/홀짝/.test(x.g.ty)||/전반|후반/.test(x.g.bn||'')||/승N패|승\d패/.test(x.g.ty))||(x.a.cls==='n'&&(/홀짝/.test(x.g.ty)||/전반|후반/.test(x.g.bn||'')));
+const isExtra=x=>/홀짝/.test(x.g.ty)||/전반|후반/.test(x.g.bn||'')||/승N패|승\d패/.test(x.g.ty);
 function rowHTML(x,m,extra){
   const {g,a}=x,k=a.fo.length;
   const fl=v=>`${a.isH&&v>0?'+':''}${v}`,line=(a.isH||a.isO)&&g.ln!==0?`<small>${g.il!=null&&g.il!==g.ln?`<s style="opacity:.6">${fl(g.il)}</s> → `:''}${fl(g.ln)}</small>`:'';
-  const vlab=a.best>=0?`<span class="verdict ${a.cls}">${a.lab[a.best]} ${VDL[a.vd[a.best].vd]}${a.vd[a.best].s.n<30?' · 적음':''}</span>`:a.cls==='x'?`<span class="verdict x">${a.lab.filter((_,k)=>a.tags[k]==='x').join('·')} 피하기</span>`:'';
   const cells=a.fo.map((o,j)=>{const d=o-a.io[j];const mv=Math.abs(d)>=.005?`<div class="mv ${d<0?'dn':'up'}">${d<0?'▼':'▲'} ${a.io[j].toFixed(2)}</div>`:'<div class="mv"></div>';
-    return `<div class="cell ${a.tags[j]}"><div class="sl">${a.lab[j]}</div><div class="od">${o.toFixed(2)}</div>${mv}<div class="vt">${a.V?'구매 '+Math.round(a.V[j]*100)+'%':''}</div></div>`}).join('');
-  return `<div class="mrow ${extra} ${OPEN.has(g.s)?'open':''}" role="button" tabindex="0" aria-expanded="${OPEN.has(g.s)}" data-s="${g.s}" style="--k:${k}"><div class="mlab">${marketName(g)}${line}${vlab?'<div>'+vlab+'</div>':''}</div>${cells}<div class="det">${detHTML(x)}</div></div>`}
+    return `<div class="cell"><div class="sl">${a.lab[j]}</div><div class="od">${o.toFixed(2)}</div>${mv}<div class="vt">${a.V?'구매 '+Math.round(a.V[j]*100)+'%':''}</div></div>`}).join('');
+  return `<div class="mrow ${extra} ${OPEN.has(g.s)?'open':''}" role="button" tabindex="0" aria-expanded="${OPEN.has(g.s)}" data-s="${g.s}" style="--k:${k}"><div class="mlab">${marketName(g)}${line}</div>${cells}<div class="det">${detHTML(x)}</div></div>`}
 function lineHist(g,a){const fl=v=>`${a.isH&&v>0?'+':''}${v}`;const L=g.lh&&g.lh.length?g.lh:(g.il!=null&&g.il!==g.ln?[[null,g.il,g.ln]]:[]);if(!L.length)return '';
   return `<div class="note" style="margin-bottom:6px"><b>기준점 변경 ${L.length}번</b>${L.map((c,i)=>`<div>${i+1}차${c[0]?` (${+c[0].slice(6,8)}일 ${c[0].slice(8,10)}:${c[0].slice(10,12)})`:''}: ${fl(c[1])} → <b>${fl(c[2])}</b></div>`).join('')}</div>`}
 function flowSVG(g,a){const lhh=(a.isH||a.isO)?lineHist(g,a):'';return lhh+flowSVG0(g,a,!!lhh)}
@@ -781,29 +330,6 @@ function flowSVG0(g,a,hasLine){
   return `<svg class="flow" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="배당 확률 흐름">${paths}</svg>
   <div class="legend">${a.lab.map((l,j)=>`<span><i style="background:${cols[j]}"></i>${l}</span>`).join('')}<span style="margin-left:auto">처음 대비 확률 변화 ±${(amp*100).toFixed(1)}%p</span></div>
   <table style="margin-top:6px"><tr><th>시각</th>${a.lab.map(l=>`<th>${l}</th>`).join('')}</tr>${pts.map((p,i)=>`<tr><td>${times[i]}</td>${p.map(v=>`<td>${v.toFixed(2)}</td>`).join('')}</tr>`).join('')}</table>`}
-function simBlock(title,desc,s,a){
-  if(!s)return `<h4>${title}</h4><div class="note">${desc} · 구매율 정보가 없어 비교하지 않았어요.</div>`;
-  if(!s.n)return `<h4>${title}</h4><div class="note">${desc} · 비슷한 경기가 없어요.</div>`;
-  const ok=j=>s.dA&&s.dB&&s.nA>=10&&s.nB>=10&&Math.sign(s.dA[j])===Math.sign(s.dB[j])&&Math.abs(s.act[j]-s.exp[j])>=1;
-  return `<h4>${title} <span style="font-weight:500;color:var(--mute)">${s.n.toLocaleString()}경기</span>${s.n<30?' <span class="few">표본 적음</span>':''}</h4><div class="note" style="margin-top:-4px">${desc} · ~2022 ${s.nA}, 2023~ ${s.nB}</div>
-  <table><tr><th></th>${a.lab.map(l=>`<th>${l}</th>`).join('')}</tr><tr><td>실제</td>${s.act.map(v=>`<td>${v.toFixed(1)}%</td>`).join('')}</tr><tr><td>배당 기대</td>${s.exp.map(v=>`<td>${v.toFixed(1)}%</td>`).join('')}</tr><tr><td>차이</td>${s.act.map((v,j)=>{const d=v-s.exp[j];return `<td class="${ok(j)?(d>0?'pos':'neg'):''}">${sgn(d)}${ok(j)?'*':''}</td>`}).join('')}</tr>${s.pu?`<tr><td>우연일 확률</td>${s.pu.map((q,j)=>{const v=s.act[j]>=s.exp[j]?q:s.pd[j];const sg=v<0.05&&s.n>=10;return `<td class="${sg?(s.act[j]>=s.exp[j]?'pos':'neg'):''}">${v<0.001?'<0.1':(v*100).toFixed(v<0.1?1:0)}%</td>`}).join('')}</tr>`:''}</table>`}
-function atlasPanel(x){const at=x.a.at;if(!at)return '<h4>ODDS ATLAS</h4><div class="note">이 시장은 과거 데이터가 없어요(전반·홀짝 등).</div>';
-  const st=ATAB[x.g.s]||'both';const md=at.modes[st];const lab=x.a.lab;
-  let h=`<h4>ODDS ATLAS</h4><div class="ctabs" style="padding:0" data-at="${x.g.s}"><button data-am="both" aria-pressed="${st==='both'}">초기+최종</button><button data-am="final" aria-pressed="${st==='final'}">최종만</button></div>`;
-  h+=`<div class="note" style="margin-top:6px">1차 ${md.n1.toLocaleString()}경기${md.n2!=null?` → 구매율 2차 ${md.n2.toLocaleString()}경기`:' · 구매율 없음(1차로 판정)'}</div>`;
-  h+=`<table style="margin-top:4px"><tr><th></th>${lab.map(l=>`<th>${l}</th>`).join('')}</tr>
-  <tr><td>실제</td>${md.slots.map(s=>`<td>${s.n?s.act+'%':'–'}</td>`).join('')}</tr>
-  <tr><td>배당 기대</td>${md.slots.map(s=>`<td>${s.n?s.exp+'%':'–'}</td>`).join('')}</tr>
-  <tr><td>차이</td>${md.slots.map(s=>`<td class="${s.vd==='go'||s.vd==='good'?'pos':s.vd==='no'?'neg':''}">${s.n?(s.res>0?'+':'')+s.res:'–'}</td>`).join('')}</tr>
-  <tr><td>~2022</td>${md.slots.map(s=>`<td>${s.nA?(s.resA>0?'+':'')+s.resA+` <small>(${s.nA})</small>`:'–'}</td>`).join('')}</tr>
-  <tr><td>2023~</td>${md.slots.map(s=>`<td>${s.nB?(s.resB>0?'+':'')+s.resB+` <small>(${s.nB})</small>`:'–'}</td>`).join('')}</tr>
-  <tr><td>ROI</td>${md.slots.map(s=>`<td>${s.n?(s.roi>0?'+':'')+s.roi+'%':'–'}</td>`).join('')}</tr>
-  <tr><td>신호</td>${md.slots.map(s=>`<td>${SGL[s.sig]}</td>`).join('')}</tr>
-  <tr><td>판정</td>${md.slots.map(s=>`<td class="${s.vd==='go'||s.vd==='good'?'pos':s.vd==='no'?'neg':''}">${VDL[s.vd]}${s.n&&s.n<30?'<br><span class="few">적음</span>':''}</td>`).join('')}</tr></table>`;
-  if(md.list.length){const three=x.a.three,pk=a=>three?a:[a[0],a[2]],L3=three?['승','무','패']:lab,ri=r=>three?r:(r===2?1:0);
-    h+=`<div class="clist">${md.list.map(r=>{const d=r[0];const od=pk(r[6]).map((v,k)=>{const iv=pk(r[5])[k];return `<span class="o">${Math.abs(v-iv)>=.005?`<span class="ch">${iv.toFixed(2)}→</span>`:''}${v.toFixed(2)}</span>`}).join('');
-      return `<div class="crow"><div class="c1"><span class="cd">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)}</span> ${esc(r[1])} <b>${esc(r[2])}</b> ${esc(r[4])} <b>${esc(r[3])}</b></div><div class="c2"><span class="mk">${x.a.isH||x.a.isO?(r[10]>0&&x.a.isH?'+':'')+r[10]:''}</span><span class="ov">${od}</span><span class="vp">${pk(r[9]).map(v=>v==null?'-':v).join('/')}</span><span class="rs r${ri(r[8])}${three?'':'2'}">${lab[ri(r[8])]}</span></div></div>`}).join('')}</div><div class="note">최근 ${md.list.length}경기만 보여요.</div>`}
-  return h}
 function detHTML(x){
   const {g,a}=x;let h='<h4>배당 흐름</h4>'+flowSVG(g,a);
   return h}
@@ -811,30 +337,13 @@ document.getElementById('rswitch').addEventListener('click',e=>{const b=e.target
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.sp!==undefined)F.sp=b.dataset.sp;else F[b.dataset.t]=!F[b.dataset.t];store.set('lens.f2',F);draw()});
 const toggle=el=>{if(!el)return;const s=+el.dataset.s;OPEN.has(s)?OPEN.delete(s):OPEN.add(s);el.classList.toggle('open');el.setAttribute('aria-expanded',el.classList.contains('open'))};
 document.getElementById('list').addEventListener('click',e=>{
-  const cb=e.target.closest('.cbox');
-  if(cb){const key=cb.dataset.key;
-    if(e.target.closest('[data-open]')){CMP[key]={mode:'fin',shown:30};cb.outerHTML=compareShellOne(cb);const nb=document.querySelector(`.cbox[data-key="${key}"]`);runCompare(nb);return}
-    const mb=e.target.closest('[data-mode]');if(mb){CMP[key].mode=mb.dataset.mode;CMP[key].shown=30;cb.outerHTML=compareShellOne(cb);runCompare(document.querySelector(`.cbox[data-key="${key}"]`));return}
-    const fb=e.target.closest('.cflt [data-k]');if(fb){const st=CMP[key];st[fb.dataset.k]=fb.dataset.k==='chg'?fb.dataset.v==='1':+fb.dataset.v;st.shown=30;cb.outerHTML=compareShellOne(cb);runCompare(document.querySelector(`.cbox[data-key="${key}"]`));return}
-    if(e.target.closest('[data-more-list]')){CMP[key].shown+=50;runCompare(cb);return}
+  const sb=e.target.closest('.axbox');
+  if(sb){const ax=e.target.closest('[data-ax]');if(ax){const sid=sb.dataset.axs;const st=AXS[sid];if(!st)return;const a=ax.dataset.ax,i=+ax.dataset.i;
+      if(a==='before')st.before=!st.before;else if(a==='tog')st.steps[i].on=st.steps[i].on?0:1;else if(a==='cyc'){const S=st.steps[i],js=S.id==='nv'?AXJS[sid].n:AXJS[sid].h;S.j=js[(js.indexOf(S.j)+1)%js.length]}else if(a==='reset')delete AXS[sid];draw()}
     return}
-  const sb=e.target.closest('.sbox');
-  if(sb){const key=sb.dataset.skey;
-    const ax=e.target.closest('[data-ax]');if(ax&&sb.classList.contains('axbox')){const sid=ax.closest('.axbox').dataset.axs;const st=AXS[sid];if(!st)return;const a=ax.dataset.ax,i=+ax.dataset.i;
-      if(a==='before')st.before=!st.before;else if(a==='tog')st.steps[i].on=st.steps[i].on?0:1;else if(a==='cyc'){const S=st.steps[i],js=S.id==='nv'?AXJS[sid].n:AXJS[sid].h;S.j=js[(js.indexOf(S.j)+1)%js.length]}else if(a==='reset')delete AXS[sid];draw();return}
-    if(e.target.closest('[data-pg]')){const k=e.target.closest('[data-pg]').dataset.pg;PSOPEN.has(k)?PSOPEN.delete(k):PSOPEN.add(k);draw();return}
-    if(e.target.closest('[data-sdet]')){const k=e.target.closest('[data-sdet]').dataset.sdet;SDET.has(k)?SDET.delete(k):SDET.add(k);draw();return}
-    if(e.target.closest('[data-aopen]')){const k=e.target.closest('[data-aopen]').dataset.aopen;SAOPEN.has(k)?SAOPEN.delete(k):SAOPEN.add(k);draw();return}
-    if(e.target.closest('[data-sopen]')){SOPEN.has(key)?SOPEN.delete(key):SOPEN.add(key);draw();return}
-    const t=e.target.closest('[data-tol]');if(t){SCOND.tol=+t.dataset.tol}
-    const c=e.target.closest('[data-sc]');if(c){const k=c.dataset.sc;if(c.dataset.j!=null)SCOND[k][+c.dataset.j]=SCOND[k][+c.dataset.j]?0:1;else SCOND[k]=SCOND[k]?0:1}
-    if(e.target.closest('[data-scr]'))SCOND=JSON.parse(JSON.stringify(SDEF));
-    if(t||c||e.target.closest('[data-scr]')){store.set('lens.scond3',SCOND);SKEY='';computeSheet(DATA.rounds[RI]);return}
-    return}
-  const am=e.target.closest('[data-am]');if(am){ATAB[+am.closest('[data-at]').dataset.at]=am.dataset.am;draw();return}
   if(e.target.closest('.det'))return;const mb=e.target.closest('[data-more]');if(mb){const art=mb.closest('.match'),k=art.dataset.m;OPENM.has(k)?OPENM.delete(k):OPENM.add(k);art.classList.toggle('showall');mb.textContent=art.classList.contains('showall')?'다른 시장 접기':mb.textContent;if(!art.classList.contains('showall'))draw();return}toggle(e.target.closest('.mrow'))});
 document.getElementById('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('mrow')){e.preventDefault();toggle(e.target)}});
-document.getElementById('brief').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const s=+b.dataset.s;OPEN.add(s);F.sp='';F.only=false;F.moved=false;store.set('lens.f2',F);draw();const el=document.querySelector(`.mrow[data-s="${s}"]`);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
+document.getElementById('brief').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const s=+b.dataset.s;OPEN.add(s);F.sp='';F.moved=false;store.set('lens.f2',F);draw();const el=document.querySelector(`.mrow[data-s="${s}"]`);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
 const fl=document.getElementById('filters');new IntersectionObserver(([e])=>fl.classList.toggle('stuck',e.intersectionRatio<1),{threshold:[1],rootMargin:'-1px 0px 0px 0px'}).observe(fl);
 document.getElementById('btnReload').onclick=async e=>{const b=e.target;b.textContent='불러오는 중…';const before=DATA&&DATA.updated;await load();b.textContent='새로고침';
   document.getElementById('actnote').textContent=DATA&&DATA.updated!==before?'새 데이터를 불러왔어요.':`이미 최신이에요. 배트맨 수집 시각: ${DATA?ago(DATA.updated):'-'}`};

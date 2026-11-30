@@ -21,8 +21,6 @@ jobs:
         run: node scripts/scrape.js
       - name: 자동 분석
         run: node scripts/analyze.js
-      - name: 흔적 효과표 (바뀔 때만 저장)
-        run: OUT=1 node scripts/traces_bt.js
       - name: 저장
         run: |
           git config user.name "odds-lens-bot"
