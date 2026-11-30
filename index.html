@@ -80,7 +80,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
 .fxml{font-size:12px;color:var(--mute)}
 .fxmv{display:flex;gap:6px}
 .fxs{flex:1;display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:4px 2px;background:var(--surface);min-width:0}
-.fxs em{font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}.fxs b{font-size:15px;font-variant-numeric:tabular-nums}.fxs small{font-size:10.5px;color:var(--faint)}
+.fxs em i{font-style:normal;font-size:10px;color:var(--faint)}.fxs em{font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}.fxs b{font-size:15px;font-variant-numeric:tabular-nums}.fxs small{font-size:10.5px;color:var(--faint)}
 .fxs.up{background:var(--felt-bg)}.fxs.up b{color:var(--felt)}.fxs.dn b{color:var(--brick)}
 .fxbtn{display:flex;gap:6px;margin-top:8px}
 .fxn{font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:6px}.fxn.warn{color:var(--amber);margin:0 0 4px}
@@ -211,7 +211,7 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 23:15 · 정배 필터 화면 단순화</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 23:25 · 칸 순서 승·무·패 고정</div>
     배트맨 공식 데이터를 받아와 보여줘요. 경기를 누르면 시장별 배당이 펼쳐지고, 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
@@ -328,7 +328,7 @@ function fxRun(N,H,U){if(!N||!H||!(N.o[0]>1&&N.o[2]>1&&H.o[0]>1&&H.o[2]>1))retur
   const rec=[];const pct=(k,n)=>n?k/n*100:0;
   const ex={N:[q.pn[q.fj],q.three?q.pn[1]:null,q.pn[2-q.fj]],H:[q.ph[q.hj],q.h3?q.ph[1]:null,q.ph[2-q.hj]],U:UQ?[UQ.pu,null,100-UQ.pu]:null};
   const add=(mk,labs,c,n,e,g)=>{if(n<FXMIN||!e)return;for(const k of [0,1,2]){if(e[k]==null)continue;const a=pct(c[k],n),d=a-e[k];if(d>=FXEDGE)rec.push({m:labs[k],g,p:a,e:e[k],d,k:c[k],n})}};
-  add('N',['정배승','무','역배승'],s2.c,s2.n,ex.N,'🔥');{const HL=HLAB(q.h3);add('H',[HL[q.hj],HL[1],HL[2-q.hj]],s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
+  {const NL=NLAB(q.three);add('N',[NL[q.fj]+'(정배)','무',NL[2-q.fj]+'(역배)'],s2.c,s2.n,ex.N,'🔥')}{const HL=HLAB(q.h3);add('H',[HL[q.hj],HL[1],HL[2-q.hj]],s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
   rec.sort((x,y)=>(x.g==='🔥'?0:1)-(y.g==='🔥'?0:1)||y.d-x.d);
   const grade=rec.some(r=>r.g==='🔥')?'강력추천':rec.length?'추천':s2.n?'일반':'데이터없음';
   return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb,ex}}
@@ -344,12 +344,15 @@ function fxBox(N,H,U){const R=fxRun(N,H,U);
   const cell=(name,k,n,e)=>{if(e==null)return '';const a=n?k/n*100:0,d=a-e,c=n&&d>=FXEDGE?'up':n&&d<=-FXEDGE?'dn':'';
     return `<span class="fxs ${c}"><em>${name}</em><b>${n?a.toFixed(0)+'%':'–'}</b><small>기대 ${e.toFixed(0)}</small></span>`};
   const NL=NLAB(q.three),HL=HLAB(q.h3);
-  const nm=[`정배(${NL[q.fj]})`,'무',`역배(${NL[2-q.fj]})`],hm=[HL[q.hj],HL[1],HL[2-q.hj]];
+  // 정배 기준 순서(정배·무·역배) → 배당판 순서(승·무·패 / 핸승·핸무·핸패)로 되돌림
+  const pos=(arr,fj)=>fj===0?[arr[0],arr[1],arr[2]]:[arr[2],arr[1],arr[0]];
+  const tag=(k,fj)=>k===1?'':(k===fj?' <i>정</i>':' <i>역</i>');
+  const nc=pos(S.c,q.fj),ne=pos(ex.N,q.fj),hc=pos(S.hc,q.hj),he=pos(ex.H,q.hj);
   const row=(t,cells)=>`<div class="fxm"><div class="fxml">${t}</div><div class="fxmv">${cells}</div></div>`;
   let body=R.fb?'<div class="fxn warn">언옵까지 맞는 경기가 없어 일반·핸디만 맞췄어요</div>':'';
   if(!S.n)body+='<div class="fxn">비슷한 과거 경기가 없어요.</div>';
-  else{body+=row('일반',[0,1,2].map(k=>cell(nm[k],S.c[k],S.n,ex.N[k])).join(''));
-    body+=row(`핸디 ${LNS(H)}`,[0,1,2].map(k=>cell(hm[k],S.hc[k],S.n,ex.H[k])).join(''));
+  else{body+=row('일반',[0,1,2].map(k=>cell(NL[k]+tag(k,q.fj),nc[k],S.n,ne[k])).join(''));
+    body+=row(`핸디 ${LNS(H)}`,[0,1,2].map(k=>cell(HL[k]+tag(k,q.hj),hc[k],S.n,he[k])).join(''));
     if(U&&!R.fb&&ex.U)body+=row(`언옵 ${U.ln}`,[0,2].map(k=>cell(k?'오버':'언더',S.uc[k],S.un,ex.U[k])).join(''))}
   const list=(L,n)=>`<div class="clist">${L.slice(0,n).map(r=>{const x=r.x,d=x.dt,res=['정배','무','역배'][r.res],hr=HLAB(r.h3)[x.r2]||'',uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
     return `<div class="crow"><div class="c1"><span class="cd">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)}</span> ${esc(x.lg)} <b>${esc(x.h)}</b> ${esc(x.sc)} <b>${esc(x.a)}</b></div>
