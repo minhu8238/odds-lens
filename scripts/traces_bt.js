@@ -18,7 +18,7 @@ const E = {};
 for (const g of train) for (const t of g.tr) { const p = g.d < '20200101' ? 0 : g.d < '20250101' ? 1 : 2; const e = E[t.id] || (E[t.id] = { n: 0, y: 0, p: 0, per: [[0, 0, 0], [0, 0, 0], [0, 0, 0]] }); e.n++; e.y += g.r === t.j; e.p += g.pf[t.j] / 100; const q = e.per[p]; q[0]++; q[1] += g.r === t.j; q[2] += g.pf[t.j] / 100 }
 const eff = {}; for (const k in E) { const e = E[k]; eff[k] = { n: e.n, res: (e.y - e.p) / e.n * 100, per: e.per.map(q => q[0] ? +((q[1] - q[2]) / q[0] * 100).toFixed(1) : null), pn: e.per.map(q => q[0]) } }
 console.log(`[축구] 학습 ${train.length}경기${process.env.OUT ? '(전체)' : ' (~' + SPLIT.slice(0, 4) + ' 전)'} · 흔적별 효과 (가리키는 칸: 실제 − 배당)`);
-const NM = { A_heavy: '돈 몰린 쪽 절삭 + 핸디 반대', A_mid: '돈 보통 쪽 절삭 + 핸디 반대', B: '돈 적은 쪽 절삭 + 핸디 같은 쪽', B0: '돈 적은 쪽 절삭 + 핸디 그대로', C: '돈 적은 쪽 절삭 + 핸디 반대', D: '무 상승 + 정배 절삭 → 정배', E: '무 상승 + 무에 돈 많음 → 정배', F: '무에 돈 적거나 보통인데 무 절삭 → 무', G: '고배당(3.5+) 칸 절삭', H: '정배(1.6 미만) 2%p+ 절삭' };
+const NM = { A_heavy: '돈 몰린 쪽 절삭 + 핸디 반대', A_mid: '돈 보통 쪽 절삭 + 핸디 반대', B: '돈 적은 쪽 절삭 + 핸디 같은 쪽', B0: '돈 적은 쪽 절삭 + 핸디 그대로', C: '돈 적은 쪽 절삭 + 핸디 반대', D: '무 상승 + 정배 절삭 → 정배', E: '무 상승 + 무에 돈 많음 → 정배', F: '무에 돈 적거나 보통인데 무 절삭 → 무', G: '고배당(3.5+) 칸 절삭', H: '정배(1.6 미만) 2%p+ 절삭', N1: '노배변 + 핸디만 이쪽으로(돈 몰림 제외)', N2: '노배변 + 핸디 반대로', N3: '완전 노배변 + 1.3 미만 정배' };
 for (const k of Object.keys(eff).sort()) { const e = eff[k]; console.log(`  ${(NM[k] || k).padEnd(30)} ${String(e.n).padStart(6)}경기  ${e.res >= 0 ? '+' : ''}${e.res.toFixed(1)}%p   [2013~19 ${e.per[0]} (${e.pn[0]}) · 2020~24 ${e.per[1]} (${e.pn[1]}) · 2025 ${e.per[2]} (${e.pn[2]})]`) }
 if (process.env.OUT) {
   for (const k in eff) { const e = eff[k]; e.res = +e.res.toFixed(2) }
@@ -30,10 +30,13 @@ if (process.env.OUT) {
 // 검증: 경기마다 칸별로 흔적 효과를 (표본만큼 줄여서) 합산
 const S = {}, rec = (k, g, j) => { const s = S[k] || (S[k] = { n: 0, y: 0, p: 0 }); s.n++; s.y += g.r === j; s.p += g.pf[j] / 100 };
 for (const g of test) {
+  if (process.env.PERTR) for (const t of g.tr) rec('[흔적 ' + t.id + ']', g, t.j);
+  if (process.env.PERTR && T.flatAll(g)) for (const j of [0, 1, 2]) rec('[완전 노배변 전체 칸]', g, j);
   const sc = [0, 0, 0], cnt = [0, 0, 0];
   for (const t of g.tr) { const e = eff[t.id]; if (!e) continue; sc[t.j] += e.res * e.n / (e.n + SHR); cnt[t.j]++ }
   let bj = -1, bs = 0; for (const j of [0, 1, 2]) if (sc[j] > bs) { bs = sc[j]; bj = j }
   if (bj >= 0 && bs >= 4 && process.env.WHY) { const ids = g.tr.filter(t => t.j === bj).map(t => t.id).sort().join('+'); rec('[강함 구성] ' + ids, g, bj) }
+  if (bj >= 0 && bs >= 2 && process.env.BAND) { const o = g.nf[bj], b = o < 1.3 ? '1.3 미만' : o < 1.6 ? '1.3~1.6' : o < 2.0 ? '1.6~2.0' : o < 2.6 ? '2.0~2.6' : '2.6 이상'; rec('[' + (bs >= 4 ? '강함' : '보통') + ' 배당 ' + b + ']', g, bj) }
   if (bj >= 0) { const gr = bs >= 4 ? '강함(+4%p 이상)' : bs >= 2 ? '보통(+2~4%p)' : '약함(0~2%p)'; rec('따라가기 ' + gr, g, bj); if (bs >= 2) rec('따라가기 보통 이상', g, bj) } else rec('흔적 없음/플러스 없음', g, 0);
   for (const j of [0, 1, 2]) { if (sc[j] <= -5) rec('피하기 (−5%p 이하)', g, j); else if (sc[j] <= -2) rec('피하기 (−2~−5%p)', g, j) }
 }

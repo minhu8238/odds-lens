@@ -27,6 +27,13 @@
       if (cut && m === '돈 적음' && hd === '반대') add('C', j, `돈 적은 ${LAB[j]}${j === 0 ? '을' : '를'} 잘랐는데 핸디는 반대쪽`);
       if (cut && m === '돈 적음' && hd === '그대로') add('B0', j, `돈 적은 ${LAB[j]}${j === 0 ? '을' : '를'} 잘랐고 핸디는 그대로`);
     }
+    // 일반 배당 노배변: 핸디만 움직였으면 핸디가 간 쪽 / 반대쪽, 완전 노배변은 흔적 없음(검증에서 칸별 차이 0)
+    const flat = g.dp.every(x => Math.abs(x) <= 0.3);
+    if (flat) for (const j of [0, 2]) {
+      const s = j === 0 ? 1 : -1;
+      if (g.hdir === s && g.sk[j] < 15) add('N1', j, `일반 배당 그대로인데 핸디만 ${LAB[j]} 쪽으로 (${money(g.sk[j])})`);
+      if (g.hdir === -s) add('N2', j, `일반 배당 그대로인데 핸디는 ${LAB[j]} 반대쪽으로`);
+    }
     const dD = g.dp[1], dF = g.dp[g.fav];
     if (dD <= -0.3 && dF >= 0.3) add('D', g.fav, `무 배당 상승 + 정배(${LAB[g.fav]}) 절삭`);
     if (dD <= -0.3 && g.sk[1] >= 5) add('E', g.fav, `무 배당 상승 + 무에 돈 많음`);
@@ -37,6 +44,7 @@
     }
     return out
   }
-  const api = { pct, prep, detect, LAB };
+  const flatAll = g => g.dp.every(x => Math.abs(x) <= 0.3) && g.hdir === 0;
+  const api = { pct, prep, detect, LAB, flatAll };
   if (typeof module !== 'undefined') module.exports = api; else root.TRACES = api;
 })(this);
