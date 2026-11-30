@@ -171,10 +171,11 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
   </div>
   <section class="brief" id="brief"></section>
   <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-29 14:15 · 내재확률 비교 · 3경기 100%는 참고 표시만</div>
+  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-11-30 18:00 · 축구 결론에 오즈 흔적 추가</div>
     배트맨 공식 데이터를 받아와 시트 방식으로 자동 분석해요. 직전 회차까지의 일반+핸디 과거 경기에서 조건이 같은 경기를 찾고, 30경기 미만이면 <b>적음</b>을 붙여요. 시장 줄을 누르면 배당 흐름이 열려요.
   </div>
 </div>
+<script src="scripts/tracesdef.js"></script>
 <script>
 const CFG={"soccer_normal_3":{"t":0.03,"pick":true,"avoid":true,"ll":true,"c":[1.1597,0.0389,-0.12089,-0.00653,0.0583,-0.03735,0.04453,0.04503,0.1929,0.08212]},"soccer_handicap_3":{"t":0.02,"pick":false,"avoid":true,"ll":true,"c":[1.12475,-0.01116,-0.16265,-0.0131,0.00777,0.03304,0.03192,0.02224,0.18602,0.05048]},"soccer_handicap_2":{"t":0.03,"pick":false,"avoid":true,"ll":true,"c":[1.21374,0.34084,-0.04488,0.0736,-0.13677,0.00353,0.26534,0.11444,-0.11705]},"soccer_ou_2":{"t":0.01,"pick":false,"avoid":false,"ll":false,"c":[]},"baseball_normal_2":{"t":0.03,"pick":false,"avoid":false,"ll":false,"c":[]},"baseball_handicap_2":{"t":0.02,"pick":false,"avoid":false,"ll":false,"c":[]},"baseball_ou_2":{"t":0.06,"pick":false,"avoid":true,"ll":true,"c":[0.88123,0.13153,0.25597,-0.0016,0.15663,0.00048,0.11505,0.07858,-0.0785]},"basketball_normal_2":{"t":0.02,"pick":false,"avoid":true,"ll":true,"c":[1.1522,0.07321,-0.11648,0.00385,0.03576,0.00216,-0.48468,-0.00096,0.00062]},"basketball_handicap_2":{"t":0.01,"pick":false,"avoid":false,"ll":true,"c":[0.69344,0.19123,-0.11604,0.00253,0.18673,-0.0002,0.05176,-0.00692,0.00701]},"basketball_ou_2":{"t":0.02,"pick":false,"avoid":false,"ll":true,"c":[-0.01026,-0.0027,0.12443,-4e-05,-0.0008,-0.0,-0.00064,0.0553,-0.05531]},"volleyball_normal_2":{"t":0.04,"pick":false,"avoid":false,"ll":false,"c":[]},"volleyball_handicap_2":{"t":0.06,"pick":false,"avoid":true,"ll":true,"c":[1.29866,0.76942,0.15505,0.02355,-0.03351,0.04792,-0.09765,0.01418,-0.01337]},"volleyball_ou_2":{"t":0.05,"pick":false,"avoid":false,"ll":false,"c":[]}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -549,10 +550,30 @@ const NNOTE=(v,same)=>{const nb=v.narrowNote;if(!nb)return '';const sm=same===un
 function vLine(v){if(v.none)return `<div class="vrow"><span class="vm">${VMK(v.g)}</span><span class="vb"><b style="color:var(--mute)">${v.pend?'분석 중…':'뚜렷한 쪽 없음'}</b>${v.pend?'':'<small>비슷한 과거 경기 결과가 배당 확률과 3%p도 차이 안 나거나, 4경기 이상 남는 조건이 없어요</small>'+NNOTE(v)}${vHist(v)}</span></div>`;
   const x=v.best.x,rr=['0','1','2'].includes(String(v.g.res))?+v.g.res:-1,done=rr>=0,hit=rr===x.j;
   return `<div class="vrow"><span class="vm">${VMK(v.g)}</span><span class="vb"><b style="color:${v.grade[1]}">${x.lab} ${v.g.o[x.j].toFixed(2)} · ${v.grade[0]}${v.grade[0]==='약함'?' (살짝 이쪽)':''}</b>${done?`<span class="vres ${hit?'ok':'no'}">${hit?'맞음':'틀림'}</span>`:''}<small>비슷한 과거 경기에서 ${x.wact.toFixed(0)}% 나옴 (배당상 ${x.wexp.toFixed(0)}%) · 표본 ${x.med}~${x.max}경기${x.max<30?' <span class="few">적음</span>':''}</small>${x.big?`<small>가장 넓게 보면 ${x.big.n}경기 중 ${x.big.s.k}번 (${x.big.s.act.toFixed(0)}%, 배당상 ${x.big.s.exp.toFixed(0)}%)${x.med<10?` · 조건을 좁힌 조합은 대부분 ${x.med}경기 안팎이라 덜 믿어요`:''}</small>`:''}${v.cut8?'<small class="vsub">표본이 8경기 미만이라 강함 → 보통</small>':''}${v.hiCut?`<small class="vsub">고배당(3.0 이상)은 강함 20경기·보통 8경기 이상 필요 · 표본 ${v.best.x.max}경기라 ${v.hiCut} → ${v.grade[0]}</small>`:''}<small>근거: ${v.narrow?`${v.best.name} 가장 좁힌 조건(${v.narrow.clab})에서 ${v.narrow.n}경기 전부`:`${v.best.name}, ${AGREE(x)}`}</small>${NNOTE(v,v.narrowNote?v.narrowNote.sd.j===x.j:undefined)}${vHist(v)}${v.sub?`<small class="vsub">보조 근거 ${v.sub.best.name}: ${v.sub.best.x.lab} ${v.sub.grade[0]} (${v.sub.best.x.wact.toFixed(0)}%, 배당상 ${v.sub.best.x.wexp.toFixed(0)}%, 표본 ${v.sub.best.x.med}~${v.sub.best.x.max}경기)${v.subAgree?' → 같은 쪽이라 반영':' → 반대쪽이라 메인 유지'}</small>`:''}${v.fromSub?`<small class="vsub">메인 근거${v.main?` ${v.main.best.name}은 ${v.main.best.x.lab} ${v.main.grade[0]}`:'에서 뚜렷한 쪽이 없고'}, 보조 근거가 더 강해서 한 단계 낮춰 반영</small>`:''}${v.other?`<small class="vwarn">${v.other.name}은 ${v.other.x.lab} 쪽이었지만 표본 ${v.other.x.med}~${v.other.x.max}경기로 근거가 더 약해요</small>`:''}</span></div>`}
+// ── 오즈 흔적 (축구 승무패): 흔적마다 과거 수천 경기로 잰 효과(data/traces.json)를 경기에 해당하는 것만 모아 칸별로 합산
+var TRC=null;fetchText('data/traces.json?'+Math.floor(Date.now()/36e5)).then(t=>{TRC=JSON.parse(t);if(typeof draw==='function')draw()}).catch(()=>{});
+function traceLine(N,Hs){
+  if(!TRC||!window.TRACES||N.sp!=='축구'||!(N.o&&N.o[1]>1))return '';
+  const H=Hs.find(h=>!isOU(h)),g=TRACES.prep(N.o,N.i,N.v,H?H.o:null,H?H.i:null,H?H.ln:null,H?(H.il!=null?H.il:H.ln):null);
+  const row=(main,sub)=>`<div class="vrow"><span class="vm">오즈 흔적</span><span class="vb">${main}${sub||''}</span></div>`;
+  if(!g)return row('<b style="color:var(--mute)">구매율이 아직 없어요</b>');
+  const tr=TRACES.detect(g),E=TRC.eff,sh=TRC.shr||300,sc=[0,0,0];
+  const items=tr.filter(t=>E[t.id]).map(t=>{const e=E[t.id],w=e.res*e.n/(e.n+sh);sc[t.j]+=w;return {t,e,w}});
+  if(!items.length)return row('<b style="color:var(--mute)">뚜렷한 흔적 없음</b>','<small>검증된 흔적(절삭×돈×핸디, 무 움직임, 정배·고배당 절삭) 중 해당하는 게 없어요</small>');
+  const L=TRACES.LAB,js=[0,1,2];let bj=-1,bs=0;for(const j of js)if(sc[j]>bs){bs=sc[j];bj=j}
+  const avoid=js.filter(j=>sc[j]<=-2);const rr=['0','1','2'].includes(String(N.res))?+N.res:-1;
+  const gr=bs>=4?['강함','var(--felt)']:bs>=2?['보통','var(--amber)']:null;
+  let main='';
+  if(gr)main+=`<b style="color:${gr[1]}">${L[bj]} ${N.o[bj].toFixed(2)} · 흔적 합 +${bs.toFixed(1)}%p · ${gr[0]}</b>${rr>=0?`<span class="vres ${rr===bj?'ok':'no'}">${rr===bj?'맞음':'틀림'}</span>`:''}`;
+  if(avoid.length)main+=`${gr?' ':''}<b style="color:var(--brick)">⚠ ${avoid.map(j=>`${L[j]} 피하기 ${sc[j].toFixed(1)}%p`).join(' · ')}</b>`;
+  if(!main)main='<b style="color:var(--mute)">흔적은 있지만 약해요 (합 2%p 미만)</b>';
+  const per=e=>`${e.per[0]!=null?'2013~19 '+(e.per[0]>0?'+':'')+e.per[0]:''}${e.per[1]!=null?' · 2020~24 '+(e.per[1]>0?'+':'')+e.per[1]:''}${e.per[2]!=null?' · 2025~ '+(e.per[2]>0?'+':'')+e.per[2]:''}`;
+  const sub=items.map(({t,e})=>`<small>· ${t.txt} → ${L[t.j]} ${e.res>=0?'+':''}${e.res.toFixed(1)}%p <span style="color:var(--mute)">(${e.n.toLocaleString()}경기${e.n<300?' · <span class="few">적음</span>':''} · ${per(e)})</span></small>`).join('');
+  return row(main,sub+'<small style="color:var(--mute)">흔적별 숫자 = 과거 그 흔적이 가리킨 칸이 배당보다 더(+)/덜(−) 나온 정도 · 합은 표본 적은 흔적을 덜 반영 · 검증: 2026년 강함 +6.7%p(772칸)</small>')}
 const SDET=new Set();
 function sheetBox(m){const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)));if(!nrow)return '';
   const Hs=m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(x=>x.g),dk=String(nrow.g.s),dop=SDET.has(dk);
-  const head=`<div class="sbox concl"><div class="ph">결론 <small>어느 쪽이 더 좋은지</small></div>${matchVerdicts(nrow.g,Hs).map(vLine).join('')}<button class="copen" data-sdet="${dk}">${dop?'자세히 닫기':'자세히 (시트 분석 · 모든 조합)'}</button></div>`;
+  const head=`<div class="sbox concl"><div class="ph">결론 <small>어느 쪽이 더 좋은지</small></div>${traceLine(nrow.g,Hs)}${matchVerdicts(nrow.g,Hs).map(vLine).join('')}<button class="copen" data-sdet="${dk}">${dop?'자세히 닫기':'자세히 (시트 분석 · 모든 조합)'}</button></div>`;
   if(!dop)return head;
   return head+`<div class="sbox">${allBox('S'+nrow.g.s,SALL1[nrow.g.s]||null,SGLN(nrow.g))}</div>`+m.list.filter(x=>/^(핸디캡|언더오버)$/.test(marketName(x.g))).map(h=>{const key=nrow.g.s+':'+h.g.s,r=SRES[key];const ln=MKN(isOU(h.g))+' '+LNS(h.g);
     if(!r)return `<div class="sbox"><div class="ph">시트 분석 · 일반 + ${ln}</div><div class="none">찾는 중…</div>${allBox(key)}${allBox('S'+h.g.s,SALL1[h.g.s]||null,SGLN(h.g))}</div>`;
