@@ -281,7 +281,7 @@ function autoExcel(N,Hs){
     const cyc=S.id==='nv'?`<button class="axchip sm" data-ax="cyc" data-i="${i}">칸 바꾸기 (${L[S.j]})</button>`:(S.id==='hf1'||S.id==='hv')?`<button class="axchip sm" data-ax="cyc" data-i="${i}">칸 바꾸기 (${HL[S.j]})</button>`:'';
     if(!S.on){h+=`<div class="axstep off"><button class="axchip" data-ax="tog" data-i="${i}" aria-pressed="false">${axLabel(S,N,H)}</button>${cyc}<small>꺼짐</small></div>`;continue}
     M=M.filter(r=>axTest(S,N,H,r));stepNo++;const n=new Set(M.map(r=>r.mk)).size;
-    h+=`<div class="axstep"><div class="axsh"><span class="axno">${'①②③④⑤⑥'[stepNo-1]||stepNo}</span><button class="axchip" data-ax="tog" data-i="${i}" aria-pressed="true">${axLabel(S,N,H)}</button>${cyc}<b>${n}경기</b>${n&&n<30?`<span class="few">표본 적음 · 1경기 ${(100/n).toFixed(1)}%p</span>`:''}</div>${n?axCards(M,N,H,U):'<div class="none" style="font-size:12px">남는 경기가 없어요. 위 칩을 꺼서 조건을 풀어보세요.</div>'}</div>`;
+    h+=`<div class="axstep"><div class="axsh"><span class="axno">${'①②③④⑤⑥⑦⑧'[stepNo-1]||stepNo}</span><button class="axchip" data-ax="tog" data-i="${i}" aria-pressed="true">${axLabel(S,N,H)}</button>${cyc}<b>${n}경기</b>${n&&n<30?`<span class="few">표본 적음 · 1경기 ${(100/n).toFixed(1)}%p</span>`:''}</div>${n?axCards(M,N,H,U):'<div class="none" style="font-size:12px">남는 경기가 없어요. 위 칩을 꺼서 조건을 풀어보세요.</div>'}</div>`;
     if(!n)break}
   return shell(h+`<button class="axchip sm" data-ax="reset" style="margin-top:6px">처음 조건으로</button>`)}
 function excelBox(m){const nrow=m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)));if(!nrow)return '';
