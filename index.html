@@ -142,7 +142,7 @@ a{color:inherit}
   </div></nav>
   <section id="brief"></section>
   <main id="list"></main>
-  <footer class="foot"><div id="ver">화면 버전 2026-12-01 16:20</div>
+  <footer class="foot"><div id="ver">화면 버전 2026-12-01 16:30</div>
     비슷했던 과거 경기(일반·핸디·언오버 기대승률 ±3%p, 배변 유무, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천(청록), +16%p 이상은 강함(금색 ●)으로 표시해요.
   </footer>
 </div>
@@ -311,8 +311,8 @@ function briefHTML(ms){const L=ms.filter(m=>m.R&&m.R.rec.length),wait=ms.some(m=
   ${L.length?L.slice(0,8).map(m=>`<button class="row" data-open="${esc(m.key)}"><div class="l"><div class="t">${esc(m.h)}<span>vs</span>${esc(m.a)}</div><div class="s">${hhmm(m.t)} · ${esc(m.lg||'')} ${m.sp}</div></div><div class="rt">${pills(m,1)}</div></button>`).join('')+(L.length>8?`<div class="desc" style="padding-top:6px">아래 목록에서 나머지 ${L.length-8}경기를 볼 수 있어요</div>`:''):`<div class="empty">${wait?'과거 경기를 불러오는 중이에요':'지금은 눈에 띄는 칸이 없어요'}</div>`}</div>`}
 
 // ── 상세 시트
-function openSheet(k){SHEET=k;EVTAB='2';FLOW.clear();renderSheet();document.getElementById('dim').classList.add('on');document.getElementById('sheet').classList.add('on');document.body.classList.add('lock');document.getElementById('sheet').scrollTop=0}
-function closeSheet(){SHEET=null;document.getElementById('dim').classList.remove('on');document.getElementById('sheet').classList.remove('on');document.body.classList.remove('lock')}
+function openSheet(k){if(!SHEET)try{history.pushState({sheet:1},'')}catch(e){}SHEET=k;EVTAB='2';FLOW.clear();renderSheet();document.getElementById('dim').classList.add('on');document.getElementById('sheet').classList.add('on');document.body.classList.add('lock');document.getElementById('sheet').scrollTop=0}
+function closeSheet(fromPop){if(SHEET&&!fromPop&&history.state&&history.state.sheet)try{history.back()}catch(e){}SHEET=null;const sh=document.getElementById('sheet');sh.style.transform='';sh.style.transition='';document.getElementById('dim').classList.remove('on');document.getElementById('sheet').classList.remove('on');document.body.classList.remove('lock')}
 function renderSheet(){const m=MS.find(x=>x.key===SHEET);if(!m){closeSheet();return}const R=m.R;
   let h=`<div class="grab"></div><div class="sh"><div><div class="lg">${esc(m.lg||'')} ${m.sp} · ${dayKey(m.t)} ${hhmm(m.t)}${m.score?' · '+esc(m.score):''}</div><h1>${esc(m.h)}<span>vs</span>${esc(m.a)}</h1></div><button class="x" data-close>닫기</button></div>`;
   // 결론
@@ -361,6 +361,16 @@ document.getElementById('sheet').addEventListener('click',e=>{const t=e.target;l
   if(b=t.closest('[data-flow]')){const s=+b.dataset.flow;FLOW.has(s)?FLOW.delete(s):FLOW.add(s);return renderSheet()}
   if(b=t.closest('[data-tab]')){EVTAB=b.dataset.tab;return renderSheet()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHEET)closeSheet()});
+addEventListener('popstate',()=>{if(SHEET)closeSheet(true)});
+// 아래로 쓸어내려 닫기: 시트가 맨 위일 때 아래로 끌면 따라 내려가고, 100px 이상이나 빠르게 튕기면 닫힘
+(()=>{const sh=document.getElementById('sheet');let y0=null,dy=0,t0=0,drag=false;
+  sh.addEventListener('touchstart',e=>{if(!SHEET||e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;t0=Date.now();drag=false},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;
+    if(!drag){if(d>6&&sh.scrollTop<=0){drag=true;sh.style.transition='none'}else if(d<-6||sh.scrollTop>0){y0=null;return}}
+    if(drag){dy=Math.max(0,d);sh.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()}},{passive:false});
+  const end=()=>{if(y0==null)return;y0=null;if(!drag)return;drag=false;sh.style.transition='';const v=dy/Math.max(1,Date.now()-t0);
+    if(dy>100||v>0.6){sh.style.transition='transform .22s ease-out';sh.style.transform='translateY(100%)';setTimeout(()=>{if(SHEET)closeSheet()},220)}else sh.style.transform=''};
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end)})();
 document.getElementById('btnReload').onclick=async e=>{const b=e.target;b.textContent='불러오는 중…';const before=DATA&&DATA.updated;await load();b.textContent='새로고침';
   note(DATA&&DATA.updated!==before?'새 데이터를 불러왔어요.':`이미 최신이에요 (${DATA?ago(DATA.updated):'-'} 수집)`)};
 document.getElementById('btnRun').onclick=runNow;
