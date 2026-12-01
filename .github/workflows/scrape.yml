@@ -1,8 +1,12 @@
 name: betman-scrape
 on:
   schedule:
-    - cron: '*/10 * * * *'   # 보조: 반복 실행이 끊겼을 때만 다시 켜는 역할
+    - cron: '*/10 * * * *'
   workflow_dispatch:
+    inputs:
+      attempt:
+        description: '몇 번째 시도인지 (배트맨 접속 실패 시 다른 서버로 다시)'
+        default: '1'
 permissions:
   contents: write
   actions: write
@@ -12,16 +16,42 @@ concurrency:
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: 반복 수집 (3분마다, 약 55분)
+      - name: 배트맨 데이터 받기
+        id: get
+        continue-on-error: true
+        run: node scripts/scrape.js
+      - name: 접속 실패 → 다른 서버로 다시 (지금 받기, 최대 3번)
+        if: steps.get.outcome == 'failure' && github.event_name == 'workflow_dispatch' && inputs.attempt != '3'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          gh workflow run scrape.yml --ref main -f attempt=$(( ${{ inputs.attempt }} + 1 ))
+          echo "배트맨 접속 실패 → ${{ inputs.attempt }}번째 시도 끝, 다른 서버로 다시"
+          exit 1
+      - name: 접속 실패
+        if: steps.get.outcome == 'failure'
+        run: exit 1
+      - name: 배당 먼저 저장
+        run: |
           git config user.name "odds-lens-bot"
           git config user.email "odds-lens-bot@users.noreply.github.com"
-          bash scripts/loop.sh
+          git add data
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -qm "data $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done
+          exit 1
+      - name: 자동 분석
+        run: node scripts/analyze.js
+      - name: 분석 저장
+        run: |
+          git add data
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -qm "analysis $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done
+          exit 1
