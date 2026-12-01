@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--bg:#FFFFFF;--soft:#F6F7F8;--ink:#17191E;--ink2:#3C4048;--sub:#8C9097;--faint:#C2C5CA;--line:#EDEEF0;
-  --acc:#0E6655;--acc-soft:#EAF3F0;--neg:#B5473A;--felt:var(--acc);--brick:var(--neg);--dim:rgba(17,19,23,.32)}
+  --acc:#0E6655;--str:#9A6700;--acc-soft:#EAF3F0;--neg:#B5473A;--felt:var(--acc);--brick:var(--neg);--dim:rgba(17,19,23,.32)}
 @media (prefers-color-scheme:dark){:root{--bg:#111317;--soft:#1A1D22;--ink:#ECEDEF;--ink2:#C3C6CB;--sub:#7E838B;--faint:#4A4F57;--line:#23262C;
-  --acc:#5CC3A6;--acc-soft:#16302A;--neg:#E0857A;--felt:var(--acc);--brick:var(--neg);--dim:rgba(0,0,0,.55)}}
+  --acc:#5CC3A6;--str:#E2B34E;--acc-soft:#16302A;--neg:#E0857A;--felt:var(--acc);--brick:var(--neg);--dim:rgba(0,0,0,.55)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:14px;line-height:1.5;font-weight:400;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
@@ -27,8 +27,9 @@ a{color:inherit}
 .brand{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:.01em}
 .top .r{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin-top:6px}
 .top .m{font-size:12px;color:var(--sub);margin-top:4px}.top .m .stale{color:var(--neg)}
-.acts{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;color:var(--sub)}
-.acts button:hover{color:var(--ink)}
+.acts{display:flex;gap:6px;flex:none}
+.acts button{font-size:13px;font-weight:500;color:var(--ink);padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.acts button:active{background:var(--soft)}.acts button:disabled{color:var(--sub)}
 .rsw{display:flex;gap:14px;font-size:12px;margin:-10px 0 18px}.rsw:empty{display:none}
 .rsw button{color:var(--sub)}.rsw button[aria-pressed=true]{color:var(--ink);font-weight:600}
 .note{font-size:12px;color:var(--sub);margin:-12px 0 18px}.note:empty{display:none}
@@ -62,7 +63,7 @@ a{color:inherit}
 
 /* 추천 표시: 배경 없이 글자색, 강함은 점 */
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--acc);white-space:nowrap}
-.pill.s{font-weight:600}.pill.s::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.pill.s{font-weight:600;color:var(--str)}.pill.s::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--str)}
 .more2{display:block;font-size:11px;color:var(--sub);margin-top:2px}
 
 /* 상세 */
@@ -80,9 +81,9 @@ a{color:inherit}
 .hero .item+.item{padding-top:16px;border-top:1px solid var(--line)}
 .hero .k{font-size:12px;color:var(--sub)}
 .hero .big{font-size:20px;font-weight:600;letter-spacing:-.02em;margin-top:4px;color:var(--acc);display:flex;align-items:center;gap:8px}
-.hero .big.s::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.hero .big.s{color:var(--str)}.hero .big.s::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--str)}
 .hero .ex{font-size:13px;color:var(--ink2);margin-top:4px}.hero .ex b{font-weight:600;color:var(--ink)}
-.hero .tag{font-size:11px;color:var(--acc);margin-left:6px;font-weight:600}.hero .tag.r{font-weight:500}
+.hero .tag{font-size:11px;color:var(--acc);margin-left:6px;font-weight:600}.hero .tag.s{color:var(--str)}
 .hero.none .big{color:var(--ink);font-size:16px;font-weight:500}.hero.none .big::before{display:none}
 .warn{font-size:12px;color:var(--sub);padding:0 0 14px}
 
@@ -98,7 +99,7 @@ a{color:inherit}
 .o .oa br{display:none}.o .oa b::after{content:""}
 .o.lo .oa b{color:var(--neg)}
 .o.r .ol,.o.r .ov,.o.r .oa b{color:var(--acc)}
-.o.s .ol,.o.s .ov,.o.s .oa b{color:var(--acc)}.o.s .ov{font-weight:600}.o.s .ol::after{content:" ●";font-size:8px;vertical-align:2px}
+.o.s .ol,.o.s .ov,.o.s .oa b{color:var(--str)}.o.s .ov{font-weight:600}.o.s .ol::after{content:" ●";font-size:8px;vertical-align:2px}
 .o.win .ov{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .flow-wrap{margin-top:16px;background:var(--soft);padding:14px}
 .flow{width:100%;height:76px;display:block}.legend{display:flex;gap:12px;font-size:11px;color:var(--sub);margin-top:6px}.legend i{display:inline-block;width:10px;height:2px;margin-right:4px;vertical-align:middle}
@@ -111,7 +112,7 @@ a{color:inherit}
 .evd{font-size:12px;color:var(--sub);margin:4px 0 6px}
 .e{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .e .l{flex:1;min-width:0}.e .t{font-size:13px;font-weight:500}.e .t span{color:var(--sub);font-weight:400;margin:0 5px}.e .s{font-size:11.5px;color:var(--sub);margin-top:2px}
-.e .rs{display:flex;gap:10px;flex:none;font-size:12px;color:var(--ink2)}.e .rs span.hit{color:var(--acc);font-weight:600}
+.e .rs{display:flex;gap:10px;flex:none;font-size:12px;color:var(--ink2)}.e .rs span.hit{color:var(--acc);font-weight:600}.e .rs span.hit.s{color:var(--str)}
 .foot{margin-top:56px;font-size:11.5px;color:var(--sub);line-height:1.7}
 </style>
 </head>
@@ -141,8 +142,8 @@ a{color:inherit}
   </div></nav>
   <section id="brief"></section>
   <main id="list"></main>
-  <footer class="foot"><div id="ver">화면 버전 2026-12-01 16:10</div>
-    비슷했던 과거 경기(일반·핸디·언오버 기대승률 ±3%p, 배변 유무, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천, +16%p 이상은 강함(●)으로 표시해요.
+  <footer class="foot"><div id="ver">화면 버전 2026-12-01 16:20</div>
+    비슷했던 과거 경기(일반·핸디·언오버 기대승률 ±3%p, 배변 유무, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천(청록), +16%p 이상은 강함(금색 ●)으로 표시해요.
   </footer>
 </div>
 <div class="dim" id="dim"></div>
@@ -346,7 +347,7 @@ function mktHTML(kind,g,R,S){const a=analyze(g),three=g.o[1]>1,js=three?[0,1,2]:
   return `<div class="mkt"><div class="mh"><div><b>${name}</b></div><button data-flow="${g.s}">${fo?'닫기':g.c>0?`흐름 · 변경 ${g.c}`:'흐름'}</button></div><div class="opts" style="--k:${js.length}">${opts}</div>${fo?`<div class="flow-wrap">${flowSVG(g,a)}</div>`:''}</div>`}
 function evRows(L,m){const U=m.U;if(!L.length)return '<div class="empty">없어요</div>';
   return L.map(r=>{const x=r.x,d=x.dt,r1=NLAB(r.three)[x.r1]||'',r2=HLAB(r.h3)[x.r2]||'',uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
-    const rec=m.R?m.R.rec:[],hit=(mk,j)=>rec.some(q=>q.mk===mk&&q.j===j)?' class="hit"':'';
+    const rec=m.R?m.R.rec:[],hit=(mk,j)=>{const q=rec.find(q=>q.mk===mk&&q.j===j);return q?` class="hit${q.g==='🔥'?' s':''}"`:''};
     return `<div class="e"><div class="l"><div class="t">${esc(x.h)}<span>${esc(x.sc)}</span>${esc(x.a)}</div><div class="s">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)} · ${esc(x.lg)} · ${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' ')}</div></div><div class="rs"><span${hit('N',x.r1)}>${r1}</span><span${hit('H',x.r2)}>${r2}</span>${uo?`<span${hit('U',r.o.r2)}>${uo}</span>`:''}</div></div>`}).join('')}
 
 // ── 이벤트
