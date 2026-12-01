@@ -3,193 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EEF1EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14181E" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E8ECEF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E141B" media="(prefers-color-scheme: dark)">
 <title>ODDS LENS</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
-  --paper:#EEF1EE;--surface:#FFFFFF;--sunk:#F5F7F5;--ink:#151A21;--ink2:#3A414B;--mute:#6B727C;--faint:#A3A9B0;--line:#DDE2DD;
-  --felt:#1D6A4E;--felt-bg:#E3F0E9;--amber:#B7791F;--amber-bg:#F7EEDC;--brick:#B0392A;--brick-bg:#F6E4E1;
-  --r-lg:18px;--r-md:12px;--r-sm:8px;
+  --bg:#E8ECEF;--card:#FFFFFF;--well:#F2F5F7;--ink:#0E1A2B;--ink2:#33404F;--mute:#667385;--faint:#9AA5B1;--line:#D6DDE4;
+  --go:#0A6B4E;--go-ink:#FFFFFF;--rec-bg:#D7F0E4;--rec:#0A6B4E;--low:#B42318;--warn:#9A6200;
 }
 @media (prefers-color-scheme:dark){:root{
-  --paper:#14181E;--surface:#1C2129;--sunk:#171B22;--ink:#EEF1F3;--ink2:#C9CFD6;--mute:#8C939C;--faint:#5C636C;--line:#2A3039;
-  --felt:#4FB487;--felt-bg:#163428;--amber:#D9A653;--amber-bg:#33291A;--brick:#E2705F;--brick-bg:#3A201C;
+  --bg:#0E141B;--card:#151D26;--well:#1B2531;--ink:#E8EEF4;--ink2:#C2CCD7;--mute:#8A97A6;--faint:#566271;--line:#26313D;
+  --go:#2FBF8B;--go-ink:#05231A;--rec-bg:#123528;--rec:#5FD3A6;--low:#FF7A6B;--warn:#E3B04B;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--paper)}
-body{margin:0;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.5;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.45;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-offset:2px;border-radius:6px}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px 80px}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 72px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* 머리 */
-.head{padding:22px 0 6px}
-.brand{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--mute)}
-.round{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:6px}
-.rtitle{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
-.rtitle small{font-size:17px;font-weight:600;letter-spacing:0;margin-left:4px;color:var(--ink2)}
-.rmeta{text-align:right;font-size:13px;color:var(--mute);line-height:1.35}
-.rmeta b{color:var(--ink);font-weight:600}
-.rmeta .stale{color:var(--brick)}
-.rswitch{display:flex;gap:6px;margin-top:14px}
-.actions{display:flex;gap:8px;margin-top:12px}.act{flex:1;text-align:center;padding:9px 0;border-radius:var(--r-md);font-size:14px;font-weight:600;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none}
-.act:active{opacity:.7}.tokbox{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;font-size:13px;color:var(--ink2)}.tokbox ol{margin:6px 0 10px;padding-left:18px;line-height:1.6}.tokbox a{color:var(--felt)}
-.tokbox input{width:100%;padding:10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:inherit;font-size:14px}.tokrow{display:flex;gap:8px;margin-top:8px}
-.actnote{font-size:12px;color:var(--mute);margin-top:6px;min-height:0}
-.rswitch button{padding:6px 12px;border-radius:999px;font-size:13px;color:var(--mute);border:1px solid var(--line)}
-.rswitch button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+.top{padding:20px 2px 12px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 12px}
+.brand{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--mute)}
+.rnd{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}.rnd small{font-size:15px;font-weight:600;margin-left:3px;color:var(--ink2)}
+.meta{text-align:right;font-size:12.5px;color:var(--mute);line-height:1.35}.meta b{color:var(--ink);font-weight:700}.meta .stale{color:var(--low)}
+.rsw{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.rsw:empty{display:none}
+.rsw button{font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}.rsw button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.acts{grid-column:1/-1;display:flex;gap:14px;font-size:12.5px;color:var(--mute)}.acts button{text-decoration:underline;text-underline-offset:3px}
+.actnote{grid-column:1/-1;font-size:12.5px;color:var(--mute)}.actnote:empty{display:none}
+.tok{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px}.tok ol{padding-left:18px;margin:6px 0}.tok input{width:100%;margin:8px 0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--well);color:var(--ink);font:inherit}
+.tok .row{display:flex;gap:8px}.tok .row button{padding:7px 12px;border-radius:8px;background:var(--ink);color:var(--card);font-size:13px}.tok .row button+button{background:none;color:var(--mute);border:1px solid var(--line)}
 
-/* 필터 */
-.filters{position:sticky;top:0;z-index:5;background:var(--paper);padding:10px 0;margin:0 -16px;padding-left:16px;padding-right:16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid transparent;transition:border-color .2s}
-.filters::-webkit-scrollbar{display:none}.filters.stuck{border-bottom-color:var(--line)}
-.chip{flex:none;padding:7px 13px;border-radius:999px;font-size:14px;color:var(--ink2);background:var(--surface);border:1px solid var(--line)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
-.sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+/* 종목 탭 */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;margin:0 -14px;padding-left:14px;padding-right:14px}
+.seg{display:flex;background:var(--well);border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg button{flex:1;padding:7px 0;border-radius:8px;font-size:14px;font-weight:600;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(14,26,43,.12)}
+.tg{display:flex;gap:8px;margin-top:8px}
+.tg button{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}.tg button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:700}
 
-/* 판독 요약 */
-.brief{margin-top:14px;background:var(--surface);border-radius:var(--r-lg);padding:18px 18px 8px}
-.brief h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
-.brief .counts{display:flex;gap:16px;margin-top:6px;font-size:13px;color:var(--mute)}
-.brief .counts b{font-size:15px;font-weight:700;margin-right:3px}
-.brief h3{margin:16px 0 4px;font-size:13px;font-weight:600;color:var(--mute)}
-.pick{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);text-align:left;width:100%}
-.pick:first-of-type{border-top:0}
-.pick .t{font-size:13px;color:var(--mute)}
-.pick .m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px}
-.pick .m small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
-.pick .s{text-align:right;line-height:1.2}
-.pick .s b{font-size:18px;font-weight:800}
-.pick .s small{display:block;font-size:12px;color:var(--mute)}
-.none{font-size:14px;color:var(--faint);padding:6px 0 12px}
+/* 추천 */
+.sec{margin:14px 0 4px}.sec h2{font-size:17px;font-weight:800;margin:0;letter-spacing:-.01em}.sec p{margin:2px 0 8px;font-size:12px;color:var(--mute)}
+.picks{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-top:1px solid var(--line)}.pk:first-child{border-top:0}
+.pk .t{font-size:13px;font-weight:700}.pk .m{min-width:0}.pk .m b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk .m span{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .tiles{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;max-width:150px}
+.none{font-size:13px;color:var(--mute);padding:12px}
 
-/* 시간 구분 */
-.slot{margin:26px 0 8px;display:flex;align-items:baseline;gap:8px}
-.slot b{font-size:22px;font-weight:800;letter-spacing:-.02em}
-.slot span{font-size:13px;color:var(--mute)}
+/* 미니 타일 (추천 칸) */
+.tile{display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border-radius:7px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.tile i{font-style:normal;font-weight:800}.tile.s{background:var(--go);color:var(--go-ink)}.tile.r{background:var(--rec-bg);color:var(--rec)}
 
-/* 경기 블록 */
-.match{position:relative;background:var(--surface);border-radius:var(--r-lg);padding:14px 16px 6px 20px;margin-top:10px;overflow:hidden}
-.match::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:transparent}
-.match.v-c::before{background:var(--felt)}.match.v-w::before{background:var(--amber)}.match.v-x::before{background:var(--brick)}
-.match.past{opacity:.55}
-.fx{background:var(--sunk);border-radius:var(--r-md);padding:10px 12px;margin:10px 0 6px}
-.fxh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:6px}.fxh span{font-size:12px;color:var(--mute)}
-.fxm{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
-.fxml{font-size:12px;color:var(--mute)}
-.fxmv{display:flex;gap:6px}
-.fxs{flex:1;display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:4px 2px;background:var(--surface);min-width:0}
-.fxs em i{font-style:normal;font-size:10px;color:var(--faint)}.fxs em{font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}.fxs b{font-size:15px;font-variant-numeric:tabular-nums}.fxs small{font-size:10.5px;color:var(--faint)}
-.fxs.up{background:var(--felt-bg)}.fxs.up b{color:var(--felt)}.fxs.up2{background:var(--brick-bg)}.fxs.up2 b{color:var(--brick)}.fxs.dn b{color:var(--brick)}
-.fxbtn{display:flex;gap:6px;margin-top:8px}
-.fxn{font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:6px}.fxn.warn{color:var(--amber);margin:0 0 4px}
+/* 시간 묶음 */
+.slot{display:flex;align-items:baseline;gap:8px;margin:20px 2px 8px}.slot b{font-size:20px;font-weight:800;letter-spacing:-.02em}.slot span{font-size:12.5px;color:var(--mute)}
 
-.mdl{background:var(--sunk);border-radius:var(--r-md);padding:10px 12px;margin:8px 0 6px}.mdlh{font-size:13px;font-weight:700;margin-bottom:6px}.mdlh small{font-weight:400;color:var(--mute);margin-left:6px;font-size:11.5px}
-.mdln{font-size:12px;color:var(--mute);line-height:1.55;margin-top:6px}
-.fxset{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--mute);margin-bottom:8px}.fxset span{margin:0 2px 0 6px}.fxset span:first-child{margin-left:0}
-.fxq{font-size:12.5px;margin-bottom:6px}
-.fxt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}.fxt th{font-weight:500;color:var(--mute);text-align:left;padding:3px 4px;border-bottom:1px solid var(--line)}.fxt td{padding:5px 4px;vertical-align:top;border-bottom:1px solid var(--line)}.fxt td small{color:var(--mute)}
-.fxsub{font-size:11.5px;color:var(--mute);padding-left:2px}
-.match .mdl .copen{margin-top:8px}
+/* 경기 카드 */
+.g{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.g.past{opacity:.75}
+.gh{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 14px;cursor:pointer;width:100%;text-align:left}
+.gh .lg{font-size:12px;color:var(--mute)}.gh .sc{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font-size:15px;font-weight:800}
+.gh .tm{font-size:15.5px;font-weight:700;letter-spacing:-.01em;line-height:1.3}.gh .tm span{font-weight:500;color:var(--faint);margin:0 4px;font-size:13px}
+.gh .ln{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px;font-size:12.5px;color:var(--mute)}
+.gh .cv{font-size:12px;color:var(--faint)}
+.gb{padding:0 12px 12px}
 
-.match.compact{padding:10px 14px 10px 18px}
-.msum{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.msum:focus-visible{outline:2px solid var(--ink2);outline-offset:3px;border-radius:6px}
-.mtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.mtop .lg{margin:0}.caret{font-style:normal;font-size:11.5px;color:var(--faint);margin-left:8px}
-.teams1{font-size:15.5px;font-weight:700;letter-spacing:-.01em;line-height:1.35;margin-top:1px}.teams1 span{font-weight:500;color:var(--faint);font-size:13px;margin:0 2px}
-.mline{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}.mline b{color:var(--ink);font-weight:600;margin-right:4px}
-.gchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.gchip{font-size:12px;font-weight:600;color:var(--gc);border:1px solid var(--gc);border-radius:999px;padding:2px 9px;white-space:nowrap}
-.match:not(.compact) .msum{padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+/* 배당판 */
+.brd{border-top:1px solid var(--line);padding-top:8px}
+.mk{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:stretch;margin-top:6px}
+.mkl{display:flex;flex-direction:column;justify-content:center;font-size:12px;color:var(--mute);line-height:1.25;text-align:left}.mkl b{color:var(--ink2);font-weight:700;font-size:12.5px}
+.mkl span{display:block;font-size:11px;color:var(--faint)}.mkl.on b{text-decoration:underline;text-underline-offset:3px}
+.cells{display:grid;grid-template-columns:repeat(var(--k),1fr);gap:5px}
+.c{background:var(--well);border-radius:9px;padding:6px 7px 7px;display:flex;flex-direction:column;gap:1px;min-width:0;position:relative}
+.c .cl{font-size:11.5px;color:var(--mute);display:flex;justify-content:space-between;gap:4px}
+.c .co{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.c .cm{font-size:11px;color:var(--faint);min-height:14px}.c .cm.dn{color:var(--go)}.c .cm.up{color:var(--low)}
+.c .ca{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:3px}.c .ca b{font-weight:800;color:var(--ink2)}
+.c .bar2{height:3px;border-radius:2px;background:var(--line);position:relative;margin-top:2px}.c .bar2 i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--ink2)}.c .bar2 u{position:absolute;top:-2px;width:2px;height:7px;background:var(--mute)}
+.c.r{background:var(--rec-bg)}.c.r .co,.c.r .ca b{color:var(--rec)}.c.r .bar2 i{background:var(--rec)}
+.c.s{background:var(--go);color:var(--go-ink)}.c.s .cl,.c.s .cm,.c.s .ca,.c.s .ca b{color:var(--go-ink)}.c.s .bar2{background:rgba(255,255,255,.3)}.c.s .bar2 i{background:var(--go-ink)}.c.s .bar2 u{background:var(--go-ink)}
+.c.lo .ca b{color:var(--low)}
+.c .badge{position:absolute;top:5px;right:6px;font-size:11px;font-weight:800}
+.c.win{box-shadow:inset 0 0 0 2px var(--ink)}
+.flow-wrap{margin:8px 0 2px;background:var(--well);border-radius:10px;padding:10px}
+.flow{width:100%;height:84px;display:block}.legend{display:flex;gap:10px;font-size:11.5px;color:var(--mute);margin-top:4px}.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.flow-wrap table{width:100%;border-collapse:collapse;font-size:12px}.flow-wrap th{font-weight:500;color:var(--mute);text-align:right;padding:2px 4px}.flow-wrap th:first-child,.flow-wrap td:first-child{text-align:left}.flow-wrap td{text-align:right;padding:2px 4px;border-top:1px solid var(--line)}
+.note{font-size:12px;color:var(--mute)}
 
-.mhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.teams{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.3;min-width:0}
-.teams .vs{display:block;color:var(--ink2);font-weight:600}
-.lg{font-size:12px;color:var(--mute);margin-bottom:2px}
-.score{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
-.mrow{display:grid;grid-template-columns:76px repeat(var(--k),1fr);gap:6px;align-items:start;padding:10px 0;border-top:1px solid var(--line);width:100%;text-align:left}
-.mrow:first-of-type{border-top:0}
-.mlab{font-size:13px;color:var(--ink2);line-height:1.25;padding-top:3px}
-.mlab small{display:block;color:var(--mute);font-size:12px}
-.cell{border-radius:var(--r-sm);padding:4px 6px 5px;text-align:center}
-.cell .sl{font-size:11px;color:var(--mute)}
-.cell .od{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-.cell .mv{font-size:11px;line-height:1.2;min-height:13px}
-.cell .mv.dn{color:var(--felt)}.cell .mv.up{color:var(--brick)}
-.cell .vt{font-size:11px;color:var(--faint)}
-.cell.c{background:var(--felt-bg)}.cell.c .od{color:var(--felt)}
-.cell.w{background:var(--amber-bg)}.cell.w .od{color:var(--amber)}
-.cell.x .od{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--brick)}
-.verdict{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}
-.verdict.c{background:var(--felt);color:#fff}.verdict.w{background:var(--amber);color:#fff}.verdict.x{background:var(--brick-bg);color:var(--brick)}
-
-/* 상세 */
-.det{grid-column:1/-1;display:none;margin-top:8px;background:var(--sunk);border-radius:var(--r-md);padding:12px 12px 10px;font-size:13px;color:var(--ink2);cursor:default}
-.mrow.open .det{display:block;animation:open .18s ease-out}
-@keyframes open{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.mrow.open .det{animation:none}.filters{transition:none}}
-.det h4{margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--ink)}
-.det h4:first-child{margin-top:0}
-.det table{width:100%;border-collapse:collapse}
-.det th{font-weight:500;color:var(--mute);font-size:12px;text-align:right;padding:3px 4px}
-.det td{text-align:right;padding:3px 4px}
-.det th:first-child,.det td:first-child{text-align:left;color:var(--mute)}
-.det .pos{color:var(--felt);font-weight:600}.det .neg{color:var(--brick);font-weight:600}
-.det .note{font-size:12px;color:var(--mute);margin-top:4px}
-.flow{display:block;width:100%;height:96px;margin-top:2px}
-.pair{margin:10px 0 4px;background:var(--sunk);border-radius:var(--r-md);padding:10px 12px}
-.ph{font-size:13px;color:var(--ink2);margin-bottom:6px}.ph b{color:var(--ink)}.pn{display:block;font-size:11px;color:var(--mute)}
-.pl{display:grid;grid-template-columns:repeat(var(--k),1fr);gap:6px;margin-top:6px}
-.pc{background:var(--surface);border-radius:var(--r-sm);padding:5px 4px;text-align:center;line-height:1.2}
-.pc span{display:block;font-size:11px;color:var(--mute)}.pc b{font-size:16px;font-weight:800}.pc small{display:block;font-size:11px;color:var(--faint)}
-.pc.c{background:var(--felt-bg)}.pc.c b{color:var(--felt)}.pc.x{background:var(--brick-bg)}.pc.x b{color:var(--brick)}
-.sbox{background:var(--sunk);border-radius:var(--r-md);padding:10px 12px;margin-top:10px}.sbox .copen{padding:8px 0 2px;font-size:13px}.sbox .cflt{padding:6px 0 0}
-.cmp{margin:10px 0 2px}.cbox{background:var(--sunk);border-radius:var(--r-md);margin-top:8px;overflow:hidden}
-.copen{display:block;width:100%;text-align:left;padding:11px 12px;font-size:14px;font-weight:600;color:var(--ink)}.copen small{color:var(--mute);font-weight:400;margin-left:6px}
-.ctabs{display:flex;gap:6px;padding:10px 10px 0}.ctabs button{flex:1;padding:7px 4px;border-radius:999px;font-size:12px;color:var(--ink2);background:var(--surface);border:1px solid var(--line)}
-.ctabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
-.cflt{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:8px 10px 0;font-size:11px;color:var(--mute)}.cflt span{margin-left:4px}.cflt span:first-child{margin-left:0}.cflt button{padding:4px 8px;border-radius:999px;font-size:11px;background:var(--surface);border:1px solid var(--line);color:var(--ink2)}.cflt button[aria-pressed=true]{background:var(--ink2);color:var(--paper);border-color:var(--ink2)}
-.cres{padding:8px 12px 10px}.chead{font-size:14px}.chead small{display:block;color:var(--mute);font-size:11px}
-.tally{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:13px}.tally b{font-weight:700}.tally small{color:var(--mute)}
-.allc{margin:8px 0 4px;padding:8px 0 2px;border-top:1px solid var(--line)}.arow{display:grid;grid-template-columns:34px 54px 1fr;gap:8px;align-items:center;font-size:12px;margin-top:5px}.arow .al{font-weight:700}.arow .ab{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.arow .ab i{display:block;height:100%;background:var(--mute)}.arow.c .ab i{background:var(--felt)}.arow.x .ab i{background:var(--brick)}.arow .av small{display:block;color:var(--faint)}.atbl{overflow-x:auto;margin-top:6px}.atbl table{border-collapse:collapse;font-size:11px;width:100%}.atbl td,.atbl th{padding:3px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.atbl td:first-child,.atbl th:first-child{text-align:left;white-space:normal}.atbl .pos{color:var(--felt);font-weight:700}.atbl .neg{color:var(--brick)}
-.concl .ph small{color:var(--faint);font-weight:400;margin-left:6px}.axbox .axtop{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute);margin:2px 0 8px}
-.axchip{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
-.axchip[aria-pressed="true"]{border-color:var(--felt);background:var(--felt-bg);color:var(--felt)}.axchip.sm{font-size:11px;padding:3px 8px;color:var(--mute)}
-.axstep{border-top:1px solid var(--line);padding:8px 0}.axstep.off{display:flex;gap:6px;align-items:center;opacity:.6}.axstep.off small{color:var(--faint);font-size:11px}
-.axsh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.axsh b{font-size:14px}.axno{font-weight:700;color:var(--felt)}
-.axm{margin:4px 0 6px}.axh{font-size:12px;color:var(--mute);font-weight:600;margin:2px 0 4px}.axg{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
-.axc{background:var(--bg2,rgba(127,127,127,.07));border-radius:10px;padding:7px 8px}.axl{display:flex;justify-content:space-between;font-size:12px;font-weight:600}.axl span{color:var(--faint);font-weight:400}
-.axc b{font-size:18px;display:block;margin:2px 0}.axc b small{font-size:11px;font-weight:400}.axc small{display:block;font-size:11px;color:var(--faint)}.axc em{font-style:normal;font-weight:700}
-.axbar{position:relative;height:4px;background:rgba(127,127,127,.18);border-radius:3px;margin:3px 0 4px}.axbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.axbar u{position:absolute;top:-3px;width:2px;height:10px;background:var(--ink,#333);text-decoration:none}
-.axcon{background:var(--surface);border-radius:8px;padding:8px 10px;margin:0 0 10px}.axcr{display:grid;grid-template-columns:40px 1fr;column-gap:8px;font-size:13px;padding:3px 0}.axcr small{grid-column:2;color:var(--mute);font-size:11.5px}.vref{padding:0 0 6px 80px;color:var(--mute)}
-.vrow{display:grid;grid-template-columns:72px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.vrow:first-of-type{border-top:0}.vm{color:var(--mute);font-weight:600}.vb b{font-size:15px}.vb small{display:block;color:var(--faint);font-size:12px;margin-top:2px}.vb .vwarn{color:var(--amber)}.vb .vchg{color:var(--brick)}.vb .vsub{color:var(--mute)}.pgrow{cursor:pointer}.pgt{color:var(--felt)!important;font-weight:600}.pglist{margin:2px 0 8px}.pgi{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px}.pgt2{color:var(--faint)}.pgm small,.pgp small{display:block;color:var(--faint);font-size:11px}.pgp{text-align:right;font-weight:600}.vres{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;vertical-align:2px}.vres.ok{background:#e3efe7;color:var(--felt)}.vres.no{background:#f5e3e0;color:var(--brick)}
-.clist{margin-top:8px}.crow{background:var(--surface);border-radius:var(--r-sm);padding:7px 9px;margin-top:6px;font-size:12px}
-.c1{color:var(--ink2);line-height:1.35}.c1 b{color:var(--ink);font-weight:600}.cd{color:var(--mute)}
-.c2{display:grid;grid-template-columns:minmax(30px,max-content) 1fr auto 40px;gap:6px;align-items:center;margin-top:3px}
-.mk{color:var(--mute);white-space:nowrap}.ov{font-weight:700;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;column-gap:8px}.ov .o{white-space:nowrap}.ov .ch{font-weight:400;color:var(--mute)}.vp{color:var(--faint)}
-.rs{text-align:center;border-radius:5px;padding:1px 0;font-weight:700;font-size:11px}
-.rs.r0,.rs.r02{background:var(--felt-bg);color:var(--felt)}.rs.r1{background:var(--amber-bg);color:var(--amber)}.rs.r2,.rs.r12{background:var(--brick-bg);color:var(--brick)}
-.more{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
-.match .extra{display:none}.match.showall .extra{display:grid}
-.legend{display:flex;gap:12px;font-size:12px;color:var(--mute)}
-.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
-.few{color:var(--brick);font-weight:600}
-
-.empty{text-align:center;color:var(--mute);padding:48px 0}
-.foot{margin-top:34px;font-size:12px;color:var(--mute);line-height:1.7}
-.foot b{color:var(--ink2)}
+/* 근거 */
+.why{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.why .btns{display:flex;gap:6px}.why button{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--ink2)}.why button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.warn{font-size:12px;color:var(--warn);margin-top:8px}
+.ev{margin-top:8px;border-top:1px solid var(--line)}
+.e{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:12.5px}
+.e .d{color:var(--mute);font-size:11.5px}.e .tt{font-weight:600}.e .tt span{color:var(--mute);font-weight:500;margin:0 3px}
+.e .rs{grid-row:1/3;grid-column:2;align-self:center;display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:120px}
+.e .rs span{font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--well);color:var(--ink2)}
+.e .od{color:var(--mute);font-size:11.5px}
+.more{display:block;width:100%;text-align:center;font-size:12.5px;color:var(--mute);padding:9px 0 2px}
+.extra .mk{opacity:.92}
+.empty{text-align:center;color:var(--mute);padding:40px 0;font-size:14px}
+.foot{margin-top:28px;font-size:12px;color:var(--mute);line-height:1.6}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="head">
+  <header class="top">
     <div class="brand">ODDS LENS</div>
-    <div class="round"><div class="rtitle" id="rtitle">—</div><div class="rmeta" id="rmeta">불러오는 중</div></div>
-    <div class="rswitch" id="rswitch"></div>
-    <div class="actions"><button class="act" id="btnReload">새로고침</button><button class="act" id="btnRun">배트맨에서 지금 받기</button></div>
-    <div class="tokbox" id="tokbox" hidden>
+    <div class="rnd" id="rtitle">—</div>
+    <div class="meta" id="rmeta">불러오는 중</div>
+    <div class="rsw" id="rswitch"></div>
+    <div class="acts"><button id="btnReload">새로고침</button><button id="btnRun">배트맨에서 지금 받기</button></div>
+    <div class="tok" id="tokbox" hidden>
       <b>처음 한 번만 설정해요</b>
       <ol>
         <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 토큰 만들기</a>를 열어요.</li>
@@ -199,21 +124,20 @@ button:focus-visible,.mrow:focus-visible{outline:2px solid var(--felt);outline-o
         <li>Generate token을 누르고 나온 토큰(github_pat_로 시작)을 복사해 아래에 붙여넣어요.</li>
       </ol>
       <input id="tokin" type="password" placeholder="github_pat_..." autocomplete="off">
-      <div class="tokrow"><button class="act" id="toksave">저장하고 지금 받기</button><button class="act" id="tokcancel">취소</button></div>
-      <div class="actnote">토큰은 이 폰의 브라우저에만 저장되고 저장소나 다른 곳에는 올라가지 않아요. 이 토큰으로는 odds-lens의 자동 수집 실행만 할 수 있어요.</div>
+      <div class="row"><button id="toksave">저장하고 지금 받기</button><button id="tokcancel">취소</button></div>
+      <div class="note" style="margin-top:8px">토큰은 이 폰의 브라우저에만 저장돼요. 이 토큰으로는 odds-lens 자동 수집 실행만 할 수 있어요.</div>
     </div>
     <div class="actnote" id="actnote"></div>
-  </div>
-  <div class="filters" id="filters">
-    <button class="chip" data-sp="">전체</button><button class="chip" data-sp="축구">축구</button><button class="chip" data-sp="농구">농구</button><button class="chip" data-sp="야구">야구</button><button class="chip" data-sp="배구">배구</button>
-    <span class="sep"></span>
-    <button class="chip" data-t="moved">배당 움직인 경기</button><button class="chip" data-t="past">과거 결과 보기</button>
-  </div>
-  <section class="brief" id="brief"></section>
-  <div id="list"></div>
-  <div class="foot"><div style="font-size:11px;opacity:.7;margin-bottom:6px">화면 버전 2026-12-01 09:10 · 정·역 표시 제거</div>
-    배트맨 공식 데이터를 받아와 보여줘요. 경기를 누르면 시장별 배당이 펼쳐지고, 시장 줄을 누르면 배당 흐름이 열려요.
-  </div>
+  </header>
+  <nav class="bar" id="filters">
+    <div class="seg"><button data-sp="">전체</button><button data-sp="축구">축구</button><button data-sp="농구">농구</button><button data-sp="야구">야구</button><button data-sp="배구">배구</button></div>
+    <div class="tg"><button data-t="moved">배당 움직인 경기</button><button data-t="past">지난 경기</button></div>
+  </nav>
+  <section id="brief"></section>
+  <main id="list"></main>
+  <footer class="foot"><div id="ver">화면 버전 2026-12-01 14:30 · 새 화면</div>
+    칸 색은 비슷했던 과거 경기에서 그 칸이 기대승률보다 얼마나 더 나왔는지예요. 진한 초록은 +16%p 이상(강함), 연한 초록은 +10%p 이상(추천). 비슷한 경기는 일반·핸디·언옵 기대승률 ±3%p와 배변 유무가 같은 경기(1차), 그중 구매율까지 비슷한 경기(2차)로 찾아요.
+  </footer>
 </div>
 <script>
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -238,45 +162,10 @@ function marketName(g){const pre=/전반/.test(g.bn||'')?'전반 ':/후반/.test
 function marketName0(g){if(/승무패/.test(g.ty))return '승무패';if(/핸디/.test(g.ty))return '핸디캡';if(/언더오버/.test(g.ty))return '언더오버';if(/홀짝/.test(g.ty))return '홀짝';if(/승N패|승\d패/.test(g.ty))return g.ty.replace('일반 ','');if(/승패/.test(g.ty))return '승패';return g.ty.replace('일반 ','')}
 const MORDER=g=>(/전반|후반/.test(g.bn||'')?10:0)+(/승무패|^일반 승패|^승패/.test(g.ty)?0:/핸디/.test(g.ty)?1:/언더오버/.test(g.ty)?2:3);
 
-async function load(){
-  try{const r=await fetch('data/latest.json?'+Date.now());if(!r.ok)throw new Error(r.status);DATA=await r.json();
-    if(RI>=DATA.rounds.length)RI=0;draw()}
-  catch(e){document.getElementById('rmeta').textContent='데이터를 받지 못했어요';document.getElementById('list').innerHTML='<div class="empty">자동 수집이 아직 돌지 않았거나 연결이 끊겼어요. 잠시 뒤 새로고침해 주세요.</div>'}}
 
-function draw(){
-  const R=DATA.rounds[RI],now=Date.now();
-  const SN={SaleIng:'판매 중',SaleProgress:'판매 중',SaleBefore:'판매 전',SaleComplete:'판매 마감'};
-  document.getElementById('rtitle').innerHTML=`${R.gmTs%10000}<small>회차</small>`;
-  const stale=now-DATA.updated>45*60000;
-  document.getElementById('rmeta').innerHTML=`<b>${SN[R.saleStatus]||''}</b><br><span class="${stale?'stale':''}">${ago(DATA.updated)} 갱신</span>`;
-  document.getElementById('rswitch').innerHTML=DATA.rounds.length>1?DATA.rounds.map((r,i)=>`<button aria-pressed="${i===RI}" data-i="${i}">${r.gmTs%10000}회차 ${SN[r.saleStatus]||''}</button>`).join(''):'';
-  document.querySelectorAll('#filters .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp!==undefined?String(F.sp===b.dataset.sp):String(!!F[b.dataset.t])));
-  const rows=R.games.map(g=>({g,a:analyze(g)}));
-  const M=new Map();for(const x of rows){const k=x.g.t+'|'+x.g.h+'|'+x.g.a;if(!M.has(k))M.set(k,{t:x.g.t,h:x.g.h,a:x.g.a,lg:x.g.lg,sp:x.g.sp,list:[]});M.get(k).list.push(x)}
-  let matches=[...M.values()].map(m=>{m.list.sort((p,q)=>MORDER(p.g)-MORDER(q.g));m.moved=m.list.some(x=>x.g.c>0);m.past=m.t<=now;const sc=m.list.find(x=>x.g.sc&&x.g.res!=null);m.score=sc?sc.g.sc:'';return m}).sort((p,q)=>p.t-q.t);
-  if(F.past)document.getElementById('brief').innerHTML='';else drawBrief(rows,now);
-  const vis=matches.filter(m=>(!F.sp||m.sp===F.sp)&&(!F.moved||m.moved)&&(F.past?m.past:!m.past));
-  if(F.past)vis.sort((p,q)=>q.t-p.t);
-  let h='',lastSlot='';
-  for(const m of vis){const slot=dayKey(m.t)+' '+hhmm(m.t);if(slot!==lastSlot){h+=`<div class="slot"><b>${hhmm(m.t)}</b><span>${dayKey(m.t)}${m.past?' · 시작함':''}</span></div>`;lastSlot=slot}
-    h+=matchHTML(m)}
-  document.getElementById('list').innerHTML=h||(F.past?'<div class="empty">아직 시작한 경기가 없어요.</div>':'<div class="empty">조건에 맞는 경기가 없어요. 위쪽 필터를 바꿔 보세요.</div>');
-}
 const NLAB=t=>t?['승','무','패']:['승','','패'],HLAB=(t,o)=>o?['언더','','오버']:t?['핸승','핸무','핸패']:['핸승','','핸패'];
 const isOU=g=>/언더오버/.test(g.ty),MKN=o=>o?'언오':'핸디',LNS=(g)=>isOU(g)?`${g.ln}`:`${g.ln>0?'+':''}${g.ln}`;
-function drawBrief(rows,now){
-  const moves=rows.filter(x=>x.g.t>now&&x.g.lc&&now-dtmMs(x.g.lc)<=90*60000).sort((p,q)=>dtmMs(q.g.lc)-dtmMs(p.g.lc)).slice(0,6);
-  const M=new Map();for(const x of rows){if(x.g.t<=now||/전반|후반/.test(x.g.bn||''))continue;const k=x.g.t+'|'+x.g.h+'|'+x.g.a;if(!M.has(k))M.set(k,{list:[]});M.get(k).list.push(x)}
-  const picks=[];let wait=0,nrec=0;for(const m of M.values()){const FM=fxMatch(m);if(!FM.N||!FM.H)continue;const R=fxRun(FM.N,FM.H,FM.U);if(R==='loading'){wait++;continue}if(!R)continue;if(R.rec.length){nrec++;picks.push({N:FM.N,R})}}
-  picks.sort((a,b)=>((a.R.grade==='강함'?0:1)-(b.R.grade==='강함'?0:1))||(b.R.rec[0].d-a.R.rec[0].d)||(b.R.s2.n-a.R.s2.n));
-  let h=`<h2>추천 모음 <small style="font-size:12px;font-weight:400;color:var(--mute)">2차(3경기 이상)에서 기대승률보다 🔥 강함 +${FXSTRONG}%p · ✅ 추천 +${FXEDGE}%p · ${nrec}경기</small></h2>`;
-  h+=picks.length?picks.map(({N,R})=>{const r=R.rec[0],o=R.rec.slice(1);return `<button class="pick" data-s="${N.s}"><span class="t">${hhmm(N.t)}</span><span class="m">${r.g} ${r.m}<small>${esc(N.h)} vs ${esc(N.a)} · ${esc(N.lg||'')} ${N.sp}</small></span><span class="s"><b style="color:${r.g==='🔥'?'var(--brick)':'var(--felt)'}">${r.p.toFixed(0)}% · 기대 ${r.e.toFixed(0)}% (+${r.d.toFixed(0)})</b><small>2차 ${r.k}/${r.n} · 1차 ${R.s1.n}전${o.length?' · '+o.map(x=>x.g+x.m+' +'+x.d.toFixed(0)).join(' · '):''}</small></span></button>`}).join(''):`<div class="none">${wait?'과거 경기를 불러오는 중이에요…':'지금은 추천 경기가 없어요.'}</div>`;
-  h+=`<h3 style="margin-top:22px">최근 90분 배당 변동</h3>`;
-  h+=moves.length?moves.map(x=>{const last=x.g.ch.length>1?x.g.ch[x.g.ch.length-2]:null;const prev=last?(x.a.three?[last[1],last[2],last[3]]:[last[1],last[3]]):x.a.io;
-    const mvs=x.a.fo.map((o,j)=>Math.abs(o-prev[j])>=.005?`${x.a.lab[j]} ${prev[j].toFixed(2)}→${o.toFixed(2)}`:'').filter(Boolean).join(', ');
-    return `<button class="pick" data-s="${x.g.s}"><span class="t">${hhmm(dtmMs(x.g.lc))}</span><span class="m">${esc(x.g.h)}<small>${esc(x.g.a)} 상대, ${marketName(x.g)} ${mvs}</small></span><span class="s"><small>경기 ${hhmm(x.g.t)}</small></span></button>`}).join(''):'<div class="none">최근 90분 동안 바뀐 배당이 없어요.</div>';
-  document.getElementById('brief').innerHTML=h;
-}
+
 const SPE={축구:'soccer',야구:'baseball',농구:'basketball',배구:'volleyball'};const PH={};
 async function fetchText(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);const b=new Uint8Array(await r.arrayBuffer());
   if(b[0]===0x1f&&b[1]===0x8b){const s=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(s).text()}
@@ -288,6 +177,7 @@ function loadPairs(sp){if(PH[sp])return PH[sp];PH[sp]=(async()=>{const rows=[];
   let idx={};try{idx=JSON.parse(await fetchText('data/history_new/index.json?'+Date.now()))}catch(e){}
   for(const rd of (idx[sp]||[])){try{const t2=await fetchText(`data/history_new/${rd}/${fb}.csv?`+Date.now());for(const l of t2.split('\n'))if(l){const x=parsePair(rd,l);if(x)rows.push(x)}}catch(e){}}
   return rows})();PH[sp].catch(()=>{delete PH[sp]});return PH[sp]}
+
 // ── 정배 필터 (엑셀식)
 // 1차: 일반 승·무·패, 핸디(같은 기준점), 언옵(같은 기준점) 최종 배당을 기대승률(환급률을 뺀 확률)로 바꿔 칸마다 ±3%p + 일반·핸디·언옵 배변 유무 같음
 //      (배당 숫자는 환급률에 따라 같은 1.62라도 다른 확률이라, 기대승률로 맞춤)
@@ -327,62 +217,15 @@ function fxRun(N,H,U){if(!N||!H||!(H.o[0]>1&&H.o[2]>1))return null;const noN=!(N
   // 2차에서 기대승률보다 +16%p 이상 강함 🔥, +10%p 이상 추천 ✅ (2차 3경기 이상)
   const rec=[];const pct=(k,n)=>n?k/n*100:0;
   const ex={N:noN?null:[q.pn[0],q.three?q.pn[1]:null,q.pn[2]],H:[q.ph[0],q.h3?q.ph[1]:null,q.ph[2]],U:UQ?[UQ.pu,null,100-UQ.pu]:null};
-  const add=(mk,labs,c,n,e,g)=>{if(n<FXMIN||!e)return;for(const k of [0,1,2]){if(e[k]==null)continue;const a=pct(c[k],n),d=a-e[k];if(d>=FXEDGE)rec.push({m:labs[k],g:d>=FXSTRONG?'🔥':'✅',p:a,e:e[k],d,k:c[k],n})}};
+  const add=(mk,labs,c,n,e,g)=>{if(n<FXMIN||!e)return;for(const k of [0,1,2]){if(e[k]==null)continue;const a=pct(c[k],n),d=a-e[k];if(d>=FXEDGE)rec.push({mk,j:k,m:labs[k],g:d>=FXSTRONG?'🔥':'✅',p:a,e:e[k],d,k:c[k],n})}};
   if(!noN){const NL=NLAB(q.three);add('N',NL,s2.c,s2.n,ex.N,'🔥')}{add('H',HLAB(q.h3),s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
   rec.sort((x,y)=>(x.g==='🔥'?0:1)-(y.g==='🔥'?0:1)||y.d-x.d);
   const grade=rec.some(r=>r.g==='🔥')?'강함':rec.length?'추천':s2.n?'일반':'데이터없음';
   return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb,ex,noN}}
-const UQ0=U=>U&&U.o[0]>1&&U.o[2]>1?` · 언옵 언더 ${fxEP([U.o[0],0,U.o[2]])[0].toFixed(1)}`:'';
-const FXL=['정배','무','역배'];
-function fxTally(c,n,three,labs){labs=labs||FXL;return (three?[0,1,2]:[0,2]).map(k=>`${labs[k]} <b>${c[k]}</b>${n?` <small>${(c[k]/n*100).toFixed(0)}%</small>`:''}`).join(' · ')}
-function fxBox(N,H,U){const R=fxRun(N,H,U);
-  const wrap=b=>`<div class="fx"><div class="fxh"><b>정배 필터</b>${b.h||''}</div>${b.body}</div>`;
-  if(R==='loading')return wrap({body:'<div class="fxn">과거 경기를 불러오는 중이에요…</div>'});
-  if(!R)return wrap({body:'<div class="fxn">일반·핸디 배당이 있어야 볼 수 있어요.</div>'});
-  const {q,s1,s2,L1,L2,ex}=R,key=String(N.s),op=FXOPEN.has(key),op1=FXOPEN.has(key+':1');
-  const S=s2.n?s2:s1,lab=s2.n?'2차':'1차';
-  const cell=(name,k,n,e)=>{if(e==null)return '';const a=n?k/n*100:0,d=a-e,c=n&&d>=FXSTRONG?'up2':n&&d>=FXEDGE?'up':n&&d<=-FXEDGE?'dn':'';
-    return `<span class="fxs ${c}"><em>${name}</em><b>${n?a.toFixed(0)+'%':'–'}</b><small>기대 ${e.toFixed(0)}</small></span>`};
-  const NL=NLAB(q.three),HL=HLAB(q.h3);
-  // 결과·기대 모두 배당판 순서(승·무·패 / 핸승·핸무·핸패) 그대로
-  const tag=(k,fj)=>k===1?'':(k===fj?' <i>정</i>':' <i>역</i>');
-  const nc=S.c,ne=ex.N,hc=S.hc,he=ex.H;
-  const row=(t,cells)=>`<div class="fxm"><div class="fxml">${t}</div><div class="fxmv">${cells}</div></div>`;
-  let body=(R.noN?'<div class="fxn warn">일반 배당이 없는 경기라 핸디·언옵으로만 찾았어요 (2차는 핸디 구매율)</div>':'')+(R.fb?`<div class="fxn warn">언옵까지 맞는 경기가 없어 ${R.noN?'핸디만':'일반·핸디만'} 맞췄어요</div>`:'');
-  if(!S.n)body+='<div class="fxn">비슷한 과거 경기가 없어요.</div>';
-  else{if(!R.noN)body+=row('일반',[0,1,2].map(k=>cell(NL[k],nc[k],S.n,ne[k])).join(''));
-    body+=row(`핸디 ${LNS(H)}`,[0,1,2].map(k=>cell(HL[k],hc[k],S.n,he[k])).join(''));
-    if(U&&!R.fb&&ex.U)body+=row(`언옵 ${U.ln}`,[0,2].map(k=>cell(k?'오버':'언더',S.uc[k],S.un,ex.U[k])).join(''))}
-  const list=(L,n)=>`<div class="clist">${L.slice(0,n).map(r=>{const x=r.x,d=x.dt,res=NLAB(r.three)[x.r1]||'',hr=HLAB(r.h3)[x.r2]||'',uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
-    return `<div class="crow"><div class="c1"><span class="cd">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)}</span> ${esc(x.lg)} <b>${esc(x.h)}</b> ${esc(x.sc)} <b>${esc(x.a)}</b></div>
-    <div class="c2"><span class="ov">${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' / ')}<span class="vp"> 핸디 ${x.ln>0?'+':''}${x.ln} ${x.hf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join('/')}</span></span><span class="vp">${r.nv?r.nv.filter((v,k)=>k!==1||r.three).map(v=>Math.round(v)).join('/'):''}</span><span class="rs ${x.r1===0?'r0':x.r1===1?'r1':'r2'}">${res}</span></div>
-    <div class="fxsub">${hr}${uo?' · '+uo:''}${r.nmv?' · 일반 배변':''}${r.hmv?' · 핸디 배변':''}${r.umv?' · 언옵 배변':''}${r.o&&U?` · 언옵 ${r.o.hf[0].toFixed(2)}/${r.o.hf[2].toFixed(2)}`:''}</div></div>`}).join('')}</div>`;
-  body+=`<div class="fxbtn"><button class="axchip" data-fxo="${key}" aria-pressed="${op}">2차 경기 ${s2.n}</button><button class="axchip" data-fxo="${key}:1" aria-pressed="${op1}">1차 경기 ${s1.n}</button></div>`;
-  if(op)body+=list(L2,100);if(op1)body+=list(L1,60)+(L1.length>60?`<div class="fxn">최근 60경기만 보여요</div>`:'');
-  body+=`<div class="fxn">기대승률 ±${FXT.pt}%p·배변이 같은 과거 경기(1차), 그중 ${R.noN?'핸디 ':''}구매율 ±${R.noN?(q.h3?FXT.v3:FXT.v2):(q.three?FXT.v3:FXT.v2)}%p(2차). 초록 +${FXEDGE}%p 이상(추천), 빨강 배경 +${FXSTRONG}%p 이상(강함), 빨간 숫자는 −${FXEDGE}%p 이하.</div>`;
-  return wrap({h:`<span>${lab} ${S.n}경기${s2.n?` · 1차 ${s1.n}`:' (2차 없음)'}</span>`,body})}
+
 function fxMatch(m){const g=t=>(m.list.find(x=>t(x.g))||{}).g;
   return {N:g(x=>/^(승무패|승패)$/.test(marketName(x))),H:g(x=>marketName(x)==='핸디캡'),U:g(x=>isOU(x)&&!/전반|후반/.test(x.bn||''))}}
-const EXPM=new Set();
-function matchSum(m){const N=(m.list.find(x=>/^(승무패|승패)$/.test(marketName(x.g)))||{}).g,H=(m.list.find(x=>marketName(x.g)==='핸디캡')||{}).g,U=(m.list.find(x=>isOU(x.g)&&!/전반|후반/.test(x.g.bn||''))||{}).g;
-  let odds='';if(N&&!(N.o[0]>1&&N.o[2]>1))odds='일반 없음';else if(N){const L=NLAB(N.o[1]>0);odds=(N.o[1]>0?[0,1,2]:[0,2]).map(j=>`${L[j]} <b>${N.o[j].toFixed(2)}</b>`).join(' ')}
-  const tags=[H?'핸디 '+LNS(H):'',U?'언오 '+U.ln:''].filter(Boolean).join(' · ');
-  const R=N&&H?fxRun(N,H,U):null,rec=R&&typeof R==='object'?R.rec:[];
-  return {odds,tags,rec,grade:R&&typeof R==='object'?R.grade:''}}
-function matchHTML(m){const key=m.t+m.h,ex=EXPM.has(key),S=matchSum(m);
-  const chips=S.rec.map(r=>`<span class="gchip" style="--gc:${r.g==='🔥'?'var(--brick)':'var(--felt)'}">${r.g} ${r.m} +${r.d.toFixed(0)}</span>`).join('');const vc=S.grade==='강함'?'x':S.grade==='추천'?'c':'';
-  const head=`<div class="msum" data-mx="${esc(key)}" role="button" tabindex="0" aria-expanded="${ex}"><div class="mtop"><span class="lg">${esc(m.lg||'')} ${esc(m.sp)}</span><span class="score">${m.score?esc(m.score):''}<i class="caret">${ex?'접기':'펼치기'}</i></span></div><div class="teams1">${esc(m.h)} <span>vs</span> ${esc(m.a)}</div><div class="mline">${S.odds?`<span class="mo">${S.odds}</span>`:''}${S.tags?`<span class="mt">${S.tags}</span>`:''}</div>${chips?`<div class="gchips">${chips}</div>`:''}</div>`;
-  if(!ex)return `<article class="match compact v-${vc} ${m.past?'past':''}" data-m="${esc(key)}">${head}</article>`;
-  const FM=fxMatch(m);
-  return `<article class="match v-${vc} ${m.past?'past':''} ${OPENM.has(key)?'showall':''}" data-m="${esc(key)}">${head}${FM.N&&FM.H?fxBox(FM.N,FM.H,FM.U):''}
-  ${m.list.filter(x=>!isExtra(x)).map(x=>rowHTML(x,m,'')).join('')}${(()=>{const exl=m.list.filter(isExtra);return exl.length?exl.map(x=>rowHTML(x,m,'extra')).join('')+`<button class="more" data-more>${OPENM.has(key)?'다른 시장 접기':'전반·홀짝 등 다른 시장 '+exl.length+'개'}</button>`:''})()}</article>`}
-const isExtra=x=>/홀짝/.test(x.g.ty)||/전반|후반/.test(x.g.bn||'')||/승N패|승\d패/.test(x.g.ty);
-function rowHTML(x,m,extra){
-  const {g,a}=x,k=a.fo.length;
-  const fl=v=>`${a.isH&&v>0?'+':''}${v}`,line=(a.isH||a.isO)&&g.ln!==0?`<small>${g.il!=null&&g.il!==g.ln?`<s style="opacity:.6">${fl(g.il)}</s> → `:''}${fl(g.ln)}</small>`:'';
-  const cells=a.fo.map((o,j)=>{const d=o-a.io[j];const mv=Math.abs(d)>=.005?`<div class="mv ${d<0?'dn':'up'}">${d<0?'▼':'▲'} ${a.io[j].toFixed(2)}</div>`:'<div class="mv"></div>';
-    return `<div class="cell"><div class="sl">${a.lab[j]}</div><div class="od">${o.toFixed(2)}</div>${mv}<div class="vt">${a.V?'구매 '+Math.round(a.V[j]*100)+'%':''}</div></div>`}).join('');
-  return `<div class="mrow ${extra} ${OPEN.has(g.s)?'open':''}" role="button" tabindex="0" aria-expanded="${OPEN.has(g.s)}" data-s="${g.s}" style="--k:${k}"><div class="mlab">${marketName(g)}${line}</div>${cells}<div class="det">${detHTML(x)}</div></div>`}
+
 function lineHist(g,a){const fl=v=>`${a.isH&&v>0?'+':''}${v}`;const L=g.lh&&g.lh.length?g.lh:(g.il!=null&&g.il!==g.ln?[[null,g.il,g.ln]]:[]);if(!L.length)return '';
   return `<div class="note" style="margin-bottom:6px"><b>기준점 변경 ${L.length}번</b>${L.map((c,i)=>`<div>${i+1}차${c[0]?` (${+c[0].slice(6,8)}일 ${c[0].slice(8,10)}:${c[0].slice(10,12)})`:''}: ${fl(c[1])} → <b>${fl(c[2])}</b></div>`).join('')}</div>`}
 function flowSVG(g,a){const lhh=(a.isH||a.isO)?lineHist(g,a):'';return lhh+flowSVG0(g,a,!!lhh)}
@@ -398,21 +241,7 @@ function flowSVG0(g,a,hasLine){
   return `<svg class="flow" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="배당 확률 흐름">${paths}</svg>
   <div class="legend">${a.lab.map((l,j)=>`<span><i style="background:${cols[j]}"></i>${l}</span>`).join('')}<span style="margin-left:auto">처음 대비 확률 변화 ±${(amp*100).toFixed(1)}%p</span></div>
   <table style="margin-top:6px"><tr><th>시각</th>${a.lab.map(l=>`<th>${l}</th>`).join('')}</tr>${pts.map((p,i)=>`<tr><td>${times[i]}</td>${p.map(v=>`<td>${v.toFixed(2)}</td>`).join('')}</tr>`).join('')}</table>`}
-function detHTML(x){
-  const {g,a}=x;let h='<h4>배당 흐름</h4>'+flowSVG(g,a);
-  return h}
-document.getElementById('rswitch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RI=+b.dataset.i;draw()});
-document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.sp!==undefined)F.sp=b.dataset.sp;else F[b.dataset.t]=!F[b.dataset.t];store.set('lens.f2',F);draw()});
-const toggle=el=>{if(!el)return;const s=+el.dataset.s;OPEN.has(s)?OPEN.delete(s):OPEN.add(s);el.classList.toggle('open');el.setAttribute('aria-expanded',el.classList.contains('open'))};
-document.getElementById('list').addEventListener('click',e=>{
-  const fo=e.target.closest('[data-fxo]');if(fo){const k=fo.dataset.fxo;FXOPEN.has(k)?FXOPEN.delete(k):FXOPEN.add(k);draw();return}
-  const mx=e.target.closest('[data-mx]');if(mx){const k=mx.dataset.mx;EXPM.has(k)?EXPM.delete(k):EXPM.add(k);draw();return}
-  if(e.target.closest('.det'))return;const mb=e.target.closest('[data-more]');if(mb){const art=mb.closest('.match'),k=art.dataset.m;OPENM.has(k)?OPENM.delete(k):OPENM.add(k);art.classList.toggle('showall');mb.textContent=art.classList.contains('showall')?'다른 시장 접기':mb.textContent;if(!art.classList.contains('showall'))draw();return}toggle(e.target.closest('.mrow'))});
-document.getElementById('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.mx){e.preventDefault();const k=e.target.dataset.mx;EXPM.has(k)?EXPM.delete(k):EXPM.add(k);draw();return}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('mrow')){e.preventDefault();toggle(e.target)}});
-document.getElementById('brief').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const s=+b.dataset.s;const gg=DATA.rounds[RI].games.find(g=>g.s===s);if(gg)EXPM.add(gg.t+gg.h);F.sp='';F.moved=false;store.set('lens.f2',F);draw();const el=document.querySelector(`.mrow[data-s="${s}"]`);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
-const fl=document.getElementById('filters');new IntersectionObserver(([e])=>fl.classList.toggle('stuck',e.intersectionRatio<1),{threshold:[1],rootMargin:'-1px 0px 0px 0px'}).observe(fl);
-document.getElementById('btnReload').onclick=async e=>{const b=e.target;b.textContent='불러오는 중…';const before=DATA&&DATA.updated;await load();b.textContent='새로고침';
-  document.getElementById('actnote').textContent=DATA&&DATA.updated!==before?'새 데이터를 불러왔어요.':`이미 최신이에요. 배트맨 수집 시각: ${DATA?ago(DATA.updated):'-'}`};
+
 // 지금 받기: 이 폰에 저장한 GitHub 토큰(odds-lens Actions 실행 권한만)으로 자동 수집을 바로 실행
 const REPO='minhu8238/odds-lens',TK='lens.ghtoken';
 const note=t=>document.getElementById('actnote').textContent=t;
@@ -431,6 +260,110 @@ async function runNow(){
     note('아직 새 데이터가 안 들어왔어요. 배트맨 접속이 잠시 안 될 때가 있어요. 조금 뒤 새로고침해 보세요.');
   }catch(e){note('요청을 보내지 못했어요. 인터넷 연결을 확인해 주세요.')}
   finally{btn.disabled=false;btn.textContent='배트맨에서 지금 받기'}}
+
+// ───────── 화면 (새판) ─────────
+const EXPM=new Set(),FLOW=new Set();
+const SN={SaleIng:'판매 중',SaleProgress:'판매 중',SaleBefore:'판매 전',SaleComplete:'판매 마감'};
+async function load(){
+  try{const r=await fetch('data/latest.json?'+Date.now());if(!r.ok)throw new Error(r.status);DATA=await r.json();
+    if(RI>=DATA.rounds.length)RI=0;draw()}
+  catch(e){document.getElementById('rmeta').textContent='데이터를 받지 못했어요';document.getElementById('list').innerHTML='<div class="empty">자동 수집이 아직 돌지 않았거나 연결이 끊겼어요. 잠시 뒤 새로고침해 주세요.</div>'}}
+const isExtra=g=>/홀짝/.test(g.ty)||/전반|후반/.test(g.bn||'')||/승N패|승\d패/.test(g.ty);
+function matchesOf(R,now){const M=new Map();
+  for(const g of R.games){const k=g.t+'|'+g.h+'|'+g.a;if(!M.has(k))M.set(k,{key:k,t:g.t,h:g.h,a:g.a,lg:g.lg,sp:g.sp,list:[]});M.get(k).list.push({g,a:analyze(g)})}
+  return [...M.values()].map(m=>{m.list.sort((p,q)=>MORDER(p.g)-MORDER(q.g));m.moved=m.list.some(x=>x.g.c>0);m.past=m.t<=now;const sc=m.list.find(x=>x.g.sc&&x.g.res!=null);m.score=sc?sc.g.sc:'';
+    const FM=fxMatch(m);m.N=FM.N;m.H=FM.H;m.U=FM.U;m.R=m.N&&m.H?fxRun(m.N,m.H,m.U):null;return m}).sort((p,q)=>p.t-q.t)}
+function draw(){
+  const R=DATA.rounds[RI],now=Date.now();
+  document.getElementById('rtitle').innerHTML=`${R.gmTs%10000}<small>회차</small>`;
+  const stale=now-DATA.updated>45*60000;
+  document.getElementById('rmeta').innerHTML=`<b>${SN[R.saleStatus]||''}</b><br><span class="${stale?'stale':''}">${ago(DATA.updated)} 갱신</span>`;
+  document.getElementById('rswitch').innerHTML=DATA.rounds.length>1?DATA.rounds.map((r,i)=>`<button aria-pressed="${i===RI}" data-i="${i}">${r.gmTs%10000}회차 ${SN[r.saleStatus]||''}</button>`).join(''):'';
+  document.querySelectorAll('#filters [data-sp]').forEach(b=>b.setAttribute('aria-pressed',String(F.sp===b.dataset.sp)));
+  document.querySelectorAll('#filters [data-t]').forEach(b=>b.setAttribute('aria-pressed',String(!!F[b.dataset.t])));
+  const all=matchesOf(R,now);
+  const vis=all.filter(m=>(!F.sp||m.sp===F.sp)&&(!F.moved||m.moved)&&(F.past?m.past:!m.past));if(F.past)vis.sort((p,q)=>q.t-p.t);
+  document.getElementById('brief').innerHTML=F.past?'':briefHTML(all.filter(m=>!m.past&&(!F.sp||m.sp===F.sp)));
+  let h='',last='';
+  for(const m of vis){const slot=dayKey(m.t)+hhmm(m.t);if(slot!==last){h+=`<div class="slot"><b>${hhmm(m.t)}</b><span>${dayKey(m.t)}</span></div>`;last=slot}h+=cardHTML(m)}
+  document.getElementById('list').innerHTML=h||`<div class="empty">${F.past?'아직 시작한 경기가 없어요.':'조건에 맞는 경기가 없어요.'}</div>`}
+
+// 추천 칸 → 미니 타일
+function recTiles(m,max){const R=m.R;if(!R||typeof R!=='object'||!R.rec.length)return '';
+  return R.rec.slice(0,max||9).map(r=>{const g=r.mk==='N'?m.N:r.mk==='H'?m.H:m.U;const o=g&&g.o[r.j]>1?g.o[r.j].toFixed(2):'';
+    return `<span class="tile ${r.g==='🔥'?'s':'r'}">${r.m} ${o} <i>+${r.d.toFixed(0)}</i></span>`}).join('')}
+function briefHTML(ms){
+  const L=ms.filter(m=>m.R&&typeof m.R==='object'&&m.R.rec.length),wait=ms.some(m=>m.R==='loading');
+  L.sort((a,b)=>((a.R.grade==='강함'?0:1)-(b.R.grade==='강함'?0:1))||(b.R.rec[0].d-a.R.rec[0].d));
+  const ns=L.filter(m=>m.R.grade==='강함').length;
+  return `<div class="sec"><h2>추천 ${L.length}경기${ns?` · 강함 ${ns}`:''}</h2><p>비슷했던 과거 경기에서 기대승률보다 +16%p 이상 나온 칸은 강함, +10%p 이상은 추천</p>
+  <div class="picks">${L.length?L.map(m=>`<button class="pk" data-go="${esc(m.key)}"><span class="t">${hhmm(m.t)}</span><span class="m"><b>${esc(m.h)} vs ${esc(m.a)}</b><span>${esc(m.lg||'')} ${m.sp}</span></span><span class="tiles">${recTiles(m,3)}</span></button>`).join(''):`<div class="none">${wait?'과거 경기를 불러오는 중이에요…':'지금은 추천할 칸이 없어요.'}</div>`}</div></div>`}
+
+function cardHTML(m){const ex=EXPM.has(m.key),R=m.R&&typeof m.R==='object'?m.R:null;
+  const N=m.N,hasN=N&&N.o[0]>1&&N.o[2]>1;
+  const sub=R&&R.rec.length?recTiles(m):(hasN?NLAB(N.o[1]>0).map((l,j)=>N.o[j]>1?`${l} <b style="color:var(--ink2)">${N.o[j].toFixed(2)}</b>`:'').filter(Boolean).join('&nbsp;&nbsp;'):(m.H?`핸디 ${LNS(m.H)}`:''))+(m.R==='loading'?' <span class="cv">분석 중…</span>':'');
+  const head=`<div class="gh" data-x="${esc(m.key)}" role="button" tabindex="0" aria-expanded="${ex}"><span class="lg">${esc(m.lg||'')} ${m.sp}</span><span class="sc">${m.score?esc(m.score):`<span class="cv">${ex?'접기':'펼치기'}</span>`}</span><span class="tm">${esc(m.h)}<span>vs</span>${esc(m.a)}</span><div class="ln">${sub}</div></div>`;
+  if(!ex)return `<article class="g ${m.past?'past':''}" data-m="${esc(m.key)}">${head}</article>`;
+  return `<article class="g ${m.past?'past':''}" data-m="${esc(m.key)}">${head}<div class="gb">${bodyHTML(m,R)}</div></article>`}
+
+function bodyHTML(m,R){
+  const hasN=m.N&&m.N.o[0]>1&&m.N.o[2]>1;let h='';
+  if(R&&R.noN)h+=`<div class="warn">일반 배당이 없는 경기라 핸디·언옵으로 찾았어요 (2차는 핸디 구매율)</div>`;
+  if(R&&R.fb)h+=`<div class="warn">언옵까지 맞는 경기가 없어 언옵은 빼고 찾았어요</div>`;
+  const S=R?(R.s2.n?R.s2:R.s1):null;
+  h+='<div class="brd">';
+  if(hasN)h+=mkRow('N',m.N,R,S);
+  if(m.H)h+=mkRow('H',m.H,R,S);
+  if(m.U)h+=mkRow('U',m.U,R,S);
+  h+='</div>';
+  if(m.R==='loading')h+=`<div class="why">과거 경기를 불러오는 중이에요…</div>`;
+  else if(R){const k=String(m.N.s),o2=FXOPEN.has(k),o1=FXOPEN.has(k+':1');
+    h+=`<div class="why"><span>비슷한 경기 ${R.s2.n?`2차 ${R.s2.n} · 1차 ${R.s1.n}`:`1차 ${R.s1.n} (2차 없음)`}</span><span class="btns"><button data-ev="${k}" aria-pressed="${o2}">2차</button><button data-ev="${k}:1" aria-pressed="${o1}">1차</button></span></div>`;
+    if(o2)h+=evList(R.L2,100,m);if(o1)h+=evList(R.L1,60,m)+(R.L1.length>60?`<div class="note" style="padding:6px 2px">최근 60경기만 보여요 (전체 ${R.L1.length})</div>`:'')}
+  const ext=m.list.filter(x=>x.g!==m.N&&x.g!==m.H&&x.g!==m.U);
+  if(ext.length){const op=OPENM.has(m.key);
+    if(op)h+=`<div class="extra">${ext.map(x=>mkRow('X',x.g,null,null)).join('')}</div>`;
+    h+=`<button class="more" data-more="${esc(m.key)}">${op?'다른 시장 접기':`다른 시장 ${ext.length}개`}</button>`}
+  return h}
+
+// 시장 한 줄 = 라벨 + 칸들 (칸 안에 배당·변동·구매율·실제/기대)
+function mkRow(kind,g,R,S){const a=analyze(g),three=g.o[1]>1,js=three?[0,1,2]:[0,2];
+  const labs=kind==='N'?NLAB(three):kind==='H'?HLAB(three):kind==='U'?['언더','','오버']:null;
+  const name=kind==='N'?'일반':kind==='H'?`핸디 <b>${LNS(g)}</b>`:kind==='U'?`언옵 <b>${g.ln}</b>`:marketName(g)+((a.isH||a.isO)&&g.ln?` <b>${LNS(g)}</b>`:'');
+  const ex=R&&R.ex,useA=R&&S&&S.n>0&&!(kind==='U'&&(R.fb||!ex.U))&&kind!=='X'&&!(kind==='N'&&R.noN);
+  const cells=js.map((j,pi)=>{const lab=labs?labs[j]:a.lab[pi],o=g.o[j],io=a.io[pi],d=o-io;
+    const mv=Math.abs(d)>=.005?`<span class="cm ${d<0?'dn':'up'}">${d<0?'▼':'▲'} ${io.toFixed(2)}</span>`:'<span class="cm"></span>';
+    const vt=a.V?`<span>${Math.round(a.V[pi]*100)}%</span>`:'';
+    let cls='',an='',badge='';
+    if(useA){const c=kind==='N'?S.c[j]:kind==='H'?S.hc[j]:S.uc[j],n=kind==='U'?S.un:S.n,e=kind==='N'?ex.N[j]:kind==='H'?ex.H[j]:ex.U[j];
+      if(e!=null&&n>0){const act=c/n*100,df=act-e,rc=R.rec.find(r=>r.mk===kind&&r.j===j);
+        cls=rc?(rc.g==='🔥'?'s':'r'):df<=-FXEDGE?'lo':'';if(rc)badge=`<span class="badge">+${df.toFixed(0)}</span>`;
+        an=`<div class="ca"><span>실제 <b>${act.toFixed(0)}</b></span><span>기대 ${e.toFixed(0)}</span></div><div class="bar2"><i style="width:${Math.min(100,act).toFixed(0)}%"></i><u style="left:${Math.min(99,e).toFixed(0)}%"></u></div>`}}
+    const win=g.res!=null&&g.res===j?' win':'';
+    return `<div class="c ${cls}${win}">${badge}<div class="cl"><span>${lab}</span>${badge?'':vt}</div><div class="co">${o>1?o.toFixed(2):'–'}</div>${mv}${an}</div>`}).join('');
+  const fo=FLOW.has(g.s);
+  return `<div class="mk"><button class="mkl ${fo?'on':''}" data-flow="${g.s}">${name.replace(/^(\S+)/,'$1')}${g.c>0?`<span>변경 ${g.c}</span>`:''}</button><div class="cells" style="--k:${js.length}">${cells}</div></div>${fo?`<div class="flow-wrap">${flowSVG(g,a)}</div>`:''}`}
+
+function evList(L,n,m){const U=m.U;return `<div class="ev">${L.slice(0,n).map(r=>{const x=r.x,d=x.dt;
+  const r1=NLAB(r.three)[x.r1]||'',r2=HLAB(r.h3)[x.r2]||'',uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
+  return `<div class="e"><span class="d">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)} ${esc(x.lg)}</span><span class="rs"><span>${r1}</span><span>${r2}</span>${uo?`<span>${uo}</span>`:''}</span>
+  <span class="tt">${esc(x.h)} <span>${esc(x.sc)}</span> ${esc(x.a)}</span>
+  <span class="od">${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' ')} · 핸디 ${x.ln>0?'+':''}${x.ln} ${x.hf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' ')}${r.o&&U?` · 언옵 ${r.o.hf[0].toFixed(2)} ${r.o.hf[2].toFixed(2)}`:''}${r.nv?` · 구매 ${r.nv.filter((v,k)=>k!==1||r.three).map(v=>Math.round(v)).join('/')}`:''}</span></div>`}).join('')}</div>`}
+
+// ── 이벤트
+document.getElementById('rswitch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RI=+b.dataset.i;draw()});
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sp!==undefined)F.sp=b.dataset.sp;else if(b.dataset.t)F[b.dataset.t]=!F[b.dataset.t];store.set('lens.f2',F);draw()});
+const tog=(S,k)=>{S.has(k)?S.delete(k):S.add(k);draw()};
+document.getElementById('list').addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-flow]'))return tog(FLOW,+b.dataset.flow);
+  if(b=t.closest('[data-ev]'))return tog(FXOPEN,b.dataset.ev);
+  if(b=t.closest('[data-more]'))return tog(OPENM,b.dataset.more);
+  if(b=t.closest('[data-x]'))return tog(EXPM,b.dataset.x)});
+document.getElementById('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.x){e.preventDefault();tog(EXPM,e.target.dataset.x)}});
+document.getElementById('brief').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const k=b.dataset.go;EXPM.add(k);F.moved=false;store.set('lens.f2',F);draw();
+  const el=[...document.querySelectorAll('.g')].find(x=>x.dataset.m===k);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+document.getElementById('btnReload').onclick=async e=>{const b=e.target;b.textContent='불러오는 중…';const before=DATA&&DATA.updated;await load();b.textContent='새로고침';
+  note(DATA&&DATA.updated!==before?'새 데이터를 불러왔어요.':`이미 최신이에요. 수집 시각: ${DATA?ago(DATA.updated):'-'}`)};
 document.getElementById('btnRun').onclick=runNow;
 document.getElementById('toksave').onclick=()=>{const v=document.getElementById('tokin').value.trim();if(!/^(github_pat_|ghp_)/.test(v)){note('github_pat_로 시작하는 토큰을 붙여넣어 주세요.');return}
   store.set(TK,v);document.getElementById('tokin').value='';document.getElementById('tokbox').hidden=true;runNow()};
