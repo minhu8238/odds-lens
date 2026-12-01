@@ -144,7 +144,7 @@ a{color:inherit}
   </div></nav>
   <section id="brief"></section>
   <main id="list"></main>
-  <footer class="foot"><div id="ver">화면 버전 2026-12-01 21:45 · 농구 언오버 1차 제외</div>
+  <footer class="foot"><div id="ver">화면 버전 2026-12-01 21:50 · 언오버 기준점 정확히</div>
     비슷했던 과거 경기(일반·핸디·언오버 기대승률 ±3%p, 배변 유무, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천(노랑), +16%p 이상은 강함(초록 ●)으로 표시해요.
   </footer>
 </div>
@@ -218,7 +218,7 @@ function fxRun(N,H,U){if(!N||!H||!(H.o[0]>1&&H.o[2]>1))return null;const noN=!(N
     if(!noN&&(r.three!==q.three||r.nmv!==q.nmv||!ks.every(k=>Math.abs(r.pn[k]-q.pn[k])<=FXT.pt+1e-9)))continue;if(!hks.every(k=>Math.abs(r.ph[k]-q.ph[k])<=FXT.pt+1e-9))continue;
     if(useU){if(!r.o||r.o.ln!==U.ln||r.umv!==UQ.mv||Math.abs(r.pu-UQ.pu)>FXT.pt+1e-9)continue}
     A.push(r);if(noN?(q.hv&&r.hv&&hks.every(k=>Math.abs(r.hv[k]-q.hv[k])<=HVT+1e-9)):(q.nv&&r.nv&&ks.every(k=>Math.abs(r.nv[k]-q.nv[k])<=VT+1e-9)))B.push(r)}return [A,B]};
-  const bk=N.sp==='농구';let [L1,L2]=scan(!!UQ&&!bk),noU=!UQ,fb=false;if(UQ&&!bk&&!L1.length){[L1,L2]=scan(false);fb=true}
+  let [L1,L2]=scan(!!UQ),noU=!UQ,fb=false;if(UQ&&!L1.length){[L1,L2]=scan(false);fb=true}
   L1.sort((a,b)=>a.dt<b.dt?1:-1);L2.sort((a,b)=>a.dt<b.dt?1:-1);
   const cnt=(L,f)=>{const c=[0,0,0];for(const r of L){const v=f(r);if(v!=null&&v>=0)c[v]++}return c};
   const ouL=L=>U?L.filter(r=>r.o&&r.o.ln===U.ln):[];
@@ -232,7 +232,7 @@ function fxRun(N,H,U){if(!N||!H||!(H.o[0]>1&&H.o[2]>1))return null;const noN=!(N
   if(!noN){const NL=NLAB(q.three);add('N',NL,s2.c,s2.n,ex.N,'🔥')}{add('H',HLAB(q.h3),s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
   rec.sort((x,y)=>(x.g==='🔥'?0:1)-(y.g==='🔥'?0:1)||y.d-x.d);
   const grade=rec.some(r=>r.g==='🔥')?'강함':rec.length?'추천':s2.n?'일반':'데이터없음';
-  return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb,ex,noN,bk}}
+  return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb,ex,noN}}
 
 function fxMatch(m){const g=t=>(m.list.find(x=>t(x.g))||{}).g;
   return {N:g(x=>/^(승무패|승패)$/.test(marketName(x))),H:g(x=>marketName(x)==='핸디캡'),U:g(x=>isOU(x)&&!/전반|후반/.test(x.bn||''))}}
@@ -339,7 +339,6 @@ function renderSheet(){const m=MS.find(x=>x.key===SHEET);if(!m){closeSheet();ret
   else h+=`<div class="hero none"><div class="big">분석할 수 없어요</div><div class="ex">핸디 배당이 있어야 비슷한 경기를 찾을 수 있어요</div></div>`;
   if(R&&R.noN)h+=`<div class="warn">일반 배당이 없는 경기라 핸디·언오버로 찾았어요</div>`;
   if(R&&R.fb)h+=`<div class="warn">언오버까지 같은 경기가 없어서 언오버는 빼고 찾았어요</div>`;
-  else if(R&&R.bk&&R.U)h+=`<div class="warn">농구는 1차에서 언오버를 빼고 일반·핸디만 맞춰요. 언오버 칸은 그중 기준점이 같은 경기만 집계해요</div>`;
   // 배당
   const S=R?(EVTAB==='1'||!R.s2.n?R.s1:R.s2):null,hasN=m.N&&m.N.o[0]>1&&m.N.o[2]>1;
   if(R)h+=`<div class="basis"><span>${EVTAB==='1'||!R.s2.n?'1차 비슷한 경기 기준':'2차 비슷한 경기 기준'}</span><div class="tabs"><button data-tab="2" aria-pressed="${EVTAB==='2'}">2차 ${R.s2.n}</button><button data-tab="1" aria-pressed="${EVTAB==='1'}">1차 ${R.s1.n}</button></div></div>`;
