@@ -1,32 +1,27 @@
 name: betman-scrape
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/10 * * * *'   # 보조: 반복 실행이 끊겼을 때만 다시 켜는 역할
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: scrape
   cancel-in-progress: false
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: 배트맨 데이터 받기
-        run: node scripts/scrape.js
-      - name: 자동 분석
-        run: node scripts/analyze.js
-      - name: 저장
+      - name: 반복 수집 (3분마다, 약 55분)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "odds-lens-bot"
           git config user.email "odds-lens-bot@users.noreply.github.com"
-          git add data
-          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
-          git commit -m "data $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
-          exit 1
+          bash scripts/loop.sh

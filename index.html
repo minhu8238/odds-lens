@@ -144,7 +144,7 @@ a{color:inherit}
   </div></nav>
   <section id="brief"></section>
   <main id="list"></main>
-  <footer class="foot"><div id="ver">화면 버전 2026-12-01 16:50</div>
+  <footer class="foot"><div id="ver">화면 버전 2026-12-01 21:20</div>
     비슷했던 과거 경기(일반·핸디·언오버 기대승률 ±3%p, 배변 유무, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천(노랑), +16%p 이상은 강함(초록 ●)으로 표시해요.
   </footer>
 </div>
@@ -380,7 +380,7 @@ document.getElementById('btnRun').onclick=runNow;
 document.getElementById('toksave').onclick=()=>{const v=document.getElementById('tokin').value.trim();if(!/^(github_pat_|ghp_)/.test(v)){note('github_pat_로 시작하는 토큰을 붙여넣어 주세요.');return}
   store.set(TK,v);document.getElementById('tokin').value='';document.getElementById('tokbox').hidden=true;runNow()};
 document.getElementById('tokcancel').onclick=()=>{document.getElementById('tokbox').hidden=true};
-load();setInterval(load,120000);setInterval(()=>{if(DATA&&!SHEET)draw()},60000);
+load();setInterval(load,90000);setInterval(()=>{if(DATA&&!SHEET)draw()},60000);
 </script>
 </body>
 </html>
