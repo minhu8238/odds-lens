@@ -144,7 +144,7 @@ a{color:inherit}
   </div></nav>
   <section id="brief"></section>
   <main id="list"></main>
-  <footer class="foot"><div id="ver">화면 버전 2026-12-01 21:50 · 언오버 기준점 정확히</div>
+  <footer class="foot"><div id="ver">화면 버전 2026-12-02 14:20 · 판매 중 회차 먼저</div>
     비슷했던 과거 경기(일반·핸디·언오버 기대승률 ±3%p, 배변 유무, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천(노랑), +16%p 이상은 강함(초록 ●)으로 표시해요.
   </footer>
 </div>
@@ -271,7 +271,7 @@ async function runNow(){
       if(api){const r=await fetch(`https://api.github.com/repos/${REPO}/contents/data/latest.json?ref=main&t=${Date.now()}`,{headers:{...H,'Accept':'application/vnd.github.raw+json'},cache:'no-store'});
         if(r.ok)d=await r.json();else if(r.status===403||r.status===404)api=false}
       if(!d){const r=await fetch('data/latest.json?'+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}
-      if(d&&d.updated!==before){DATA=d;if(RI>=DATA.rounds.length)RI=0;draw();return true}}catch(e){}return false};
+      if(d&&d.updated!==before){DATA=ordR(d);if(RI>=DATA.rounds.length)RI=0;draw();return true}}catch(e){}return false};
     const state=async()=>{try{const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/scrape.yml/runs?event=workflow_dispatch&per_page=3`,{headers:H,cache:'no-store'});
       if(!r.ok)return '';const L=(await r.json()).workflow_runs.filter(x=>Date.parse(x.created_at)>=start-60000);
       if(L.some(x=>x.conclusion==='failure')&&L.some(x=>x.status!=='completed'))return '배트맨 접속이 안 돼서 다른 서버로 다시 시도 중이에요';
@@ -289,8 +289,9 @@ async function runNow(){
 // ───────── 화면 (토스 느낌) ─────────
 let SHEET=null;const FLOW=new Set();let EVTAB='2';
 const SN={SaleIng:'판매 중',SaleProgress:'판매 중',SaleBefore:'판매 전',SaleComplete:'판매 마감'};
+const SRK={SaleIng:0,SaleProgress:0,SaleComplete:1,SaleBefore:2};const ordR=d=>{if(d&&d.rounds)d.rounds.sort((a,b)=>(SRK[a.saleStatus]??1)-(SRK[b.saleStatus]??1)||a.gmTs-b.gmTs);return d};
 async function load(){
-  try{const r=await fetch('data/latest.json?'+Date.now());if(!r.ok)throw new Error(r.status);DATA=await r.json();
+  try{const r=await fetch('data/latest.json?'+Date.now());if(!r.ok)throw new Error(r.status);DATA=ordR(await r.json());
     if(RI>=DATA.rounds.length)RI=0;draw()}
   catch(e){document.getElementById('rmeta').textContent='데이터를 받지 못했어요';document.getElementById('list').innerHTML='<div class="card"><div class="empty">자동 수집이 아직 돌지 않았거나 연결이 끊겼어요.<br>잠시 뒤 새로고침해 주세요.</div></div>'}}
 function matchesOf(R,now){const M=new Map();
