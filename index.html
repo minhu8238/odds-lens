@@ -144,7 +144,7 @@ a{color:inherit}
   </div></nav>
   <section id="brief"></section>
   <main id="list"></main>
-  <footer class="foot"><div id="ver">화면 버전 2026-12-02 14:20 · 판매 중 회차 먼저</div>
+  <footer class="foot"><div id="ver">화면 버전 2026-12-06 11:40 · 점검</div>
     비슷했던 과거 경기(일반·핸디·언오버 기대승률 ±3%p, 배변 유무, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천(노랑), +16%p 이상은 강함(초록 ●)으로 표시해요.
   </footer>
 </div>
@@ -288,8 +288,8 @@ async function runNow(){
 
 // ───────── 화면 (토스 느낌) ─────────
 let SHEET=null;const FLOW=new Set();let EVTAB='2';
-const SN={SaleIng:'판매 중',SaleProgress:'판매 중',SaleBefore:'판매 전',SaleComplete:'판매 마감'};
-const SRK={SaleIng:0,SaleProgress:0,SaleComplete:1,SaleBefore:2};const ordR=d=>{if(d&&d.rounds)d.rounds.sort((a,b)=>(SRK[a.saleStatus]??1)-(SRK[b.saleStatus]??1)||a.gmTs-b.gmTs);return d};
+const SN={SaleIng:'판매 중',SaleProgress:'판매 중',SaleBefore:'판매 전',SaleComplete:'판매 마감',PayoStart:'판매 마감'};
+const SRK={SaleIng:0,SaleProgress:0,SaleComplete:1,PayoStart:1,SaleBefore:2};const ordR=d=>{if(d&&d.rounds)d.rounds.sort((a,b)=>(SRK[a.saleStatus]??1)-(SRK[b.saleStatus]??1)||a.gmTs-b.gmTs);return d};
 async function load(){
   try{const r=await fetch('data/latest.json?'+Date.now());if(!r.ok)throw new Error(r.status);DATA=ordR(await r.json());
     if(RI>=DATA.rounds.length)RI=0;draw()}
