@@ -75,7 +75,7 @@ a{color:inherit}
 .grab{width:32px;height:3px;border-radius:2px;background:var(--line);margin:0 auto 18px}
 .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:22px}
 .sh .lg{font-size:12px;color:var(--sub)}.sh h1{font-size:19px;font-weight:600;margin:6px 0 0;letter-spacing:-.02em;line-height:1.35}.sh h1 span{color:var(--faint);font-weight:400;margin:0 6px}
-.sh .x{font-size:12px;color:var(--sub);padding:2px 0}
+.sh .x{font-size:12px;color:var(--sub);padding:2px 0;white-space:nowrap;flex:none}
 .hero{border-top:1px solid var(--ink);padding:18px 0 4px}
 .hero .item{padding:0 0 16px}
 .hero .item+.item{padding-top:16px;border-top:1px solid var(--line)}
@@ -84,6 +84,8 @@ a{color:inherit}
 .hero .big.s{color:var(--str)}.hero .big.s::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--str)}
 .hero .ex{font-size:13px;color:var(--ink2);margin-top:4px}.hero .ex b{font-weight:600;color:var(--ink)}
 .hero .tag{font-size:11px;color:var(--acc);margin-left:6px;font-weight:600}.hero .tag.s{color:var(--str)}
+.hero .k{display:flex;align-items:baseline}.hero .scv{margin-left:auto;font-size:12px;color:var(--sub)}.hero .scv b{font-size:15px;font-weight:600;color:var(--ink);margin-left:3px;font-variant-numeric:tabular-nums}
+.pill .scn{font-style:normal;font-size:11px;font-weight:500;color:var(--sub);margin-left:2px;font-variant-numeric:tabular-nums}
 .hero.none .big{color:var(--ink);font-size:16px;font-weight:500}.hero.none .big::before{display:none}
 .warn{font-size:12px;color:var(--sub);padding:0 0 14px}
 
@@ -144,7 +146,7 @@ a{color:inherit}
   </div></nav>
   <section id="brief"></section>
   <main id="list"></main>
-  <footer class="foot"><div id="ver">화면 버전 2026-12-06 11:40 · 점검</div>
+  <footer class="foot"><div id="ver">화면 버전 2026-12-10 00:50 · 추천도·유사도</div>
     비슷했던 과거 경기(일반·핸디·언오버 기대승률 ±3%p, 배변 유무, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천(노랑), +16%p 이상은 강함(초록 ●)으로 표시해요.
   </footer>
 </div>
@@ -196,7 +198,10 @@ function loadPairs(sp){if(PH[sp])return PH[sp];PH[sp]=(async()=>{const rows=[];
 // 결과: 일반 정배승·무·역배승 / 핸디는 핸디 시장 안의 정배 기준 / 언옵은 같은 기준점 언더·오버.
 // 추천: 2차에서 기대승률보다 +15%p 이상 더 나온 칸 (일반 🔥 · 핸디·언옵 ✅, 2차 3경기 이상, 모든 종목)
 const FXT={pt:3,v3:12,v2:8};const FXD={},FXC={},FXOPEN=new Set();// pt: 기대승률 허용 폭(%p)
-const FXMIN=3,FXEDGE=10,FXSTRONG=16;
+const FXMIN=3,FXEDGE=10,FXSTRONG=16,FXM=5;
+// 추천도: 비슷한 경기 n개에 '기대승률대로 나온 가상 경기' 5개를 섞어 본 차이(표본이 적을수록 차이를 깎음) × 4, 0~100 (보정 차이 +25%p 이상이면 100)
+// 차이·표본은 유사도로 가중: 더 비슷한 경기일수록 크게 반영, 표본 수도 유사도 합으로 셈
+const fxScore=(d,n)=>Math.max(0,Math.min(100,Math.round(d*n/(n+FXM)*4)));
 const fxPct=v=>{if(!v)return null;const s=v.reduce((a,b)=>a+(+b||0),0);return s>0?v.map(x=>(+x||0)/s*100):null};
 const fxEP=o=>{const js=o[1]>1?[0,1,2]:[0,2],s=js.reduce((a,k)=>a+1/o[k],0);return [0,1,2].map(k=>js.includes(k)?1/o[k]/s*100:null)};
 function fxRow(nf,hf,ln,nmv,hmv,nv,r1,r2){const three=nf[1]>1,fj=nf[0]<=nf[2]?0:2,hj=hf[0]<=hf[2]?0:2,pn=fxEP(nf),ph=fxEP(hf);
@@ -225,14 +230,22 @@ function fxRun(N,H,U){if(!N||!H||!(H.o[0]>1&&H.o[2]>1))return null;const noN=!(N
   const st=L=>{const n=L.length,c=cnt(L,r=>r.x.r1),hc=cnt(L,r=>r.x.r2),UL=ouL(L),uc=cnt(UL,r=>r.o.r2===0?0:r.o.r2===2?2:-1);
     return {n,c,hc,un:UL.length,uc,pf:n?L.reduce((a,r)=>a+r.pf,0)/n:NaN}};
   const s1=st(L1),s2=st(L2);
+  // 유사도: 맞춘 조건마다 '허용폭 대비 얼마나 가까운지'(딱 같으면 1, 허용폭 끝이면 0)의 평균
+  const useU=!!UQ&&!fb,sim=r=>{const t=[];if(!noN)for(const k of ks)t.push(Math.abs(r.pn[k]-q.pn[k])/FXT.pt);for(const k of hks)t.push(Math.abs(r.ph[k]-q.ph[k])/FXT.pt);
+    if(useU&&r.pu!=null)t.push(Math.abs(r.pu-UQ.pu)/FXT.pt);
+    if(noN){if(q.hv&&r.hv)for(const k of hks)t.push(Math.abs(r.hv[k]-q.hv[k])/HVT)}else if(q.nv&&r.nv)for(const k of ks)t.push(Math.abs(r.nv[k]-q.nv[k])/VT);
+    return t.length?Math.max(0,Math.min(1,1-t.reduce((a,b)=>a+b,0)/t.length)):1};
+  const SIM=new Map();for(const r of L1)SIM.set(r,sim(r));
+  const wst=(L,f)=>{const w=[0,0,0];let W=0;for(const r of L){const v=f(r);if(v==null||v<0)continue;const z=SIM.get(r);W+=z;w[v]+=z}return {w,W,avg:L.length?L.reduce((a,r)=>a+SIM.get(r),0)/L.length:0}};
+  const WS={N:wst(L2,r=>r.x.r1),H:wst(L2,r=>r.x.r2),U:wst(ouL(L2),r=>r.o.r2===0?0:r.o.r2===2?2:-1)};s2.sim=WS.H.avg;
   // 2차에서 기대승률보다 +16%p 이상 강함 🔥, +10%p 이상 추천 ✅ (2차 3경기 이상)
   const rec=[];const pct=(k,n)=>n?k/n*100:0;
   const ex={N:noN?null:[q.pn[0],q.three?q.pn[1]:null,q.pn[2]],H:[q.ph[0],q.h3?q.ph[1]:null,q.ph[2]],U:UQ?[UQ.pu,null,100-UQ.pu]:null};
-  const add=(mk,labs,c,n,e,g)=>{if(n<FXMIN||!e)return;for(const k of [0,1,2]){if(e[k]==null)continue;const a=pct(c[k],n),d=a-e[k];if(d>=FXEDGE)rec.push({mk,j:k,m:labs[k],g:d>=FXSTRONG?'🔥':'✅',p:a,e:e[k],d,k:c[k],n})}};
+  const add=(mk,labs,c,n,e,g)=>{if(n<FXMIN||!e)return;const ws=WS[mk];for(const k of [0,1,2]){if(e[k]==null)continue;const a=pct(c[k],n),d=a-e[k];if(d>=FXEDGE)rec.push({mk,j:k,m:labs[k],g:d>=FXSTRONG?'🔥':'✅',p:a,e:e[k],d,k:c[k],n,sim:ws.avg,sc:ws.W>0?fxScore(ws.w[k]/ws.W*100-e[k],ws.W):0})}};
   if(!noN){const NL=NLAB(q.three);add('N',NL,s2.c,s2.n,ex.N,'🔥')}{add('H',HLAB(q.h3),s2.hc,s2.n,ex.H,'✅')}if(!fb)add('U',['언더','','오버'],s2.uc,s2.un,ex.U,'✅');
-  rec.sort((x,y)=>(x.g==='🔥'?0:1)-(y.g==='🔥'?0:1)||y.d-x.d);
+  rec.sort((x,y)=>y.sc-x.sc||y.d-x.d);
   const grade=rec.some(r=>r.g==='🔥')?'강함':rec.length?'추천':s2.n?'일반':'데이터없음';
-  return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb,ex,noN}}
+  return FXC[ck]={q,s1,s2,L1,L2,rec,grade,fav:q.fj===0?N.h:N.a,favO:q.nf[q.fj],U,fb,ex,noN,SIM}}
 
 function fxMatch(m){const g=t=>(m.list.find(x=>t(x.g))||{}).g;
   return {N:g(x=>/^(승무패|승패)$/.test(marketName(x))),H:g(x=>marketName(x)==='핸디캡'),U:g(x=>isOU(x)&&!/전반|후반/.test(x.bn||''))}}
@@ -318,12 +331,12 @@ function draw(){
 
 const gOf=(m,mk)=>mk==='N'?m.N:mk==='H'?m.H:m.U;
 function pills(m,max){if(!m.R||!m.R.rec.length)return '';const L=m.R.rec;
-  return L.slice(0,max).map(r=>{const g=gOf(m,r.mk);return `<span class="pill ${r.g==='🔥'?'s':'r'}">${r.m} ${g&&g.o[r.j]>1?g.o[r.j].toFixed(2):''}</span>`}).join('')+(L.length>max?`<span class="more2">외 ${L.length-max}개</span>`:'')}
+  return L.slice(0,max).map(r=>{const g=gOf(m,r.mk);return `<span class="pill ${r.g==='🔥'?'s':'r'}">${r.m} ${g&&g.o[r.j]>1?g.o[r.j].toFixed(2):''}<i class="scn">${r.sc}</i></span>`}).join('')+(L.length>max?`<span class="more2">외 ${L.length-max}개</span>`:'')}
 function oddsTxt(m){const N=m.N;if(N&&N.o[0]>1&&N.o[2]>1)return [0,1,2].filter(j=>N.o[j]>1).map(j=>N.o[j].toFixed(2)).join('&ensp;');return m.H?`핸디 ${LNS(m.H)}`:''}
 function rowHTML(m){const rt=m.score?`<div class="sc">${esc(m.score)}</div>`:m.R&&m.R.rec.length?pills(m,1):`<div class="od">${m.loading?'분석 중':oddsTxt(m)}</div>`;
   return `<button class="row" data-open="${esc(m.key)}"><div class="l"><div class="t">${esc(m.h)}<span>vs</span>${esc(m.a)}</div><div class="s">${hhmm(m.t)} · ${esc(m.lg||'')} ${m.sp}</div></div><div class="rt">${rt}</div></button>`}
 function briefHTML(ms){const L=ms.filter(m=>m.R&&m.R.rec.length),wait=ms.some(m=>m.loading);
-  L.sort((a,b)=>((a.R.grade==='강함'?0:1)-(b.R.grade==='강함'?0:1))||(b.R.rec[0].d-a.R.rec[0].d));
+  L.sort((a,b)=>b.R.rec[0].sc-a.R.rec[0].sc);
   return `<div class="card"><h2>추천 ${L.length}</h2><div class="desc">비슷했던 경기에서 기대보다 많이 나온 칸이 있어요</div>
   ${L.length?L.slice(0,8).map(m=>`<button class="row" data-open="${esc(m.key)}"><div class="l"><div class="t">${esc(m.h)}<span>vs</span>${esc(m.a)}</div><div class="s">${hhmm(m.t)} · ${esc(m.lg||'')} ${m.sp}</div></div><div class="rt">${pills(m,1)}</div></button>`).join('')+(L.length>8?`<div class="desc" style="padding-top:6px">아래 목록에서 나머지 ${L.length-8}경기를 볼 수 있어요</div>`:''):`<div class="empty">${wait?'과거 경기를 불러오는 중이에요':'지금은 눈에 띄는 칸이 없어요'}</div>`}</div>`}
 
@@ -335,7 +348,7 @@ function renderSheet(){const m=MS.find(x=>x.key===SHEET);if(!m){closeSheet();ret
   // 결론
   if(m.loading)h+=`<div class="hero none"><div class="big">분석 중이에요</div><div class="ex">과거 경기를 불러오고 있어요</div></div>`;
   else if(R&&R.rec.length){h+=`<div class="hero">${R.rec.map(r=>{const g=gOf(m,r.mk),mn=r.mk==='N'?'일반':r.mk==='H'?`핸디 ${LNS(g)}`:`언오버 ${g.ln}`;
-      return `<div class="item"><div class="k">${mn}<span class="tag ${r.g==='🔥'?'s':'r'}">${r.g==='🔥'?'강함':'추천'}</span></div><div class="big ${r.g==='🔥'?'s':''}">${r.m} ${g.o[r.j]>1?g.o[r.j].toFixed(2):''}</div><div class="ex">비슷했던 경기 ${r.n}번 중 <b>${r.k}번(${r.p.toFixed(0)}%)</b> 나왔어요. 기대는 ${r.e.toFixed(0)}%예요.</div></div>`}).join('')}</div>`}
+      return `<div class="item"><div class="k">${mn}<span class="tag ${r.g==='🔥'?'s':'r'}">${r.g==='🔥'?'강함':'추천'}</span><span class="scv">추천도 <b>${r.sc}</b></span></div><div class="big ${r.g==='🔥'?'s':''}">${r.m} ${g.o[r.j]>1?g.o[r.j].toFixed(2):''}</div><div class="ex">비슷했던 경기 ${r.n}번 중 <b>${r.k}번(${r.p.toFixed(0)}%)</b> 나왔어요. 기대는 ${r.e.toFixed(0)}%예요. 평균 유사도 ${Math.round(r.sim*100)}%.</div></div>`}).join('')}</div>`}
   else if(R)h+=`<div class="hero none"><div class="big">눈에 띄는 칸이 없어요</div><div class="ex">비슷했던 경기에서 기대보다 10%p 넘게 나온 칸이 없어요</div></div>`;
   else h+=`<div class="hero none"><div class="big">분석할 수 없어요</div><div class="ex">핸디 배당이 있어야 비슷한 경기를 찾을 수 있어요</div></div>`;
   if(R&&R.noN)h+=`<div class="warn">일반 배당이 없는 경기라 핸디·언오버로 찾았어요</div>`;
@@ -366,7 +379,7 @@ function mktHTML(kind,g,R,S){const a=analyze(g),three=g.o[1]>1,js=three?[0,1,2]:
 function evRows(L,m){const U=m.U;if(!L.length)return '<div class="empty">없어요</div>';
   return L.map(r=>{const x=r.x,d=x.dt,r1=NLAB(r.three)[x.r1]||'',r2=HLAB(r.h3)[x.r2]||'',uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
     const rec=m.R?m.R.rec:[],hit=(mk,j)=>{const q=rec.find(q=>q.mk===mk&&q.j===j);return q?` class="hit${q.g==='🔥'?' s':''}"`:''};
-    return `<div class="e"><div class="l"><div class="t">${esc(x.h)}<span>${esc(x.sc)}</span>${esc(x.a)}</div><div class="s">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)} · ${esc(x.lg)} · ${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' ')}</div></div><div class="rs"><span${hit('N',x.r1)}>${r1}</span><span${hit('H',x.r2)}>${r2}</span>${uo?`<span${hit('U',r.o.r2)}>${uo}</span>`:''}</div></div>`}).join('')}
+    return `<div class="e"><div class="l"><div class="t">${esc(x.h)}<span>${esc(x.sc)}</span>${esc(x.a)}</div><div class="s">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)} · ${esc(x.lg)} · ${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' ')}${m.R&&m.R.SIM.has(r)?` · 유사도 ${Math.round(m.R.SIM.get(r)*100)}%`:''}</div></div><div class="rs"><span${hit('N',x.r1)}>${r1}</span><span${hit('H',x.r2)}>${r2}</span>${uo?`<span${hit('U',r.o.r2)}>${uo}</span>`:''}</div></div>`}).join('')}
 
 // ── 이벤트
 document.getElementById('rswitch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RI=+b.dataset.i;draw()});
