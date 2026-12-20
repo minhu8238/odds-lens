@@ -92,6 +92,7 @@ a{color:inherit}
 .mkt{border-top:1px solid var(--line);padding:18px 0 20px}
 .mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.mh b{font-size:13px;font-weight:600}.mh span{font-size:12px;color:var(--sub);margin-left:6px;font-weight:400}
 .mh button{font-size:12px;color:var(--sub)}
+.mh .oux{margin-left:10px;font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:2px 8px}.mh .oux.on{color:var(--ink);border-color:var(--ink2)}
 .opts{display:grid;grid-template-columns:repeat(var(--k),1fr);gap:0}
 .o{padding:0 10px;border-left:1px solid var(--line)}.o:first-child{border-left:0;padding-left:0}
 .o .ol{font-size:12px;color:var(--sub)}
@@ -146,7 +147,7 @@ a{color:inherit}
   </div></nav>
   <section id="brief"></section>
   <main id="list"></main>
-  <footer class="foot"><div id="ver">화면 버전 2026-12-20 20:45 · 핸디는 핸승·핸패만</div>
+  <footer class="foot"><div id="ver">화면 버전 2026-12-20 20:50 · 언오버 기준점 상관없이</div>
     비슷했던 과거 경기(일반·핸디 최종 배당 ±0.06, 배변 유무, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천(노랑), +16%p 이상은 강함(초록 ●)으로 표시해요.
   </footer>
 </div>
@@ -192,12 +193,13 @@ function loadPairs(sp){if(PH[sp])return PH[sp];PH[sp]=(async()=>{const rows=[];
   return rows})();PH[sp].catch(()=>{delete PH[sp]});return PH[sp]}
 
 // ── 정배 필터 (엑셀식)
-// 1차: 일반 최종 배당 전 칸 ±0.06 + 핸디(같은 기준점) 최종 배당 전 칸 ±0.06. 언오버 칸은 그중 기준점이 같은 경기만 집계
+// 1차: 일반 최종 배당 전 칸 ±0.06 + 핸디(같은 기준점) 핸승·핸패 ±0.06 + 배변 유무. 언오버 칸은 기본 기준점 상관없이 각 경기 언더/오버 결과로 집계(옵션: 같은 기준점만)
 //      (배당 숫자는 환급률에 따라 같은 1.62라도 다른 확률이라, 기대승률로 맞춤)
 // 2차: 1차 중 일반 구매율 칸마다 3way ±12%p, 2way ±8%p
 // 결과: 일반 정배승·무·역배승 / 핸디는 핸디 시장 안의 정배 기준 / 언옵은 같은 기준점 언더·오버.
 // 추천: 2차에서 기대승률보다 +15%p 이상 더 나온 칸 (일반 🔥 · 핸디·언옵 ✅, 2차 3경기 이상, 모든 종목)
 const FXT={od:0.06,pt:3,v3:12,v2:8};const FXD={},FXC={},FXOPEN=new Set();// pt: 기대승률 허용 폭(%p)
+let OUX=(()=>{try{return localStorage.getItem('ouExact')==='1'}catch(e){return false}})(); // 언오버: 기준점 같은 경기만 셀지(기본은 기준점 상관없이 언더/오버 횟수)
 const FXMIN=3,FXEDGE=10,FXSTRONG=16,FXM=5;
 // 추천도: 비슷한 경기 n개에 '기대승률대로 나온 가상 경기' 5개를 섞어 본 차이(표본이 적을수록 차이를 깎음) × 4, 0~100 (보정 차이 +25%p 이상이면 100)
 // 차이·표본은 유사도로 가중: 더 비슷한 경기일수록 크게 반영, 표본 수도 유사도 합으로 셈
@@ -216,7 +218,7 @@ function fxData(sp){if(FXD[sp])return FXD[sp];FXD[sp]='loading';
     FXD[sp]=J;try{draw()}catch(e){console.error(e)}}).catch(e=>{console.error('fxData',e);FXD[sp]=null});return 'loading'}
 function fxCut(t){const kd=new Date(t+9*3600e3);return kd.getUTCFullYear()+String(kd.getUTCMonth()+1).padStart(2,'0')+String(kd.getUTCDate()).padStart(2,'0')+String(kd.getUTCHours()).padStart(2,'0')+String(kd.getUTCMinutes()).padStart(2,'0')}
 function fxRun(N,H,U){if(!N||!H||!(H.o[0]>1&&H.o[2]>1))return null;const noN=!(N.o[0]>1&&N.o[2]>1);const D=fxData(SPE[N.sp]);if(!Array.isArray(D))return D==='loading'?'loading':null;
-  const ck=[N.s,H.s,U?U.s:'',N.o,H.o,N.v,H.v,N.c,H.c,H.il,U?U.o:'',D.length].join('|');if(FXC[ck])return FXC[ck];
+  const ck=[N.s,H.s,U?U.s:'',N.o,H.o,N.v,H.v,N.c,H.c,H.il,U?U.o:'',D.length,OUX].join('|');if(FXC[ck])return FXC[ck];
   const q=fxRow(noN?[2,0,2]:N.o,H.o,H.ln||0,(N.c||0)>0,(H.c||0)>0||(H.il!=null&&H.il!==H.ln),fxPct(N.v),null,null);q.noN=noN;q.hv=fxPct(H.v);const cut=fxCut(N.t),ks=q.three?[0,1,2]:[0,2],hks=q.h3?[0,1,2]:[0,2];
   const VT=q.three?FXT.v3:FXT.v2,HVT=q.h3?FXT.v3:FXT.v2;const UQ=U&&U.o[0]>1&&U.o[2]>1?{mv:(U.c||0)>0||(U.il!=null&&U.il!==U.ln),pu:fxEP([U.o[0],0,U.o[2]])[0]}:null;
   // 1차(배당시트 방식): 일반 최종배당 전 칸 ±0.06 + 핸디(같은 기준점) 핸승·핸패 최종배당 ±0.06 + 일반·핸디 배변 유무 같음
@@ -226,7 +228,7 @@ function fxRun(N,H,U){if(!N||!H||!(H.o[0]>1&&H.o[2]>1))return null;const noN=!(N
   let [L1,L2]=scan(),noU=!UQ,fb=false;
   L1.sort((a,b)=>a.dt<b.dt?1:-1);L2.sort((a,b)=>a.dt<b.dt?1:-1);
   const cnt=(L,f)=>{const c=[0,0,0];for(const r of L){const v=f(r);if(v!=null&&v>=0)c[v]++}return c};
-  const ouL=L=>U?L.filter(r=>r.o&&r.o.ln===U.ln):[];
+  const ouL=L=>U?L.filter(r=>r.o&&(!OUX||r.o.ln===U.ln)):[];
   const st=L=>{const n=L.length,c=cnt(L,r=>r.x.r1),hc=cnt(L,r=>r.x.r2),UL=ouL(L),uc=cnt(UL,r=>r.o.r2===0?0:r.o.r2===2?2:-1);
     return {n,c,hc,un:UL.length,uc,pf:n?L.reduce((a,r)=>a+r.pf,0)/n:NaN}};
   const s1=st(L1),s2=st(L2);
@@ -374,9 +376,9 @@ function mktHTML(kind,g,R,S){const a=analyze(g),three=g.o[1]>1,js=three?[0,1,2]:
         an=`<div class="oa"><b>${act.toFixed(0)}%</b> / 기대 ${e.toFixed(0)}<div class="ok">${n}경기 중 ${c}</div></div>`}}
     return `<div class="o ${cls}${g.res!=null&&g.res===j?' win':''}"><div class="ol">${lab}</div><div class="ov">${o>1?o.toFixed(2):'–'}</div><div class="om">${mv}</div>${an}</div>`}).join('');
   const fo=FLOW.has(g.s);
-  return `<div class="mkt"><div class="mh"><div><b>${name}</b></div><button data-flow="${g.s}">${fo?'닫기':g.c>0?`흐름 · 변경 ${g.c}`:'흐름'}</button></div><div class="opts" style="--k:${js.length}">${opts}</div>${fo?`<div class="flow-wrap">${flowSVG(g,a)}</div>`:''}</div>`}
+  return `<div class="mkt"><div class="mh"><div><b>${name}</b>${kind==='U'&&useA?`<button class="oux${OUX?' on':''}" data-oux>기준점 같은 경기만</button>`:''}</div><button data-flow="${g.s}">${fo?'닫기':g.c>0?`흐름 · 변경 ${g.c}`:'흐름'}</button></div><div class="opts" style="--k:${js.length}">${opts}</div>${fo?`<div class="flow-wrap">${flowSVG(g,a)}</div>`:''}</div>`}
 function evRows(L,m){const U=m.U;if(!L.length)return '<div class="empty">없어요</div>';
-  return L.map(r=>{const x=r.x,d=x.dt,r1=NLAB(r.three)[x.r1]||'',r2=HLAB(r.h3)[x.r2]||'',uo=r.o&&U&&r.o.ln===U.ln?(r.o.r2===0?'언더':'오버'):'';
+  return L.map(r=>{const x=r.x,d=x.dt,r1=NLAB(r.three)[x.r1]||'',r2=HLAB(r.h3)[x.r2]||'',uo=r.o&&U&&(!OUX||r.o.ln===U.ln)&&(r.o.r2===0||r.o.r2===2)?(r.o.r2===0?'언더':'오버')+(r.o.ln!==U.ln?` ${r.o.ln}`:''):'';
     const rec=m.R?m.R.rec:[],hit=(mk,j)=>{const q=rec.find(q=>q.mk===mk&&q.j===j);return q?` class="hit${q.g==='🔥'?' s':''}"`:''};
     return `<div class="e"><div class="l"><div class="t">${esc(x.h)}<span>${esc(x.sc)}</span>${esc(x.a)}</div><div class="s">${d.slice(2,4)}.${d.slice(4,6)}.${d.slice(6,8)} · ${esc(x.lg)} · ${x.nf.filter((v,k)=>k!==1||v>1).map(v=>v.toFixed(2)).join(' ')}${m.R&&m.R.SIM.has(r)?` · 유사도 ${Math.round(m.R.SIM.get(r)*100)}%`:''}</div></div><div class="rs"><span${hit('N',x.r1)}>${r1}</span><span${hit('H',x.r2)}>${r2}</span>${uo?`<span${hit('U',r.o.r2)}>${uo}</span>`:''}</div></div>`}).join('')}
 
@@ -388,6 +390,7 @@ document.getElementById('brief').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('dim').onclick=closeSheet;
 document.getElementById('sheet').addEventListener('click',e=>{const t=e.target;let b;
   if(t.closest('[data-close]'))return closeSheet();
+  if(t.closest('[data-oux]')){OUX=!OUX;try{localStorage.setItem('ouExact',OUX?'1':'0')}catch(e){}for(const k in FXC)delete FXC[k];renderSheet();try{draw()}catch(e){}return}
   if(b=t.closest('[data-flow]')){const s=+b.dataset.flow;FLOW.has(s)?FLOW.delete(s):FLOW.add(s);return renderSheet()}
   if(b=t.closest('[data-tab]')){EVTAB=b.dataset.tab;return renderSheet()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHEET)closeSheet()});
