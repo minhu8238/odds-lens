@@ -146,8 +146,8 @@ a{color:inherit}
   </div></nav>
   <section id="brief"></section>
   <main id="list"></main>
-  <footer class="foot"><div id="ver">화면 버전 2026-12-20 20:35 · 1차 배당 ±0.06</div>
-    비슷했던 과거 경기(일반·핸디 최종 배당 ±0.06, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천(노랑), +16%p 이상은 강함(초록 ●)으로 표시해요.
+  <footer class="foot"><div id="ver">화면 버전 2026-12-20 20:40 · 1차 배당 ±0.06·배변</div>
+    비슷했던 과거 경기(일반·핸디 최종 배당 ±0.06, 배변 유무, 구매율)에서 기대승률보다 +10%p 이상 나온 칸은 추천(노랑), +16%p 이상은 강함(초록 ●)으로 표시해요.
   </footer>
 </div>
 <div class="dim" id="dim"></div>
@@ -219,9 +219,9 @@ function fxRun(N,H,U){if(!N||!H||!(H.o[0]>1&&H.o[2]>1))return null;const noN=!(N
   const ck=[N.s,H.s,U?U.s:'',N.o,H.o,N.v,H.v,N.c,H.c,H.il,U?U.o:'',D.length].join('|');if(FXC[ck])return FXC[ck];
   const q=fxRow(noN?[2,0,2]:N.o,H.o,H.ln||0,(N.c||0)>0,(H.c||0)>0||(H.il!=null&&H.il!==H.ln),fxPct(N.v),null,null);q.noN=noN;q.hv=fxPct(H.v);const cut=fxCut(N.t),ks=q.three?[0,1,2]:[0,2],hks=q.h3?[0,1,2]:[0,2];
   const VT=q.three?FXT.v3:FXT.v2,HVT=q.h3?FXT.v3:FXT.v2;const UQ=U&&U.o[0]>1&&U.o[2]>1?{mv:(U.c||0)>0||(U.il!=null&&U.il!==U.ln),pu:fxEP([U.o[0],0,U.o[2]])[0]}:null;
-  // 1차(배당시트 방식): 일반 최종배당 전 칸 ±0.06 + 핸디(같은 기준점) 최종배당 전 칸 ±0.06
-  const scan=()=>{const A=[],B=[];for(const r of D){if(r.dt>=cut||r.h3!==q.h3||r.ln!==q.ln)continue;
-    if(!noN&&(r.three!==q.three||!ks.every(k=>Math.abs(r.nf[k]-q.nf[k])<=FXT.od+1e-9)))continue;if(!hks.every(k=>Math.abs(r.hf[k]-q.hf[k])<=FXT.od+1e-9))continue;
+  // 1차(배당시트 방식): 일반 최종배당 전 칸 ±0.06 + 핸디(같은 기준점) 최종배당 전 칸 ±0.06 + 일반·핸디 배변 유무 같음
+  const scan=()=>{const A=[],B=[];for(const r of D){if(r.dt>=cut||r.h3!==q.h3||r.ln!==q.ln||r.hmv!==q.hmv)continue;
+    if(!noN&&(r.three!==q.three||r.nmv!==q.nmv||!ks.every(k=>Math.abs(r.nf[k]-q.nf[k])<=FXT.od+1e-9)))continue;if(!hks.every(k=>Math.abs(r.hf[k]-q.hf[k])<=FXT.od+1e-9))continue;
     A.push(r);if(noN?(q.hv&&r.hv&&hks.every(k=>Math.abs(r.hv[k]-q.hv[k])<=HVT+1e-9)):(q.nv&&r.nv&&ks.every(k=>Math.abs(r.nv[k]-q.nv[k])<=VT+1e-9)))B.push(r)}return [A,B]};
   let [L1,L2]=scan(),noU=!UQ,fb=false;
   L1.sort((a,b)=>a.dt<b.dt?1:-1);L2.sort((a,b)=>a.dt<b.dt?1:-1);
@@ -357,7 +357,7 @@ function renderSheet(){const m=MS.find(x=>x.key===SHEET);if(!m){closeSheet();ret
   if(R)h+=`<div class="basis"><span>${EVTAB==='1'||!R.s2.n?'1차 비슷한 경기 기준':'2차 비슷한 경기 기준'}</span><div class="tabs"><button data-tab="2" aria-pressed="${EVTAB==='2'}">2차 ${R.s2.n}</button><button data-tab="1" aria-pressed="${EVTAB==='1'}">1차 ${R.s1.n}</button></div></div>`;
   if(hasN)h+=mktHTML('N',m.N,R,S);if(m.H)h+=mktHTML('H',m.H,R,S);if(m.U)h+=mktHTML('U',m.U,R,S);
   // 비슷한 경기
-  if(R){const L=EVTAB==='2'?R.L2:R.L1,ex=EVTAB==='2'?(R.s2.n?'일반·핸디 배당(±0.06)과 구매율까지 비슷한 경기':'구매율까지 비슷한 경기는 없어요'):'일반·핸디 최종 배당이 ±0.06 안인 경기';
+  if(R){const L=EVTAB==='2'?R.L2:R.L1,ex=EVTAB==='2'?(R.s2.n?'일반·핸디 배당(±0.06), 배변 유무, 구매율까지 비슷한 경기':'구매율까지 비슷한 경기는 없어요'):'일반·핸디 최종 배당 ±0.06, 배변 유무가 같은 경기';
     h+=`<div class="evc"><div class="evh"><b>비슷했던 경기</b><div class="tabs"><button data-tab="2" aria-pressed="${EVTAB==='2'}">2차 ${R.s2.n}</button><button data-tab="1" aria-pressed="${EVTAB==='1'}">1차 ${R.s1.n}</button></div></div><div class="evd">${ex}</div>${evRows(L.slice(0,EVTAB==='2'?100:50),m)}${EVTAB==='1'&&L.length>50?`<div class="evd" style="padding-top:8px">최근 50경기만 보여요</div>`:''}</div>`}
   const ext=m.list.filter(x=>x.g!==m.N&&x.g!==m.H&&x.g!==m.U);
   if(ext.length)h+=ext.map(x=>mktHTML('X',x.g,null,null)).join('');
